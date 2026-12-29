@@ -9,8 +9,18 @@ import { resolveThemeColors } from "./resolve"
 import { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 import opencodeClassic from "./assets/v2/opencode-classic.json" with { type: "json" }
 import opencode from "./assets/v2/opencode.json" with { type: "json" }
+import amber from "./assets/v2/3mcode-amber.json" with { type: "json" }
+import sakura from "./assets/v2/3mcode-sakura.json" with { type: "json" }
+import sky from "./assets/v2/3mcode-sky.json" with { type: "json" }
+import spring from "./assets/v2/3mcode-spring.json" with { type: "json" }
 
 export { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
+
+/** The theme 3mcode starts with when the configuration names none. */
+export const DEFAULT_THEME = "3mcode-sky"
+
+/** The four 3mcode accent themes: sky (default), sakura, spring and amber. */
+const THREE_M_THEMES = { "3mcode-sky": sky, "3mcode-sakura": sakura, "3mcode-spring": spring, "3mcode-amber": amber }
 
 export type ThemeDocumentSource = Record<string, unknown>
 
@@ -43,6 +53,7 @@ function listThemes(): Record<string, ThemeDocumentSource> {
     ...DEFAULT_THEMES,
     opencode: getOpenCodeTheme(),
     "opencode-classic": getOpenCodeClassicTheme(),
+    ...THREE_M_THEMES,
     ...customThemes,
   }
   return {

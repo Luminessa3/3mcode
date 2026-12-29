@@ -23,6 +23,7 @@ First release of 3M OIcoder, a fork of OpenCode v2.6.7. Everything OpenCode 2.6.
 - **`3mcode doctor`**: checks that the global directories are writable, validates every `opencode.json(c)` it can find, reports the background service version against the client, lists connected providers and available models, flags failed MCP servers and plugins, and detects git, node, bun, Git Bash and proxy settings. Exits 1 only when something is broken; `--json` for scripts.
 - **`3mcode setup [provider]`**: connects a provider with an API key and writes a default model in one step. Presets for 智谱 GLM (coding plan and pay-as-you-go), DeepSeek, Kimi, 通义千问, MiniMax, 火山方舟 (coding plan and pay-as-you-go), 硅基流动, 阶跃星辰, OpenAI, Anthropic and OpenRouter; the key comes from `--key`, the provider's environment variable, or a hidden prompt. `--list` shows presets without changing anything.
 - **`3mcode session export --format markdown`**: exports a transcript as Markdown with collapsed thinking, summarized tool calls and outputs, alongside the existing JSON. `--output <file>` writes to a file.
+- **Four accent themes**: `3mcode-sky` (default), `3mcode-sakura`, `3mcode-spring` and `3mcode-amber`, each derived from the OpenCode theme so syntax and layout are unchanged and only the accent hue, headings and `info`/`warning` move. `3mcode theme <name>` switches from the shell, `3mcode theme list` shows the catalogue, and the TUI theme picker lists them first.
 
 ---
 

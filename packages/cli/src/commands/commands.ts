@@ -147,6 +147,19 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         param: Flag.KeyValuePair("param").pipe(Flag.withDescription("OpenAPI path or query parameter"), Flag.optional),
       },
     }),
+    Spec.make("theme", {
+      description: "Show or change the color theme (3mcode-sky is the default; see `theme list`)",
+      params: {
+        name: Argument.String("name").pipe(
+          Argument.withDescription("Theme to switch to, or `list`; omit to show the current theme"),
+          Argument.optional,
+        ),
+        mode: Flag.Literals("mode", ["dark", "light", "system"]).pipe(
+          Flag.withDescription("Also pin the light/dark mode, or return it to the terminal"),
+          Flag.optional,
+        ),
+      },
+    }),
     Spec.make("doctor", {
       description: "Check paths, configuration, background service, providers, MCP servers, and tools",
       globalFlags: ServerFlags,

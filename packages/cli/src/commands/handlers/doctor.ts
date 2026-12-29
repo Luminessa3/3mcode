@@ -1,5 +1,6 @@
 import { EOL } from "node:os"
 import path from "node:path"
+import { existsSync } from "node:fs"
 import { unlink } from "node:fs/promises"
 import { Result, Effect } from "effect"
 import { parse, type ParseError } from "jsonc-parser"
@@ -239,7 +240,7 @@ const tools = Effect.gen(function* () {
     // shell commands against Windows paths; prefer Git for Windows' bash next to git.exe.
     const git = Bun.which("git")
     const gitBash = git && path.join(path.dirname(path.dirname(path.dirname(git))), "bin", "bash.exe")
-    const bash = Bun.file(gitBash ?? "").exists() ? gitBash : Bun.which("bash")
+    const bash = gitBash && existsSync(gitBash) ? gitBash : Bun.which("bash")
     const wsl = bash ? /^C:\\Windows\\System32\\bash\.exe$/i.test(bash) : false
     lines.push({
       status: bash && !wsl ? "ok" : "warn",

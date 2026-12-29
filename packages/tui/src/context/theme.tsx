@@ -8,6 +8,7 @@ import {
   type SurfaceName,
 } from "@opencode/theme/tui"
 import {
+  DEFAULT_THEME,
   allThemes,
   hasTheme,
   parseTheme,
@@ -138,7 +139,7 @@ const themeContext = createSimpleContext({
     const [store, setStore] = createStore<State>({
       mode: lock ?? renderer.themeMode ?? props.mode,
       lock,
-      active: config.theme?.name || "opencode",
+      active: config.theme?.name || DEFAULT_THEME,
       ready: false,
     })
 
@@ -146,7 +147,7 @@ const themeContext = createSimpleContext({
       on(
         () => config.theme?.name,
         (name) => {
-          const theme = name || "opencode"
+          const theme = name || DEFAULT_THEME
           if (store.active === theme) return
           setStore("active", theme)
           if (theme === "system") refreshPalette()
@@ -170,7 +171,7 @@ const themeContext = createSimpleContext({
         .then((themes) => {
           setCustomThemes(themes)
         })
-        .catch(() => setStore("active", "opencode"))
+        .catch(() => setStore("active", DEFAULT_THEME))
     }
 
     onMount(() => {
@@ -308,14 +309,14 @@ const themeContext = createSimpleContext({
     const selected = createMemo(() => {
       const sources = available()
       const active = alias(store.active)
-      const name = sources[active] ? active : "opencode"
+      const name = sources[active] ? active : DEFAULT_THEME
       try {
         return loadTheme(sources[name], name, store.mode, newDesigns())
       } catch (error) {
-        if (name === "opencode") throw error
+        if (name === DEFAULT_THEME) throw error
         themeErrors.emit(name, error)
-        setStore("active", "opencode")
-        return loadTheme(sources.opencode, "opencode", store.mode, newDesigns())
+        setStore("active", DEFAULT_THEME)
+        return loadTheme(sources[DEFAULT_THEME], DEFAULT_THEME, store.mode, newDesigns())
       }
     })
     const modes = () => selected().modes

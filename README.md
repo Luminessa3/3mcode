@@ -7,6 +7,8 @@ npm install -g 3mcode
 3mcode
 ```
 
+Platform packages: `windows-x64`, `linux-x64`, `linux-arm64`, `darwin-x64`, `darwin-arm64`. The wrapper picks the one matching your machine; `pnpm add -g 3mcode`, `bun install -g 3mcode` and `yarn global add 3mcode` work too. npm 11 and pnpm 10 ask before running the postinstall that links the binary — the command works either way, the link only saves a Node start.
+
 ## What is different from OpenCode
 
 | Area | OpenCode | 3mcode |
@@ -19,6 +21,25 @@ npm install -g 3mcode
 | Session export | JSON only | JSON **and** Markdown (`3mcode session export --format markdown`) |
 
 Both tools can be installed side by side: 3mcode keeps its own database, service registration, credentials and configuration, and never talks to a running OpenCode service.
+
+## Themes
+
+3mcode ships four accent themes, each in a dark and a light variant, and keeps every OpenCode theme:
+
+| Theme | Accent | Notes |
+| --- | --- | --- |
+| `3mcode-sky` | 天蓝 sky blue | **Default.** Also tints `info`; stays clear of success/warning/error |
+| `3mcode-sakura` | 樱花粉 sakura pink | Shifted away from error red |
+| `3mcode-spring` | 青春绿 spring green | Mint rather than the success green |
+| `3mcode-amber` | 暖橙黄 amber | Warning moves to yellow so the two stay distinct |
+
+```bash
+3mcode theme list                 # every theme, the current one marked
+3mcode theme 3mcode-sakura        # switch
+3mcode theme 3mcode-sky --mode dark
+```
+
+Inside the TUI the same list is under `Ctrl+P` → **Theme**. Custom themes still load from `~/.config/3mcode/themes/*.json` and `.opencode/themes/`.
 
 ## Commands
 

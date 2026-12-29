@@ -87,6 +87,7 @@ const Handlers = Runtime.handlers(Commands, {
   },
   doctor: () => import("./commands/handlers/doctor"),
   setup: () => import("./commands/handlers/setup"),
+  theme: () => import("./commands/handlers/theme"),
   mcp: {
     list: () => import("./commands/handlers/mcp/list"),
     add: () => import("./commands/handlers/mcp/add"),

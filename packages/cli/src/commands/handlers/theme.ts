@@ -1,0 +1,91 @@
+import { EOL } from "node:os"
+import { readFile, writeFile } from "node:fs/promises"
+import { applyEdits, modify, parse } from "jsonc-parser"
+import { Effect, Option } from "effect"
+import { Global } from "@opencode/util/global"
+import { allThemes, DEFAULT_THEME } from "@opencode/tui/theme"
+import { discoverThemes } from "@opencode/tui/theme/discovery"
+import { configDirectories } from "@opencode/tui/util/config-directories"
+import { Commands } from "../../commands/commands"
+import { Runtime } from "../../framework/runtime"
+import { resolveConfigPath } from "./mcp/add"
+
+const OURS = ["3mcode-sky", "3mcode-sakura", "3mcode-spring", "3mcode-amber"]
+const LABELS: Record<string, string> = {
+  "3mcode-sky": "天蓝 · sky blue (default)",
+  "3mcode-sakura": "樱花粉 · sakura pink",
+  "3mcode-spring": "青春绿 · spring green",
+  "3mcode-amber": "暖橙黄 · amber",
+  system: "follow the terminal palette",
+}
+
+export default Runtime.handler(
+  Commands.commands.theme,
+  Effect.fn("cli.theme")(function* (input) {
+    const global = yield* Global.Service
+    const configPath = yield* Effect.promise(() => resolveConfigPath(global.config))
+    const text = yield* Effect.promise(() => readFile(configPath, "utf8").catch(() => "{}"))
+    const current = readTheme(text)
+    const themes: Record<string, unknown> = {
+      ...allThemes(),
+      ...(yield* Effect.promise(() => discoverThemes(configDirectories(global.config, process.cwd())))),
+    }
+    const requested = Option.getOrUndefined(input.name)
+    const mode = Option.getOrUndefined(input.mode)
+
+    if (requested === "list") return printList(themes, current.name)
+    if (requested && !themes[requested])
+      return yield* Effect.fail(new Error(`Unknown theme "${requested}". Run \`3mcode theme list\``))
+    if (!requested && !mode) {
+      process.stdout.write(
+        current.name
+          ? `Current theme: ${current.name}${current.mode ? ` (mode: ${current.mode})` : ""}${EOL}Switch with \`3mcode theme <name>\`; run \`3mcode theme list\` for every theme.${EOL}`
+          : `No theme configured; the default is ${DEFAULT_THEME}.${EOL}Switch with \`3mcode theme <name>\`; run \`3mcode theme list\` for every theme.${EOL}`,
+      )
+      return
+    }
+
+    const formatting = { formattingOptions: { tabSize: 2, insertSpaces: true } }
+    const edits = [
+      ...(requested ? modify(text, ["theme", "name"], requested, formatting) : []),
+      ...(mode ? modify(text, ["theme", "mode"], mode, formatting) : []),
+    ]
+    yield* Effect.promise(() => writeFile(configPath, applyEdits(text, edits)))
+    if (requested) process.stdout.write(`Theme set to ${requested}${LABELS[requested] ? ` — ${LABELS[requested]}` : ""}${EOL}`)
+    if (mode) process.stdout.write(`Mode set to ${mode}${EOL}`)
+    process.stdout.write(`Saved to ${configPath}. The TUI applies it on the next start or with /reload.${EOL}`)
+  }),
+)
+
+function readTheme(text: string) {
+  const errors: Parameters<typeof parse>[1] = []
+  const parsed: unknown = parse(text, errors, { allowTrailingComma: true })
+  const theme = typeof parsed === "object" && parsed !== null && "theme" in parsed ? parsed.theme : undefined
+  const name = typeof theme === "object" && theme !== null && "name" in theme ? theme.name : undefined
+  const mode = typeof theme === "object" && theme !== null && "mode" in theme ? theme.mode : undefined
+  return {
+    name: typeof name === "string" ? name : undefined,
+    mode: typeof mode === "string" ? mode : undefined,
+  }
+}
+
+function printList(themes: Record<string, unknown>, current: string | undefined) {
+  const names = Object.keys(themes).toSorted((a, b) => a.localeCompare(b))
+  const ours = OURS.filter((name) => names.includes(name))
+  const rest = names.filter((name) => !ours.includes(name) && name !== "system")
+  const mark = (name: string) => (name === current ? " (current)" : "")
+  const row = (name: string, label = "") => `  ${name.padEnd(18)} ${label}${mark(name)}`
+  process.stdout.write(
+    [
+      "3mcode themes:",
+      ...ours.map((name) => row(name, LABELS[name])),
+      "",
+      "OpenCode themes:",
+      ...rest.map((name) => row(name)),
+      row("system", LABELS.system),
+      "",
+      `Switch with \`3mcode theme <name>\`; the default is ${DEFAULT_THEME}. Pin light or dark with \`--mode\`.`,
+      "",
+    ].join(EOL),
+  )
+}
