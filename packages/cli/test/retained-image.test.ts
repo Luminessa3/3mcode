@@ -79,15 +79,14 @@ it.live("relocate moves only retained links out of a directory", () =>
   }),
 )
 
-it.live("installed accepts package-manager and curl binaries only", () =>
+it.live("installed accepts package-manager binaries only", () =>
   Effect.gen(function* () {
     const home =
       process.platform === "win32" ? path.join("C:", "Users", "someone") : path.join(path.sep, "Users", "someone")
     const cases = [
-      [path.join(home, ".bun", "install", "global", "node_modules", "@opencode", "cli", "bin", "opencode.exe"), true],
-      [path.join(home, ".opencode", "bin", "opencode.exe"), true],
-      [path.join(home, ".opencode", "bin", "opencode-server.exe"), true],
-      [path.join(home, ".opencode", "bin", "opencode-other.exe"), false],
+      [path.join(home, ".bun", "install", "global", "node_modules", "3mcode", "bin", "3mcode.exe"), true],
+      [path.join(home, ".opencode", "bin", "opencode.exe"), false],
+      [path.join(home, ".opencode", "bin", "opencode-server.exe"), false],
       [
         path.join(
           home,
@@ -99,7 +98,7 @@ it.live("installed accepts package-manager and curl binaries only", () =>
           "Anomaly.OpenCode_Microsoft.Winget.Source_8wekyb3d8bbwe",
           "opencode.exe",
         ),
-        true,
+        false,
       ],
       [path.join(home, "AppData", "Local", "Programs", "OpenCode", "resources", "opencode-cli.exe"), false],
       [path.join(home, "node_modules", "bun", "bin", "bun.exe"), false],
@@ -109,7 +108,7 @@ it.live("installed accepts package-manager and curl binaries only", () =>
       try {
         return cases.map(([executable]) => {
           process.execPath = executable
-          return RetainedImage.installed(home)
+          return RetainedImage.installed()
         })
       } finally {
         process.execPath = original

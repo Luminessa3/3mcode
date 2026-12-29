@@ -1,5 +1,33 @@
 # Changelog
 
+Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7.
+
+## v1.0.0 — 2026-12-29
+
+First release of 3M OIcoder, a fork of OpenCode v2.6.7. Everything OpenCode 2.6.7 ships is included; the changes below are specific to 3mcode.
+
+### Branding and isolation
+
+- **New command name**: the binary is `3mcode` (`npm install -g 3mcode`), the npm package is `3mcode`, and platform packages are `3mcode-<platform>-<arch>`.
+- **Separate global directories**: `~/.config/3mcode`, `~/.local/share/3mcode`, `~/.cache/3mcode`, `~/.local/state/3mcode`. 3mcode keeps its own database, service registration, and credentials, so it runs side by side with OpenCode. Project-level `opencode.json` / `.opencode/` files and every `OPENCODE_*` environment variable keep their names for compatibility with the OpenCode ecosystem.
+- **Terminal title and system prompt** say 3M OIcoder; the prompt still names OpenCode so skills and plugins that reference it keep working.
+
+### Fixes
+
+- **Updater never installs OpenCode**: the update check reads the `3mcode` package's `latest` dist-tag from an npm registry instead of opencode.ai, and the Homebrew, WinGet, and curl channels are removed because they would install the wrong product. `OPENCODE_UPDATE_REGISTRY` selects a mirror.
+- **Service discovery follows the app directory**: `@opencode/client`'s registration fallback hard-coded `opencode/service.json`; it now resolves `3mcode/service.json` so a 3mcode client never attaches to a running OpenCode service.
+- **Post-upgrade version check** only runs for an installed package, so a source checkout is never reported as "still version unknown" after a package manager run.
+
+### Features
+
+- **`3mcode doctor`**: checks that the global directories are writable, validates every `opencode.json(c)` it can find, reports the background service version against the client, lists connected providers and available models, flags failed MCP servers and plugins, and detects git, node, bun, Git Bash and proxy settings. Exits 1 only when something is broken; `--json` for scripts.
+- **`3mcode setup [provider]`**: connects a provider with an API key and writes a default model in one step. Presets for 智谱 GLM (coding plan and pay-as-you-go), DeepSeek, Kimi, 通义千问, MiniMax, 火山方舟 (coding plan and pay-as-you-go), 硅基流动, 阶跃星辰, OpenAI, Anthropic and OpenRouter; the key comes from `--key`, the provider's environment variable, or a hidden prompt. `--list` shows presets without changing anything.
+- **`3mcode session export --format markdown`**: exports a transcript as Markdown with collapsed thinking, summarized tool calls and outputs, alongside the existing JSON. `--output <file>` writes to a file.
+
+---
+
+# OpenCode changelog (before the fork)
+
 Release notes for OpenCode V2, newest first.
 
 ## v2.6.7 — 2026-12-22

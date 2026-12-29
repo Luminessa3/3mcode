@@ -9,7 +9,10 @@ import { roots } from "#global-roots"
 import { Flock } from "./flock.js"
 import { makeGlobalNode } from "./effect/app-node.js"
 
-const app = "opencode"
+// 3M OIcoder keeps its own global directories so it never shares a database, service registration, or
+// credentials with an OpenCode install on the same machine. `packages/client/src/service-probe.ts`
+// mirrors this name because the client package cannot depend on @opencode/util.
+const app = "3mcode"
 const { data, cache, config, state, tmp } = roots(app)
 
 const paths = {

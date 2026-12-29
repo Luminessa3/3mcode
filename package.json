@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "opencode",
-  "description": "AI-powered development tool",
-  "version": "2.6.7",
+  "name": "3mcode",
+  "description": "3M OIcoder (3mcode): an OpenCode-based AI coding agent for the terminal",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.4",
@@ -131,7 +131,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/anomalyco/opencode"
+    "url": "https://github.com/3m-oicoder/3mcode"
   },
   "license": "MIT",
   "prettier": {

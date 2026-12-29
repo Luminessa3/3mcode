@@ -41,7 +41,8 @@ function fail(message: string) {
  * always resolve the same registration path.
  */
 export function fallback() {
-  return join(process.env["XDG_STATE_HOME"] || join(homedir(), ".local", "state"), "opencode", "service.json")
+  // The directory name must match `app` in `packages/util/src/global.ts`; the client package cannot import it.
+  return join(process.env["XDG_STATE_HOME"] || join(homedir(), ".local", "state"), "3mcode", "service.json")
 }
 
 /** Whether two registrations describe the same service instance. */

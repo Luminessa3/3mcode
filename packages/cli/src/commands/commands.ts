@@ -70,13 +70,13 @@ const LoginParams = {
   ),
 }
 
-const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "opencode", {
-  description: "OpenCode command line interface",
+const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "3mcode", {
+  description: "3M OIcoder (3mcode) command line interface, an OpenCode fork",
   params: {
     ...ServerParams,
     ...PermissionParams,
     directory: Argument.String("directory").pipe(
-      Argument.withDescription("Directory to start OpenCode in"),
+      Argument.withDescription("Directory to start 3mcode in"),
       Argument.optional,
     ),
     continue: Flag.Boolean("continue").pipe(
@@ -93,7 +93,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
   },
   commands: [
     Spec.make("upgrade", {
-      description: "Upgrade OpenCode to the latest or a specific version",
+      description: "Upgrade 3mcode to the latest or a specific version",
       aliases: ["update"],
       params: {
         target: Argument.String("target").pipe(
@@ -108,7 +108,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       },
     }),
     Spec.make("uninstall", {
-      description: "Uninstall OpenCode, keeping session data, configuration, and state",
+      description: "Uninstall 3mcode, keeping session data, configuration, and state",
       params: {
         dryRun: Flag.Boolean("dry-run").pipe(
           Flag.withDescription("Show what would be removed without removing"),
@@ -145,6 +145,32 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           Flag.atMost(100),
         ),
         param: Flag.KeyValuePair("param").pipe(Flag.withDescription("OpenAPI path or query parameter"), Flag.optional),
+      },
+    }),
+    Spec.make("doctor", {
+      description: "Check paths, configuration, background service, providers, MCP servers, and tools",
+      globalFlags: ServerFlags,
+      params: {
+        json: Flag.Boolean("json").pipe(Flag.withDescription("Output the report as JSON"), Flag.withDefault(false)),
+      },
+    }),
+    Spec.make("setup", {
+      description: "Connect a provider and choose a default model in one step",
+      globalFlags: ServerFlags,
+      params: {
+        provider: Argument.String("provider").pipe(
+          Argument.withDescription("Provider ID or preset name, such as zhipuai, deepseek, or kimi"),
+          Argument.optional,
+        ),
+        key: Flag.String("key").pipe(
+          Flag.withDescription("API key (reads from the environment variable or prompts when omitted)"),
+          Flag.optional,
+        ),
+        model: Flag.String("model").pipe(
+          Flag.withDescription("Default model in provider/model form (uses the preset default when omitted)"),
+          Flag.optional,
+        ),
+        list: Flag.Boolean("list").pipe(Flag.withDescription("List presets without changing anything"), Flag.withDefault(false)),
       },
     }),
     Spec.make("debug", {
@@ -418,7 +444,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       },
     }),
     Spec.make("run", {
-      description: "Run OpenCode with a message",
+      description: "Run 3mcode with a message",
       globalFlags: ServerFlags,
       params: {
         message: Argument.String("message").pipe(
@@ -495,11 +521,20 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           },
         }),
         Spec.make("export", {
-          description: "Export session data as JSON",
+          description: "Export session data as JSON or Markdown",
           params: {
             session: Argument.String("session").pipe(
               Argument.withDescription("Session ID to export"),
               Argument.optional,
+            ),
+            format: Flag.Literals("format", ["json", "markdown"]).pipe(
+              Flag.withDescription("Output format"),
+              Flag.withDefault("json"),
+            ),
+            output: Flag.String("output").pipe(
+              Flag.withAlias("o"),
+              Flag.withDescription("Write to this file instead of stdout"),
+              Flag.optional,
             ),
             sanitize: Flag.Boolean("sanitize").pipe(
               Flag.withDescription("Redact sensitive transcript and file data"),

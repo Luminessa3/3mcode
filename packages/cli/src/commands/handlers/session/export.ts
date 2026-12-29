@@ -3,10 +3,12 @@ import { OpenCode } from "@opencode/client"
 import { Service } from "@opencode/client/effect/service"
 import { Effect, Option } from "effect"
 import { EOL } from "node:os"
+import { writeFile } from "node:fs/promises"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"
 import { ServerConnection } from "../../../services/server-connection"
 import { errorMessage } from "../../../util/error"
+import { renderMarkdown } from "./markdown"
 
 export default Runtime.handler(
   Commands.commands.session.commands.export,
@@ -71,7 +73,14 @@ export default Runtime.handler(
         try: () => client.experimental.session.export({ sessionID, sanitize: input.sanitize }),
         catch: (cause) => cause,
       })
-      process.stdout.write(JSON.stringify(data, null, 2) + EOL)
+      const text = input.format === "markdown" ? renderMarkdown(data) : JSON.stringify(data, null, 2) + EOL
+      const output = Option.getOrUndefined(input.output)
+      if (output) {
+        yield* Effect.tryPromise({ try: () => writeFile(output, text), catch: (cause) => cause })
+        process.stderr.write(`Wrote ${output}${EOL}`)
+        return
+      }
+      process.stdout.write(text)
     }).pipe(
       Effect.catch((error) =>
         Effect.sync(() => {

@@ -51,19 +51,13 @@ export const relocate = Effect.fnUntraced(function* (directory: string, destinat
 })
 
 /**
- * Whether the running binary was installed by a package manager or the curl installer, the installs
- * whose upgrades replace it in place. The updater decides the same question from the install location.
+ * Whether the running binary was installed by a package manager, the installs whose upgrades replace it in
+ * place. The updater decides the same question from the install location.
  */
-export function installed(home: string) {
+export function installed() {
   const runtime = path.basename(process.execPath, path.extname(process.execPath)).toLowerCase()
   if (runtime === "bun" || runtime === "node" || runtime === "nodejs") return false
-  const executable = path.resolve(process.execPath)
-  return (
-    executable.split(path.sep).includes("node_modules") ||
-    /[\\/]winget[\\/]packages[\\/]/i.test(executable) ||
-    executable === path.resolve(home, ".opencode", "bin", "opencode.exe") ||
-    executable === path.resolve(home, ".opencode", "bin", "opencode-server.exe")
-  )
+  return path.resolve(process.execPath).split(path.sep).includes("node_modules")
 }
 
 // Only ESRCH means the process is gone; EPERM is a live process this user cannot open.
