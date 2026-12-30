@@ -22,6 +22,34 @@ Platform packages: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `maco
 
 Both tools can be installed side by side: 3mcode keeps its own database, service registration, credentials and configuration, and never talks to a running OpenCode service.
 
+## Agents
+
+Tab switches between the primary agents; `@name` calls any of them as a subagent.
+
+| Agent | What it does |
+| --- | --- |
+| **Build** | Default. Executes tools under your permissions. |
+| **Deploy** | Deploys to TRAE one-click hosting through the built-in `trae-deploy` MCP and walks a first-time user through setup. |
+| **Commit** | One commit per logical change, message in the repository's own style. Never pushes. |
+| **Review** | Read-only review of a diff, files or PR: ranked findings with `file:line` and a fix. |
+| **Debug** | Reproduces a bug, tests hypotheses, fixes the cause, proves the fix. |
+| **Test** | Writes tests in the repository's runner and conventions; repairs broken tests without hiding them. |
+| **Docs** | README, JSDoc and CHANGELOG content that matches the code and the repo's language. |
+| **OI** | Competitive programming: constraints, algorithm with complexity, C++ solution, 对拍 against a brute force. |
+
+The `todowrite` task list is on by default.
+
+## TRAE one-click deployment
+
+The `trae-deploy` MCP server is built in (25 tools). It reuses the login of a locally installed TRAE IDE — no keys or tokens. The deployment CLI needs the `TRAE_*` runtime context that a Trae chat session provides; capture it once:
+
+```bash
+3mcode trae context          # with TRAE open and a chat that has used its tools
+3mcode trae context --status
+```
+
+If nothing is found, open TRAE, tell its AI 「请确认部署功能已登录可用」 and run the command again. The agent follows the built-in `trae-deploy` skill for first-run guidance and treats pause/resume/delete/rollback as destructive.
+
 ## Themes
 
 3mcode ships four accent themes, each in a dark and a light variant, and keeps every OpenCode theme:

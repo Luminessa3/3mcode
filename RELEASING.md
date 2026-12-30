@@ -46,6 +46,18 @@ npm publish sam03-3mcode-1.0.3.tgz --//registry.npmjs.org/:_authToken=$env:NPM_P
 
 npm **stages** every publish: the CLI prints `+ name@version` immediately, but `https://registry.npmjs.org/<name>` shows the version only after a few minutes (`0.0.0-stage` marks a package still in the queue). Poll the registry before concluding a publish failed, and never republish the same version.
 
+## Staying current with OpenCode
+
+`release-scripts/sync-upstream.ps1` merges `upstream/dev` (or `-Ref <tag>`) into the fork, runs the type checks and
+the focused tests, and stops with the list of files when the merge conflicts. It merges rather than rebases because
+3mcode's history is published. Conflicts cluster in the branding files: `packages/util/src/global.ts`,
+`packages/client/src/service-probe.ts`, `packages/cli/src/commands/commands.ts`, `packages/cli/src/services/*`,
+`packages/tui/src/logo.ts`, the system prompts under `packages/core/src/**/system-prompt/` and
+`packages/core/src/session/runner/prompt/system.txt`. Keep the 3mcode side unless upstream changed the logic around it.
+
+After a clean merge: add a `CHANGELOG.md` entry, bump `OPENCODE_VERSION` in `build-all.ps1` and `merge-pack.ps1`, then
+`build-all.ps1` → `merge-pack.ps1` → `publish.ps1`.
+
 ## Checklist
 
 - `bun typecheck` in `packages/cli`, `packages/tui`, `packages/util`, `packages/client`.

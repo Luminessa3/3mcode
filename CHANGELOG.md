@@ -2,6 +2,21 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7.
 
+## v1.1.0 — 2026-12-30
+
+### Features
+
+- **Built-in TRAE deployment**: the `trae-deploy` MCP server (25 tools for sites, deployments, logs and static functions) ships inside the binary, is extracted to the cache on first use and starts over stdio without configuration. It reuses the login of a locally installed TRAE IDE. The `TRAE_*` runtime context the CLI requires lives in `~/.config/3mcode/trae-deploy.env`; **`3mcode trae context`** captures it from a live Trae chat session's process environment (`--status`, `--clear`). A user's own `mcp.servers.trae-deploy` entry wins, so `disabled: true` turns the built-in one off.
+- **Built-in `trae-deploy` skill** with the first-run guidance: `MISSING_RUNTIME_CONTEXT` → `3mcode trae context`; `LOGIN_REQUIRED` → `setup_status` and the first-use script; `SERVICE_UNAVAILABLE` → silent retry once.
+- **Seven agents**: Deploy, Commit, Review, Debug, Test, Docs and OI (competitive programming with 对拍 stress tests). Review, Debug, Test, Docs and OI are `all`: selectable with Tab and callable as subagents.
+- **`todowrite` on by default**: the task-list tool is enabled in every channel; `OPENCODE_FLAGS=-todo` or `experimental.todo: false` turns it off.
+- **3mcode wordmark** in the terminal banner and epilogue (`Run 3mcode…`, `Continue 3mcode -s …`).
+- **`3mcode sync-upstream`** helper script (in `release-scripts/`) merges upstream OpenCode into the fork and runs the checks; see `RELEASING.md`.
+
+### Fixes
+
+- **Update detection** also recognises a binary the launcher runs straight from the platform package (when npm blocked the postinstall), so "Could not detect the installation method" no longer appears for those installs.
+
 ## v1.0.3 — 2026-12-30
 
 - **Own default service port**: 3mcode's background service now defaults to `0xC3DE` (`0x73DE` = 29662 on Windows) instead of OpenCode's `0xC0DE` (`0x70DE` = 28894), so a 3mcode service starts while OpenCode's is running. The port-in-use advice now only suggests ending a 3mcode process; any other holder, such as a running OpenCode service, gets "configure another port".
