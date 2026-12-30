@@ -1,0 +1,270 @@
+# Keeps 3mcode current with OpenCode and releases to npm.
+#
+# Daily (and by hand from the Actions tab): merge upstream/dev into main. With nothing new and nothing pending,
+# stop. On a clean merge: run the type checks and the focused tests, build every platform, smoke-test the Linux
+# binary, publish the six packages to npm, push main and tag a release. Anything that needs a person (a conflict,
+# a red check, a build or smoke failure) pushes a `sync/...` branch and opens a pull request labelled
+# `upstream-sync` with the details, and nothing is published. While such a pull request is open, later runs wait
+# instead of piling up.
+#
+# A version in VERSION that npm does not have yet (after a dry run whose pull request was merged, say) is built
+# and published even when upstream has nothing new.
+#
+# Secrets: NPM_TOKEN, a granular npm token with "Read and write" on the 3mcode packages and "Bypass 2FA" enabled.
+# Granular tokens expire (at most 90 days); a publish failure after expiry opens a pull request saying so.
+
+name: 3mcode sync and release
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish to npm and push main; off runs everything else and opens a pull request instead"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: 3mcode-sync
+  cancel-in-progress: false
+
+env:
+  OPENCODE_CHANNEL: latest
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Decide whether to publish
+        id: gate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # `inputs` is empty on a schedule, and GitHub's loose comparison makes "" == false, so decide here once.
+          echo "publish=${{ github.event_name != 'workflow_dispatch' || inputs.publish }}" >> "$GITHUB_OUTPUT"
+          open=$(gh pr list --label upstream-sync --state open --json number --jq length)
+          if [ "$open" != "0" ]; then
+            echo "An upstream-sync pull request is already open; resolve it first. Nothing to do."
+            echo "outcome=waiting" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "outcome=go" >> "$GITHUB_OUTPUT"
+
+      - name: Merge upstream
+        id: merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/anomalyco/opencode.git
+          git fetch --no-tags upstream dev
+          base=$(git merge-base HEAD upstream/dev)
+          count=$(git rev-list --count "$base..upstream/dev")
+          echo "upstream commits since the last sync: $count"
+          if [ "$count" = "0" ]; then
+            published=$(npm view @sam03/3mcode version 2>/dev/null || echo none)
+            if [ "$(cat VERSION)" != "$published" ]; then
+              echo "v$(cat VERSION) is committed but not on npm (latest there: $published); releasing it."
+              echo "outcome=pending" >> "$GITHUB_OUTPUT"
+              echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "outcome=uptodate" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git log --oneline "$base..upstream/dev" | head -n 80 > upstream-commits.txt
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "upstream=$(git rev-parse --short upstream/dev)" >> "$GITHUB_OUTPUT"
+          echo "upstream-version=$(git show upstream/dev:packages/cli/package.json | jq -r .version)" >> "$GITHUB_OUTPUT"
+          if ! git merge --no-edit upstream/dev; then
+            git diff --name-only --diff-filter=U > conflicts.txt
+            echo "outcome=conflict" >> "$GITHUB_OUTPUT"
+            rm -f upstream-commits.txt
+            git add -A
+            git reset -q -- conflicts.txt
+            git commit -q -m "chore(sync): merge upstream with unresolved conflicts" || true
+            exit 0
+          fi
+          echo "outcome=merged" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare the release commit
+        if: steps.merge.outputs.outcome == 'merged'
+        id: release
+        run: |
+          IFS=. read -r major minor patch < VERSION || true
+          next="$major.$minor.$((patch + 1))"
+          upstream_version=${{ steps.merge.outputs.upstream-version }}
+          count=${{ steps.merge.outputs.count }}
+          sed -i -E "s/^export const VERSION = \"[^\"]+\"/export const VERSION = \"$upstream_version\"/" packages/schema/src/upstream.ts
+          {
+            echo "## v$next — $(date -u +%F)"
+            echo
+            echo "Automated sync with OpenCode \`$upstream_version\` (${{ steps.merge.outputs.upstream }}): $count upstream commits merged. 3mcode's own changes are in the entries below."
+            echo
+            echo "<details><summary>Upstream commits</summary>"
+            echo
+            sed 's/^/- /' upstream-commits.txt
+            echo
+            echo "</details>"
+            echo
+            cat CHANGELOG.md
+          } > CHANGELOG.next.md
+          mv CHANGELOG.next.md CHANGELOG.md
+          echo "$next" > VERSION
+          rm -f upstream-commits.txt
+          # Upstream's own workflows need its release secrets; only this file runs here.
+          find .github/workflows -type f ! -name 3mcode-sync.yml -delete
+          git add -A
+          git commit -q -m "chore(release): v$next (OpenCode $upstream_version)"
+          echo "version=$next" >> "$GITHUB_OUTPUT"
+
+      - name: Install
+        if: steps.merge.outputs.outcome == 'merged' || steps.merge.outputs.outcome == 'pending'
+        run: bun install
+
+      - name: Type checks
+        if: steps.merge.outputs.outcome == 'merged' || steps.merge.outputs.outcome == 'pending'
+        run: |
+          status=0
+          for p in schema util client core tui cli; do
+            errors=$(cd "packages/$p" && bun typecheck 2>&1 | grep -c '<error file="(src\|test)/' || true)
+            echo "typecheck $p: $errors error(s)"
+            [ "$errors" = "0" ] || status=1
+          done
+          exit $status
+
+      - name: Focused tests
+        if: steps.merge.outputs.outcome == 'merged' || steps.merge.outputs.outcome == 'pending'
+        run: |
+          status=0
+          (cd packages/cli && set -o pipefail && bun test test/updater-install.test.ts test/retained-image.test.ts 2>&1 | tail -n 4) || status=1
+          (cd packages/core && set -o pipefail && bun test test/flag.test.ts test/tool-todo.test.ts test/app.test.ts 2>&1 | tail -n 4) || status=1
+          (cd packages/tui && set -o pipefail && bun test --timeout 30000 test/theme 2>&1 | tail -n 4) || status=1
+          exit $status
+
+      - name: Build every platform
+        if: steps.merge.outputs.outcome == 'merged' || steps.merge.outputs.outcome == 'pending'
+        working-directory: packages/cli
+        env:
+          OPENCODE_VERSION: ${{ steps.release.outputs.version || steps.merge.outputs.version }}
+        run: |
+          set -e
+          for t in windows-x64 linux-x64 linux-arm64 darwin-x64 darwin-arm64; do
+            OPENCODE_TARGET=$t bun run build --skip-web-ui --outdir="dist-all-$t" 2>&1 | tail -n 5
+            test -f "dist-all-$t/cli-$t/package.json"
+          done
+          mkdir -p dist
+          for t in windows-x64 linux-x64 linux-arm64 darwin-x64 darwin-arm64; do
+            rm -rf "dist/cli-$t"
+            cp -r "dist-all-$t/cli-$t" dist/
+          done
+          bun run pack:3mcode
+          ls dist/3mcode-tarballs
+
+      - name: Smoke test the Linux binary through the npm wrapper
+        if: steps.merge.outputs.outcome == 'merged' || steps.merge.outputs.outcome == 'pending'
+        working-directory: packages/cli
+        env:
+          OPENCODE_VERSION: ${{ steps.release.outputs.version || steps.merge.outputs.version }}
+        run: |
+          v=$OPENCODE_VERSION
+          rm -rf /tmp/smoke && mkdir -p /tmp/smoke
+          npm install --prefix /tmp/smoke --ignore-scripts --no-audit --no-fund \
+            "dist/3mcode-tarballs/sam03-3mcode-$v.tgz" "dist/3mcode-tarballs/3mcode-linux-x64-$v.tgz" > /dev/null
+          bin=/tmp/smoke/node_modules/.bin/3mcode
+          "$bin" --version | grep -qx "3mcode v$v"
+          "$bin" --help | grep -q '3mcode <subcommand>'
+          "$bin" theme list | grep -q '3mcode-sky'
+          "$bin" trae context --status | grep -q 'No runtime context'
+
+      - name: Classify the result
+        if: always() && (steps.merge.outputs.outcome == 'merged' || steps.merge.outputs.outcome == 'pending')
+        id: result
+        run: echo "outcome=${{ job.status == 'success' && 'passed' || 'failed' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to npm
+        if: |
+          always() && steps.result.outputs.outcome == 'passed' &&
+          (steps.gate.outputs.publish == 'true' || steps.merge.outputs.outcome == 'pending')
+        working-directory: packages/cli/dist/3mcode-tarballs
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          OPENCODE_VERSION: ${{ steps.release.outputs.version || steps.merge.outputs.version }}
+        run: |
+          echo "//registry.npmjs.org/:_authToken=$NODE_AUTH_TOKEN" > "$HOME/.npmrc"
+          v=$OPENCODE_VERSION
+          # A publish that failed half way leaves some packages at this version; republishing those is an error.
+          for t in 3mcode-windows-x64 3mcode-linux-x64 3mcode-linux-arm64 3mcode-macos-arm64 3mcode-macos-x64 sam03-3mcode; do
+            if [ "$(npm view "$t" version 2>/dev/null)" = "$v" ]; then
+              echo "$t is already at $v; skipping"
+              continue
+            fi
+            npm publish "$t-$v.tgz" --access public
+          done
+
+      - name: Push main and tag the release
+        if: |
+          always() && steps.result.outputs.outcome == 'passed' &&
+          (steps.gate.outputs.publish == 'true' || steps.merge.outputs.outcome == 'pending')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENCODE_VERSION: ${{ steps.release.outputs.version || steps.merge.outputs.version }}
+        run: |
+          v=$OPENCODE_VERSION
+          git push origin "HEAD:${{ github.ref_name }}"
+          git tag "v$v"
+          git push origin "v$v"
+          gh release create "v$v" --title "3mcode v$v" --generate-notes
+
+      - name: Open a pull request for whatever needs a person
+        if: |
+          always() && steps.gate.outputs.outcome == 'go' &&
+          (steps.merge.outputs.outcome == 'conflict' ||
+           ((steps.merge.outputs.outcome == 'merged' || steps.merge.outputs.outcome == 'pending') && steps.result.outputs.outcome == 'failed') ||
+           (steps.merge.outputs.outcome == 'merged' && steps.result.outputs.outcome == 'passed' && steps.gate.outputs.publish == 'false'))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENCODE_VERSION: ${{ steps.release.outputs.version || steps.merge.outputs.version }}
+        run: |
+          v=${OPENCODE_VERSION:-the next version}
+          branch="sync/$(date -u +%Y%m%d)-${{ steps.merge.outputs.upstream || pending }}"
+          git checkout -q -b "$branch"
+          git push -q origin "$branch"
+          {
+            if [ -f conflicts.txt ]; then
+              echo "Upstream OpenCode ${{ steps.merge.outputs.upstream-version }} (${{ steps.merge.outputs.count }} commits) was merged into $branch, but $v cannot ship until the conflicts are resolved."
+              echo
+              echo "## Conflicts"
+              echo
+              sed 's/^/- /' conflicts.txt
+              echo
+              echo "Keep the 3mcode side unless upstream changed the logic around it: the branding files, updater, service config, logo and system prompts. Resolve on this branch, merge it, and the next run releases."
+            elif [ "${{ steps.result.outputs.outcome }}" = "passed" ]; then
+              echo "Upstream OpenCode ${{ steps.merge.outputs.upstream-version }} (${{ steps.merge.outputs.count }} commits) merged cleanly and every check, build and smoke test passed for $v. This was a dry run, so nothing was published."
+              echo
+              echo "Merge this pull request and the next run publishes $v to npm."
+            else
+              echo "Upstream OpenCode ${{ steps.merge.outputs.upstream-version }} (${{ steps.merge.outputs.count }} commits) was merged into $branch, but $v cannot ship until a type check, test, build, smoke test or the publish passes."
+              echo
+              echo "See the run log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              echo
+              echo "A publish step that fails on a 403 usually means the NPM_TOKEN secret expired. Fix on this branch (or renew the secret and re-run), merge it, and the next run releases."
+            fi
+          } > pr.md
+          gh pr create --title "Upstream sync ${{ steps.merge.outputs.upstream || 'pending' }} needs attention" --body-file pr.md --label upstream-sync --base "${{ github.ref_name }}" --head "$branch"

@@ -37,6 +37,16 @@ export default Runtime.handler(
       )
       return
     }
+    if (process.platform !== "win32") {
+      process.stdout.write(
+        [
+          `Capturing works on Windows only, where TRAE runs. On ${process.platform}, put the TRAE_* variables in`,
+          `${file} by hand (TRAE_PROJECT_ID and TRAE_CHAT_SESSION_ID at the least) and set TRAE_DEPLOY_EXE to a`,
+          "trae-deploy binary for this platform.",
+        ].join(EOL) + EOL,
+      )
+      return
+    }
     process.stdout.write("Reading the TRAE runtime context from running processes..." + EOL)
     const found = yield* Effect.sync(() => TraeContext.capture())
     if (!found) {

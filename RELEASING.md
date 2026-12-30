@@ -48,15 +48,31 @@ npm **stages** every publish: the CLI prints `+ name@version` immediately, but `
 
 ## Staying current with OpenCode
 
-`release-scripts/sync-upstream.ps1` merges `upstream/dev` (or `-Ref <tag>`) into the fork, runs the type checks and
-the focused tests, and stops with the list of files when the merge conflicts. It merges rather than rebases because
-3mcode's history is published. Conflicts cluster in the branding files: `packages/util/src/global.ts`,
+**This is automatic.** `.github/workflows/3mcode-sync.yml` runs daily on GitHub Actions and does the whole cycle
+when `upstream/dev` has new commits: merge into `main`, type checks, focused tests, build the five platforms,
+smoke-test the Linux binary through the npm wrapper, publish the six packages to npm, push `main` and tag a
+release. `VERSION` at the repository root is the single source of the version; the workflow bumps the patch
+component, prepends a CHANGELOG entry with the merged upstream commits, rewrites the upstream version in
+`packages/schema/src/upstream.ts` (the User-Agent free models check), and drops upstream's own workflows.
+
+Nothing that needs a person is published. A merge conflict, a red check, a failed build or smoke test, or an
+expired `NPM_TOKEN` pushes a `sync/<date>-<sha>` branch and opens a pull request labelled `upstream-sync` that
+says what to do; while one is open, later runs wait. Resolve on that branch, merge it, and the next run releases
+the version (a `VERSION` that npm does not have yet is released even when upstream has nothing new). Run the
+workflow by hand from the Actions tab to test, with `publish` off for a dry run that only opens a pull request.
+
+Secrets: `NPM_TOKEN`, a granular npm token with "Read and write" on the 3mcode packages and **Bypass 2FA**
+enabled. Granular tokens expire within 90 days; renew it before then, or the run opens a pull request saying so.
+
+For a local run of the same merge and checks, `release-scripts/sync-upstream.ps1` (outside the repository)
+merges `upstream/dev` (or `-Ref <tag>`) and stops with the list of conflicted files. It merges rather than rebases
+because 3mcode's history is published. Conflicts cluster in the branding files: `packages/util/src/global.ts`,
 `packages/client/src/service-probe.ts`, `packages/cli/src/commands/commands.ts`, `packages/cli/src/services/*`,
 `packages/tui/src/logo.ts`, the system prompts under `packages/core/src/**/system-prompt/` and
-`packages/core/src/session/runner/prompt/system.txt`. Keep the 3mcode side unless upstream changed the logic around it.
+`packages/core/src/session/runner/prompt/system.txt`. Keep the 3mcode side unless upstream changed the logic
+around it.
 
-After a clean merge: add a `CHANGELOG.md` entry, bump `OPENCODE_VERSION` in `build-all.ps1` and `merge-pack.ps1`, then
-`build-all.ps1` → `merge-pack.ps1` → `publish.ps1`.
+A local release: set `VERSION`, then `build-all.ps1` → `merge-pack.ps1` → `publish.ps1`.
 
 ## Checklist
 

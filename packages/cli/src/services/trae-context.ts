@@ -16,24 +16,37 @@ const PROCESS_BASIC_INFORMATION_SIZE = 48
 const CHUNK = 64 * 1024
 const MAX_ENV_BYTES = 1024 * 1024
 
-const kernel32 = dlopen("kernel32", {
-  OpenProcess: { args: ["u32", "u32", "u32"], returns: "ptr" },
-  // (hProcess, lpBaseAddress, lpBuffer, nSize, lpNumberOfBytesRead)
-  ReadProcessMemory: { args: ["ptr", "ptr", "ptr", "usize", "ptr"], returns: "i32" },
-  CloseHandle: { args: ["ptr"], returns: "i32" },
-})
-const ntdll = dlopen("ntdll", {
-  // (hProcess, ProcessInformationClass, ProcessInformation, ProcessInformationLength, ReturnLength)
-  NtQueryInformationProcess: { args: ["ptr", "u32", "ptr", "u32", "ptr"], returns: "u32" },
-})
+type Native = {
+  OpenProcess: (access: number, inherit: number, pid: number) => number | bigint | null | undefined
+  ReadProcessMemory: (handle: bigint, address: bigint, buffer: Buffer, size: bigint, read: Buffer) => number
+  CloseHandle: (handle: bigint) => number
+  NtQueryInformationProcess: (handle: bigint, cls: number, info: Buffer, len: number, ret: Buffer) => number
+}
 
-/** Every `NAME=value` entry of a process's environment, or undefined when it cannot be read. */
+// Loaded on first use so the module imports on every platform; these libraries exist only on Windows.
+let native: Native | undefined
+function libraries(): Native | undefined {
+  if (process.platform !== "win32") return undefined
+  native ??= {
+    ...(dlopen("kernel32", {
+      OpenProcess: { args: ["u32", "u32", "u32"], returns: "ptr" },
+      // (hProcess, lpBaseAddress, lpBuffer, nSize, lpNumberOfBytesRead)
+      ReadProcessMemory: { args: ["ptr", "ptr", "ptr", "usize", "ptr"], returns: "i32" },
+      CloseHandle: { args: ["ptr"], returns: "i32" },
+    }).symbols as Omit<Native, "NtQueryInformationProcess">),
+    ...(dlopen("ntdll", {
+      // (hProcess, ProcessInformationClass, ProcessInformation, ProcessInformationLength, ReturnLength)
+      NtQueryInformationProcess: { args: ["ptr", "u32", "ptr", "u32", "ptr"], returns: "u32" },
+    }).symbols as Pick<Native, "NtQueryInformationProcess">),
+  }
+  return native
+}
+
+/** Every `NAME=value` entry of a process's environment, or undefined when it cannot be read or this is not Windows. */
 export function readEnvironment(pid: number): Record<string, string> | undefined {
-  const opened = kernel32.symbols.OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, 0, pid) as
-    | number
-    | bigint
-    | null
-    | undefined
+  const lib = libraries()
+  if (!lib) return undefined
+  const opened = lib.OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, 0, pid)
   // A NULL handle comes back as 0, null or undefined depending on the FFI runtime.
   if (!opened || opened === 0 || opened === 0n) return undefined
   const handle = BigInt(opened)
@@ -41,37 +54,37 @@ export function readEnvironment(pid: number): Record<string, string> | undefined
     const info = Buffer.alloc(PROCESS_BASIC_INFORMATION_SIZE)
     const returned = Buffer.alloc(4)
     // PebBaseAddress is the second pointer-sized field of PROCESS_BASIC_INFORMATION on x64.
-    if (ntdll.symbols.NtQueryInformationProcess(handle, PROCESS_BASIC_INFORMATION, info, PROCESS_BASIC_INFORMATION_SIZE, returned) !== 0)
+    if (lib.NtQueryInformationProcess(handle, PROCESS_BASIC_INFORMATION, info, PROCESS_BASIC_INFORMATION_SIZE, returned) !== 0)
       return undefined
-    const parameters = readPointer(handle, info.readBigUInt64LE(8) + PEB_PROCESS_PARAMETERS)
+    const parameters = readPointer(lib, handle, info.readBigUInt64LE(8) + PEB_PROCESS_PARAMETERS)
     if (parameters === undefined) return undefined
-    const environment = readPointer(handle, parameters + PARAMETERS_ENVIRONMENT)
+    const environment = readPointer(lib, handle, parameters + PARAMETERS_ENVIRONMENT)
     if (environment === undefined) return undefined
-    return readBlock(handle, environment)
+    return readBlock(lib, handle, environment)
   } finally {
-    kernel32.symbols.CloseHandle(handle)
+    lib.CloseHandle(handle)
   }
 }
 
-function readPointer(handle: bigint, address: bigint): bigint | undefined {
+function readPointer(lib: Native, handle: bigint, address: bigint): bigint | undefined {
   const buffer = Buffer.alloc(8)
-  if (!read(handle, address, buffer)) return undefined
+  if (!read(lib, handle, address, buffer)) return undefined
   return buffer.readBigUInt64LE(0)
 }
 
 /** Reads `buffer.length` bytes at `address`; true only when every byte arrived. */
-function read(handle: bigint, address: bigint, buffer: Buffer) {
+function read(lib: Native, handle: bigint, address: bigint, buffer: Buffer) {
   const count = Buffer.alloc(8)
-  const ok = kernel32.symbols.ReadProcessMemory(handle, address, buffer, BigInt(buffer.length), count)
+  const ok = lib.ReadProcessMemory(handle, address, buffer, BigInt(buffer.length), count)
   return Boolean(ok) && count.readBigUInt64LE(0) === BigInt(buffer.length)
 }
 
 // UTF-16 `NAME=value` entries separated by NUL, ended by an empty entry. Chunks are read until that shows up.
-function readBlock(handle: bigint, address: bigint): Record<string, string> | undefined {
+function readBlock(lib: Native, handle: bigint, address: bigint): Record<string, string> | undefined {
   const bytes: Buffer[] = []
   for (let offset = 0n; offset < MAX_ENV_BYTES; offset += BigInt(CHUNK)) {
     const chunk = Buffer.alloc(CHUNK)
-    if (!read(handle, address + offset, chunk)) break
+    if (!read(lib, handle, address + offset, chunk)) break
     bytes.push(chunk)
     const text = Buffer.concat(bytes).toString("utf16le")
     const end = text.indexOf("\0\0")
@@ -92,6 +105,7 @@ function parse(block: string): Record<string, string> {
 
 /** Every process the current user can see, from `tasklist`; the context holder is usually a `node.exe` that a Trae chat session spawned, not a `Trae*.exe`. */
 export function processes() {
+  if (process.platform !== "win32") return []
   const result = Bun.spawnSync(["tasklist", "/FO", "CSV", "/NH"], { stdout: "pipe", stderr: "ignore" })
   if (result.exitCode !== 0) return []
   return result.stdout
@@ -106,7 +120,7 @@ export function processes() {
 /**
  * The `TRAE_*` context from a live process that carries it. A Trae chat session injects the variables into the
  * children it spawns for tools, so only those have them; the one with the most variables wins. Reading every
- * process takes a few seconds and is read-only (PROCESS_QUERY_INFORMATION | PROCESS_VM_READ).
+ * process takes a few seconds and is read-only (PROCESS_QUERY_INFORMATION | PROCESS_VM_READ). Windows only.
  */
 export function capture() {
   const candidates = processes().flatMap((process) => {
