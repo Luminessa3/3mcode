@@ -30,12 +30,13 @@ const document = (experimental?: ConstructorParameters<typeof ConfigExperimental
     info: new Info(experimental === undefined ? {} : { experimental: new ConfigExperimental.Info(experimental) }),
   })
 
-// Build defaults and both wildcards leave opt-in flags off.
+// Build defaults and both wildcards leave the opt-in flag off; `todo` follows the given state except where noted.
 const every = (state: Flag.State): Record<Flag.Key, Flag.State> => ({
   ...Record.map(ConfigFlag.registry, () => state),
-  todo: { enabled: false, source: "default" },
   model_speeds: { enabled: false, source: "default" },
 })
+// 3mcode keeps the todowrite tool on in every channel.
+const todoOn = { todo: { enabled: true, source: "default" } } as const
 
 describe("Flag.resolve", () => {
   test.each([
@@ -44,10 +45,34 @@ describe("Flag.resolve", () => {
     ["latest", false],
     ["unknown", false],
   ] as const)("applies %s build defaults", (channel, enabled) => {
-    expect(Flag.resolve({ entries: [], channel })).toEqual(every({ enabled, source: "default" }))
+    expect(Flag.resolve({ entries: [], channel })).toEqual({
+      ...every({ enabled, source: "default" }),
+      ...todoOn,
+    })
   })
 
-  test.each(["todo", "model_speeds"] as const)(
+  test("todo is on by default in every channel, joins the wildcards, and can be turned off", () => {
+    for (const channel of ["local", "dev", "latest", "unknown"] as const)
+      expect(Flag.resolve({ entries: [], channel }).todo).toEqual(todoOn.todo)
+    expect(Flag.resolve({ entries: [], channel: "latest", overrides: "all" }).todo).toEqual({
+      enabled: true,
+      source: "env",
+    })
+    expect(Flag.resolve({ entries: [document({ all_flags: true })], channel: "latest" }).todo).toEqual({
+      enabled: true,
+      source: "config",
+    })
+    expect(Flag.resolve({ entries: [], channel: "latest", overrides: "-todo" }).todo).toEqual({
+      enabled: false,
+      source: "env",
+    })
+    expect(Flag.resolve({ entries: [document({ todo: false })], channel: "latest" }).todo).toEqual({
+      enabled: false,
+      source: "config",
+    })
+  })
+
+  test.each(["model_speeds"] as const)(
     "%s is opt-in only: on only when named in OPENCODE_FLAGS or experimental.%s",
     (key) => {
       expect(Flag.resolve({ entries: [], channel: "dev", overrides: "all" })[key]).toEqual({
@@ -183,9 +208,10 @@ describe("Flag.resolve", () => {
     expect(
       Flag.resolve({ entries: [global, document({ subagent_depth: 2, full_codemode: false })], channel: "latest" }),
     ).toEqual({ ...every({ enabled: true, source: "config" }), full_codemode: { enabled: false, source: "config" } })
-    expect(Flag.resolve({ entries: [global, document({ all_flags: false })], channel: "latest" })).toEqual(
-      every({ enabled: false, source: "default" }),
-    )
+    expect(Flag.resolve({ entries: [global, document({ all_flags: false })], channel: "latest" })).toEqual({
+      ...every({ enabled: false, source: "default" }),
+      ...todoOn,
+    })
     expect(
       Flag.resolve({ entries: [document({ full_codemode: false }), document({ all_flags: true })], channel: "latest" }),
     ).toEqual({ ...every({ enabled: true, source: "config" }), full_codemode: { enabled: false, source: "config" } })

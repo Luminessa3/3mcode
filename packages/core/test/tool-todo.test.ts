@@ -35,9 +35,15 @@ const names = (registry: Tool.Interface) =>
   toolDefinitions(registry).pipe(Effect.map((definitions) => definitions.map((definition) => definition.name)))
 
 describe("TodoTool", () => {
-  it.effect("is absent unless experimental.todo is enabled", () =>
+  // Each setup registers a transform on the test's shared tool service, so the two cases get their own runs.
+  it.effect("is on by default in 3mcode", () =>
     Effect.gen(function* () {
-      expect(yield* names(yield* setup(undefined))).not.toContain(TodoTool.name)
+      expect(yield* names(yield* setup(undefined))).toContain(TodoTool.name)
+    }),
+  )
+
+  it.effect("is absent when experimental.todo is false", () =>
+    Effect.gen(function* () {
       expect(yield* names(yield* setup(new ConfigExperimental.Info({ todo: false })))).not.toContain(TodoTool.name)
     }),
   )

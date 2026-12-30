@@ -160,6 +160,24 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         ),
       },
     }),
+    Spec.make("trae", {
+      description: "Built-in TRAE one-click deployment: capture the runtime context the deployment CLI needs",
+      commands: [
+        Spec.make("context", {
+          description: "Capture the TRAE_* runtime context from a running Trae chat session into the config directory",
+          params: {
+            status: Flag.Boolean("status").pipe(
+              Flag.withDescription("Show the saved context's variable names without capturing"),
+              Flag.withDefault(false),
+            ),
+            clear: Flag.Boolean("clear").pipe(
+              Flag.withDescription("Remove the saved context"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
+      ],
+    }),
     Spec.make("doctor", {
       description: "Check paths, configuration, background service, providers, MCP servers, and tools",
       globalFlags: ServerFlags,

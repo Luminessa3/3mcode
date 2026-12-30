@@ -1,0 +1,120 @@
+import { lstat, readdir, realpath, mkdtemp, mkdir, copyFile, writeFile, rm } from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+// Skill routing policy; platform upload quotas are checked separately by the CLI.
+const STATIC_ROUTING_FILE_LIMIT = 99;
+const STATIC_ROUTING_SIZE_LIMIT = 50 * 1024 * 1024;
+
+function fail(code, message) {
+  throw Object.assign(new Error(message), { code });
+}
+
+export async function prepare(sourceDir) {
+  const source = await realpath(sourceDir);
+  const temp = await realpath(os.tmpdir());
+  const relative = path.relative(temp, source);
+  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
+    fail('SOURCE_DIR_OUTSIDE_TEMP', 'Use a dedicated prepared source directory under os.tmpdir().');
+  }
+  const publicDir = path.join(source, 'public');
+  if (!(await lstat(publicDir)).isDirectory()) fail('STATIC_PUBLIC_MISSING', 'public must be a real directory.');
+  const files = [];
+  async function scan(directory, prefix = '') {
+    for (const name of await readdir(directory)) {
+      const lower = name.toLowerCase();
+      if (['.git', 'node_modules', '.ssh', 'credentials', 'id_rsa', 'id_ed25519'].includes(lower)
+          || lower.startsWith('.env') || lower.endsWith('.pem') || lower.endsWith('.key')) {
+        fail('HIGH_RISK_FILE', `Prohibited path: ${path.join(prefix, name)}`);
+      }
+      const absolute = path.join(directory, name);
+      const stat = await lstat(absolute);
+      if (stat.isSymbolicLink()) fail('SYMLINK_NOT_ALLOWED', 'Symbolic links are not supported.');
+      if (stat.isDirectory()) await scan(absolute, path.join(prefix, name));
+      else if (stat.isFile()) files.push({ absolute, relative: path.join(prefix, name), size: stat.size });
+      else fail('UNSUPPORTED_FILE_TYPE', 'Only regular files are supported.');
+    }
+  }
+  await scan(publicDir);
+  // Pure static output: map complete asset-only top-level directories at their original URLs.
+  // Root files and directories containing pages stay with the HTML server.
+  const reserved = new Set(['html', 'dist', 'package.json', 'package-lock.json', 'build.sh', 'run.sh',
+    'server.mjs', 'static-routes.json', 'execution-config.json', 'package.zip', 'manifest.json', '_assets']);
+  const dirs = new Set(files.filter(f => f.relative.includes(path.sep))
+    .map(f => f.relative.split(path.sep)[0])
+    .filter(dir => !reserved.has(dir.toLowerCase()) && !/[\\:#?%\s\p{Cc}]/u.test(dir)));
+  for (const file of files.filter(f => /\.html?$/i.test(f.relative))) dirs.delete(file.relative.split(path.sep)[0]);
+  const directories = [...dirs].sort().map(dir => `/${dir}/`);
+  const routes = new Map();
+  if (!files.some(file => file.relative === 'index.html' && file.size > 0)) {
+    fail('STATIC_INDEX_MISSING', 'public/index.html must be non-empty.');
+  }
+  const total = files.reduce((size, file) => size + file.size, 0);
+  console.error(JSON.stringify({ event: 'static_function_source_scanned', input_dir: 'public',
+    file_count: files.length, total_size_bytes: total }));
+  if (files.length <= STATIC_ROUTING_FILE_LIMIT && total <= STATIC_ROUTING_SIZE_LIMIT) {
+    fail('STATIC_WITHIN_LIMITS', 'Use static-web for sources with at most 99 files and 50 MiB.');
+  }
+  const output = await mkdtemp(path.join(temp, 'trae-static-function-'));
+  try {
+    const htmlFiles = files.filter(file => /\.html?$/i.test(file.relative));
+    for (const file of files) {
+      const rel = file.relative.split(path.sep).join('/');
+      const mounted = dirs.has(rel.split('/')[0]);
+      const html = /\.html?$/i.test(rel);
+      if (!mounted) routes.set(`/${rel}`, html ? {html: rel} : {file: rel});
+      if (path.basename(rel) === 'index.html') {
+        const directory = `/${rel}`.slice(0, -'index.html'.length);
+        routes.set(directory, { html: rel });
+        if (directory !== '/') routes.set(directory.slice(0,-1), {html: rel});
+      }
+      const destination = path.join(output, mounted ? '' : 'html', file.relative);
+      await mkdir(path.dirname(destination), { recursive: true });
+      await copyFile(file.absolute, destination);
+    }
+    const pkg = { name: 'trae-static-function', version: '1.0.0', private: true,
+      type: 'module', engines: { node: '>=20' }, scripts: { start: 'node server.mjs' } };
+    await writeFile(path.join(output, 'package.json'), JSON.stringify(pkg, null, 2));
+    await writeFile(path.join(output, 'package-lock.json'), JSON.stringify({
+      name: pkg.name, version: pkg.version, lockfileVersion: 3, requires: true,
+      packages: { '': { name: pkg.name, version: pkg.version, engines: pkg.engines } },
+    }, null, 2));
+    await copyFile(new URL('../assets/static-server.mjs', import.meta.url), path.join(output, 'server.mjs'));
+    await writeFile(path.join(output, 'static-routes.json'), JSON.stringify([...routes]));
+    await writeFile(path.join(output, 'build.sh'),
+      '#!/bin/sh\nset -eu\nmkdir -p dist\ncp server.mjs static-routes.json run.sh package.json dist/\ncp -R html dist/html\nchmod 755 dist/run.sh\n', { mode: 0o755 });
+    await writeFile(path.join(output, 'run.sh'),
+      '#!/bin/sh\nset -eu\nexec node server.mjs\n', { mode: 0o755 });
+    const config = path.join(output, 'execution-config.json');
+    await writeFile(config, JSON.stringify({
+      schema_version: 1,
+      ...(directories.length ? { static_routes: { directories } } : {}),
+      build: { runtime_key: 'nodejs20', build_script: 'build.sh', output_dir: 'dist',
+        environment: {}, timeout_seconds: 3600 },
+      runtime: { runtime_key: 'nodejs20', start_script: 'run.sh', port: 8000,
+        environment: { PORT: '8000' } },
+    }, null, 2));
+    console.error(JSON.stringify({ event: 'static_function_assets_prepared',
+      directories, html_file_count: htmlFiles.length }));
+    return { source_dir: output, execution_config: config, deploy_type: 'function-web',
+      file_count: files.length, total_size_bytes: total, html_file_count: htmlFiles.length };
+  } catch (error) {
+    await rm(output, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const { parseArgs } = await import('node:util');
+    const {values} = parseArgs({options: {'source-dir': {type:'string'}}});
+    if (!values['source-dir']) {
+      fail('INVALID_ARGUMENT', 'Expected --source-dir <prepared-static-source>.');
+    }
+    console.log(JSON.stringify({ ok: true, data: await prepare(values['source-dir']) }));
+  } catch (error) {
+    console.log(JSON.stringify({ ok: false, error: { code: error.code || 'PREPARATION_FAILED', message: error.message } }));
+    process.exitCode = 2;
+  }
+}

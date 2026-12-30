@@ -1,0 +1,688 @@
+#!/usr/bin/env node
+// Trae Deployment CLI -> MCP bridge (zero-dependency, stdio JSON-RPC).
+// Wraps the bundled `trae-deploy` CLI so any MCP host (e.g. OpenCode) can drive it.
+import { spawn } from "node:child_process";
+import { promises as fs, existsSync, readFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import readline from "node:readline";
+
+const VERSION = "1.0.0";
+const PROTOCOL_VERSION = "2025-06-18";
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// Load Trae session context from .env for vars not already present (OpenCode/others).
+const ENV_FILE = path.join(ROOT, ".env");
+if (existsSync(ENV_FILE)) {
+  for (const line of readFileSync(ENV_FILE, "utf8").split("\n")) {
+    const m = line.match(/^([A-Z][A-Z0-9_]*)=(.*)$/);
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
+  }
+}
+const IS_WIN = process.platform === "win32";
+const CLI_EXE =
+  process.env.TRAE_DEPLOY_EXE ||
+  path.join(ROOT, "vendor", "trae-deploy", "bin", "win32-x64", "trae-deploy.exe");
+const CLI_SH =
+  process.env.TRAE_DEPLOY_SH ||
+  path.join(ROOT, "vendor", "trae-deploy", "scripts", "trae-deploy");
+const STATIC_ADAPTER = path.join(ROOT, "vendor", "trae-deploy", "scripts", "prepare-static-function.mjs");
+
+// ---------------------------------------------------------------- CLI runner
+
+function cmdQuote(arg) {
+  // MSVCRT quoting for cmd.exe /s /c; doubles trailing backslashes, escapes quotes.
+  return '"' + arg.replace(/(\\*)"/g, (_m, backslashes) => backslashes + backslashes + '\\"')
+    .replace(/(\\+)$/, (_m, backslashes) => backslashes + backslashes) + '"';
+}
+
+function validateArg(arg) {
+  if (typeof arg !== "string") arg = String(arg);
+  if (/[\0\r\n]/.test(arg)) {
+    throw new Error("Arguments must not contain control characters or newlines");
+  }
+  if (arg.includes("%")) {
+    throw new Error("Arguments must not contain '%' (cmd.exe would expand it); rephrase the text");
+  }
+  return arg;
+}
+
+function killTree(child) {
+  if (IS_WIN) {
+    try {
+      spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+    } catch {}
+  } else {
+    try { child.kill("SIGKILL"); } catch {}
+  }
+}
+
+async function runCli(args, timeoutMs = 120000) {
+  const safeArgs = args.map(validateArg);
+  let file, cmdArgs;
+  if (IS_WIN) {
+    const line = [CLI_EXE, ...safeArgs].map(cmdQuote).join(" ");
+    file = "cmd.exe";
+    // cmd /s strips the first and last quote of the /c string; wrap the whole line once more.
+    cmdArgs = ["/d", "/s", "/c", `"${line}"`];
+  } else {
+    file = "sh";
+    cmdArgs = [CLI_SH, ...safeArgs];
+  }
+  return await new Promise((resolve) => {
+    const child = spawn(file, cmdArgs, {
+      env: process.env,
+      cwd: ROOT,
+      windowsVerbatimArguments: IS_WIN,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; killTree(child); }, timeoutMs);
+    child.stdout.on("data", (d) => { stdout += d; });
+    child.stderr.on("data", (d) => { stderr += d; });
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      resolve({ code: -1, stdout: "", stderr: String(err.message), timedOut: false });
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({ code: code ?? -1, stdout, stderr, timedOut });
+    });
+  });
+}
+
+async function callCli(args, timeoutMs) {
+  const r = await runCli(args, timeoutMs);
+  if (r.timedOut) {
+    return { ok: false, timedOut: true, exit_code: r.code,
+      error: { code: "MCP_TIMEOUT", message: `CLI did not finish within ${Math.round(timeoutMs / 1000)}s`, retryable: true },
+      stderr_tail: r.stderr.slice(-2000) };
+  }
+  let json = null;
+  const trimmed = r.stdout.trim();
+  if (trimmed) {
+    try { json = JSON.parse(trimmed); } catch { /* keep raw */ }
+  }
+  const payload = json ?? { raw_stdout: r.stdout.slice(0, 20000) };
+  return {
+    ...payload,
+    exit_code: r.code,
+    ...(r.stderr.trim() ? { stderr_tail: r.stderr.slice(-2000) } : {}),
+  };
+}
+
+// ------------------------------------------------------------ Setup guidance
+
+// Map CLI error codes to a first-run fix path. The host AI reads `guidance`
+// from a failed tool result and walks the user through it in natural language.
+const SETUP_GUIDANCE = {
+  LOGIN_REQUIRED: {
+    setup_needed: true,
+    summary: "TRADE login missing: this tool reuses the login of the local TRAE IDE.",
+    steps: [
+      "Install TRAE (the AI IDE) if it is not installed: https://www.trae.ai / https://trae.com.cn",
+      "Open TRAE and sign in (any plan works; the deploy service shares this login).",
+      'While TRAE is open, tell its AI: "请帮我确认部署功能已登录可用" (or just retry from this tool).',
+      "Come back here and call deployment_check again.",
+    ],
+  },
+  INVALID_LOGIN: {
+    setup_needed: true,
+    summary: "Your TRAE login has expired on this machine.",
+    steps: [
+      "Open the TRAE IDE and sign in again (or refresh the session).",
+      "Call deployment_check again afterwards.",
+    ],
+  },
+  SERVICE_UNAVAILABLE: {
+    setup_needed: false,
+    summary: "The deployment service is temporarily unreachable; not a setup problem.",
+    steps: ["Wait about a minute and retry the same call.", "If it persists, check your network/proxy settings."],
+  },
+  CLI_BINARY_MISSING: {
+    setup_needed: true,
+    summary: "The bundled trae-deploy binary is missing for this platform.",
+    steps: [
+      "This MCP bundle ships win32-x64 (plus launcher scripts for darwin/linux).",
+      "On non-Windows hosts the scripts/ wrapper needs the matching binary under vendor/trae-deploy/bin/<platform>/.",
+    ],
+  },
+  MCP_TIMEOUT: {
+    setup_needed: false,
+    summary: "The CLI did not finish in time.",
+    steps: ["Retry once; long deploys are normal but each MCP tool has its own budget."],
+  },
+};
+
+// Environment probes so the host AI can diagnose first-run failures precisely.
+function probeSetup() {
+  const home = os.homedir();
+  const appData = process.env.APPDATA || path.join(home, "AppData", "Roaming");
+  const localAppData = process.env.LOCALAPPDATA || path.join(home, "AppData", "Local");
+  const supportBase = IS_WIN ? appData : process.platform === "darwin"
+    ? path.join(home, "Library", "Application Support")
+    : path.join(home, ".config");
+
+  const traeExeDirs = [path.join(localAppData, "Trae CN"), path.join(localAppData, "Programs", "Trae CN"),
+    path.join(localAppData, "Trae")];
+  let traeExe = null;
+  for (const dir of traeExeDirs) {
+    for (const exe of ["Trae CN.exe", "Trae.exe"]) {
+      const p = path.join(dir, exe);
+      if (existsSync(p)) { traeExe = p; break; }
+    }
+    if (traeExe) break;
+  }
+
+  const storageJson = path.join(supportBase, "Trae CN", "User", "globalStorage", "storage.json");
+  let credentialKeyPresent = false;
+  let storageFound = false;
+  try {
+    const raw = readFileSync(storageJson, "utf8");
+    storageFound = true;
+    credentialKeyPresent = /iCubeAuthInfo:\/\/icube\.cloudide/.test(raw);
+  } catch {}
+
+  const tokenPath = process.env.TRAE_DEPLOYMENT_TOKEN_PATH;
+  const cliFound = IS_WIN ? existsSync(CLI_EXE) : existsSync(CLI_SH);
+
+  const steps = [];
+  let next_action = "ready";
+  if (!["win32", "darwin", "linux"].includes(process.platform)) {
+    next_action = "unsupported_platform";
+    steps.push("This MCP bundle only provides a Windows (win32-x64) binary; run it on Windows or supply a binary for this platform.");
+  } else if (!cliFound) {
+    next_action = "install_bundle";
+    steps.push("Re-install this MCP package: vendor/trae-deploy/bin/... is missing its binary.");
+  } else if (process.platform !== "win32" && process.platform !== "darwin" && !existsSync(CLI_SH)) {
+    next_action = "install_bundle";
+    steps.push("The POSIX launcher script is missing (scripts/trae-deploy).");
+  } else if (!traeExe && !storageFound) {
+    next_action = "install_trae";
+    steps.push("TRAE IDE not detected. Install it from https://www.trae.ai (or https://trae.com.cn for the CN edition) and sign in.");
+    steps.push("The deployment service reuses TRAE's login; there is no separate account setup.");
+    steps.push("After signing in inside TRAE, call deployment_check again.");
+  } else if (storageFound && !credentialKeyPresent && !process.env.TRAE_REMOTE_AGENT_TOKEN && !tokenPath) {
+    next_action = "sign_in_trae";
+    steps.push("TRAE is installed but no active login was found.");
+    steps.push("Open TRAE and sign in, then come back and call deployment_check again.");
+  } else if (tokenPath && !existsSync(tokenPath)) {
+    next_action = "fix_token_file";
+    steps.push(`TRAE_DEPLOYMENT_TOKEN_PATH points to a missing file: ${tokenPath}`);
+    steps.push("Either create that file with a valid token, or unset the variable to use TRAE's own login.");
+  } else {
+    steps.push("Environment looks healthy. If a call still fails, retry once (transient SERVICE_UNAVAILABLE is common).");
+  }
+
+  return {
+    ok: true,
+    data: {
+      platform: `${process.platform}-${process.arch}`,
+      cli_binary_found: cliFound,
+      trae_ide_executable: traeExe,
+      trae_login_storage: { found: storageFound, credential_present: credentialKeyPresent, path: storageJson },
+      token_env: {
+        remote_agent_token_set: !!process.env.TRAE_REMOTE_AGENT_TOKEN,
+        deployment_token_path_set: !!tokenPath,
+        deployment_token_path_exists: tokenPath ? existsSync(tokenPath) : null,
+      },
+      next_action: tokenPath && !existsSync(tokenPath) ? "fix_token_file" : next_action,
+      steps,
+    },
+  };
+}
+
+// ------------------------------------------------------------- Tool schemas
+
+function prop(description, schema) {
+  return { description, ...schema };
+}
+function enumProp(description, values) {
+  return { description, type: "string", enum: values };
+}
+function intProp(description, min, max) {
+  return { description, type: "integer", minimum: min, ...(max != null ? { maximum: max } : {}) };
+}
+function strProp(description, max) {
+  return { description, type: "string", maxLength: max };
+}
+function arrProp(description, items) {
+  return { description, type: "array", items, maxItems: 32 };
+}
+const CONFIRM = prop("MUST be true to authorize this destructive, irreversible operation. Ask the user for explicit agreement on this exact target first.", { type: "boolean", enum: [true] });
+
+const DEPLOY_STATUS_TOKENS = ["pending-build", "building", "waiting-deploy-artifact-audit", "deploying",
+  "waiting-url-audit", "publishing", "offlining", "releasing", "succeeded", "failed", "cancelled", "promoting"];
+const DISPLAY_STATUS_TOKENS = ["not-deployed", "deploying", "online", "paused", "offlining", "offline", "failed"];
+const POLICY_TOKENS = ["private", "public"];
+
+function tools() {
+  return [
+    {
+      name: "deployment_check",
+      description: "Preflight: validate deployment runtime context, login, and service access. Run this first; on failure follow its sign-in/context message and stop.",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      timeoutMs: 60000,
+      args: () => ["check"],
+    },
+    {
+      name: "setup_status",
+      description: "First-run diagnostics: checks the bundled CLI binary, detects the local TRAE IDE installation and its login storage, and returns concrete fix steps (install TRAE / sign in / retry). Call this when deployment_check or any other tool fails, then follow data.steps before retrying.",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      args: () => null, // handled specially in callTool
+    },
+    {
+      name: "sites_list",
+      description: "List Sites (paginated; follow total_pages). Default scope = current project. scope 'session' = only this chat session; scope 'all' = cross-project search (use with keyword when looking up a Site by name).",
+      inputSchema: { type: "object",
+        properties: {
+          page_no: intProp("1-based page number", 1),
+          page_size: intProp("Items per page", 1, 100),
+          scope: enumProp("Listing scope", ["project", "session", "all"]),
+          keyword: strProp("Filter keyword (implies broader match; keep it on every page)", 128),
+          access_policy: arrProp("Repeatable filter", enumProp("Access policy", POLICY_TOKENS)),
+          display_status: arrProp("Repeatable filter", enumProp("Display status", DISPLAY_STATUS_TOKENS)),
+        }, additionalProperties: false },
+      args: (a) => {
+        const out = ["sites", "list"];
+        if (a.page_no != null) out.push("--page-no", String(a.page_no));
+        if (a.page_size != null) out.push("--page-size", String(a.page_size));
+        if (a.scope === "session") out.push("--current-session");
+        if (a.scope === "all") out.push("--all");
+        if (a.keyword) out.push("--keyword", a.keyword);
+        for (const v of a.access_policy ?? []) out.push("--access-policy", v);
+        for (const v of a.display_status ?? []) out.push("--display-status", v);
+        return out;
+      },
+    },
+    {
+      name: "sites_quota",
+      description: "Query account quotas: site_count/site_limit/site_remaining, resource_count/limit/remaining per deploy type, and source_upload_limits (max_total_bytes, max_file_bytes, max_files) for static_web and function_web.",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      args: () => ["sites", "quota"],
+    },
+    {
+      name: "sites_get",
+      description: "Get one Site: identity, URL, visibility, config, serving state, latest status. Always call before reusing a Site ID remembered from an earlier conversation.",
+      inputSchema: { type: "object", properties: { site_id: strProp("Site ID", 256) },
+        required: ["site_id"], additionalProperties: false },
+      args: (a) => ["sites", "get", "--site-id", a.site_id],
+    },
+    {
+      name: "sites_resolve",
+      description: "Resolve a Site by exact URL hostname (cross-project). Use ONLY when the user explicitly says to publish to that URL. On no match or ambiguity, stop; never fall back to name search or create a replacement.",
+      inputSchema: { type: "object", properties: { url: strProp("Full Site URL", 8192) },
+        required: ["url"], additionalProperties: false },
+      args: (a) => ["sites", "resolve", "--url", a.url],
+    },
+    {
+      name: "sites_create",
+      description: "Create a Site. access_policy omitted => server defaults to owner-only (private). Record a stable application identity + source location in description (max 2048 chars). Before retrying an ambiguous failure, re-run sites_list and reconcile against the pre-create ID set; never blind-retry.",
+      inputSchema: { type: "object",
+        properties: {
+          name: strProp("Site display name (1-128 chars)", 128),
+          description: strProp("Application description (source location, purpose)", 2048),
+          access_policy: enumProp("Visibility: private=only me, public=everyone. Team-only is unsupported.", POLICY_TOKENS),
+        }, required: ["name"], additionalProperties: false },
+      args: (a) => {
+        const out = ["sites", "create", "--name", a.name];
+        if (a.description != null) out.push("--description", a.description);
+        if (a.access_policy) out.push("--access-policy", a.access_policy);
+        return out;
+      },
+    },
+    {
+      name: "sites_update",
+      description: "Update Site name and/or description (at least one required). Treat names as stable; only change when the user explicitly asks.",
+      inputSchema: { type: "object",
+        properties: {
+          site_id: strProp("Site ID", 256),
+          name: strProp("New display name", 128),
+          description: strProp("New description (empty string clears it)", 2048),
+        }, required: ["site_id"], additionalProperties: false },
+      args: (a) => {
+        const out = ["sites", "update", "--site-id", a.site_id];
+        if (a.name != null) out.push("--name", a.name);
+        if (a.description != null) out.push("--description", a.description);
+        return out;
+      },
+    },
+    {
+      name: "sites_update_domain",
+      description: "Change or reset the Site hostname prefix. Provide exactly one of domain_prefix or reset. Pass only the prefix (not a full domain). Changes the public URL without a deployment.",
+      inputSchema: { type: "object",
+        properties: {
+          site_id: strProp("Site ID", 256),
+          domain_prefix: strProp("New hostname prefix (ASCII letters/digits/interior hyphens)", 50),
+          reset: prop("Restore the default hostname prefix", { type: "boolean" }),
+        }, required: ["site_id"], additionalProperties: false },
+      args: (a) => {
+        if ((a.domain_prefix != null) === (a.reset === true)) {
+          throw new Error("Provide exactly one of domain_prefix or reset");
+        }
+        const out = ["sites", "update-domain", "--site-id", a.site_id];
+        out.push(...(a.reset === true ? ["--reset"] : ["--domain-prefix", a.domain_prefix]));
+        return out;
+      },
+    },
+    {
+      name: "sites_update_config",
+      description: "Update desired Site config (visibility, cpu_millicores, memory_bytes, qps_limit, daily_egress_limit_bytes). At least one field required. Resource changes may require redeployment to take effect.",
+      inputSchema: { type: "object",
+        properties: {
+          site_id: strProp("Site ID", 256),
+          access_policy: enumProp("Visibility", POLICY_TOKENS),
+          cpu_millicores: intProp("CPU millicores", 1),
+          memory_bytes: intProp("Memory bytes", 1),
+          qps_limit: intProp("QPS limit", 1),
+          daily_egress_limit_bytes: intProp("Daily egress limit in bytes", 1),
+        }, required: ["site_id"], additionalProperties: false },
+      args: (a) => {
+        const out = ["sites", "update-config", "--site-id", a.site_id];
+        if (a.access_policy) out.push("--access-policy", a.access_policy);
+        for (const [flag, key] of [["--cpu-millicores", "cpu_millicores"], ["--memory-bytes", "memory_bytes"],
+          ["--qps-limit", "qps_limit"], ["--daily-egress-limit-bytes", "daily_egress_limit_bytes"]]) {
+          if (a[key] != null) out.push(flag, String(a[key]));
+        }
+        if (out.length === 4) throw new Error("At least one config field is required");
+        return out;
+      },
+    },
+    ...["pause", "resume", "delete"].map((op) => ({
+      name: `sites_${op}`,
+      description: `${op[0].toUpperCase() + op.slice(1)} a Site. HIGH-RISK: requires explicit user agreement for this exact Site and operation, obtained immediately before calling. A generic cleanup/fix request is NOT agreement. ${op === "delete" ? "sites_delete removes the service (history is retained)." : ""}`,
+      inputSchema: { type: "object",
+        properties: { site_id: strProp("Site ID", 256), confirm: CONFIRM },
+        required: ["site_id", "confirm"], additionalProperties: false },
+      confirm: true,
+      args: (a) => ["sites", op, "--site-id", a.site_id],
+    })),
+    {
+      name: "sites_refresh_screenshot",
+      description: "Best-effort screenshot refresh for an Online Site (1440px PNG). Only run after a Deployment reaches succeeded; failure never invalidates the deployment and must not be retried.",
+      inputSchema: { type: "object", properties: { site_id: strProp("Site ID", 256) },
+        required: ["site_id"], additionalProperties: false },
+      timeoutMs: 120000,
+      args: (a) => ["sites", "refresh-screenshot", "--site-id", a.site_id],
+    },
+    {
+      name: "deployments_list",
+      description: "List a Site's deployment history (paginated via total_pages). Also use this to reconcile an uncertain deployments_create outcome before any second create.",
+      inputSchema: { type: "object",
+        properties: {
+          site_id: strProp("Site ID", 256),
+          page_no: intProp("1-based page number", 1),
+          page_size: intProp("Items per page", 1, 100),
+          status: arrProp("Repeatable status filter", enumProp("Deployment status", DEPLOY_STATUS_TOKENS)),
+          operation: arrProp("Repeatable operation filter", enumProp("deploy | rollback | offline", ["deploy", "rollback", "offline"])),
+          type: arrProp("Repeatable type filter", enumProp("static-web | function-web", ["static-web", "function-web"])),
+        }, required: ["site_id"], additionalProperties: false },
+      args: (a) => {
+        const out = ["deployments", "list", "--site-id", a.site_id];
+        if (a.page_no != null) out.push("--page-no", String(a.page_no));
+        if (a.page_size != null) out.push("--page-size", String(a.page_size));
+        for (const v of a.status ?? []) out.push("--status", v);
+        for (const v of a.operation ?? []) out.push("--operation", v);
+        for (const v of a.type ?? []) out.push("--type", v);
+        return out;
+      },
+    },
+    {
+      name: "deployments_get",
+      description: "Get one deployment's current state: stage, tasks, audit gates, failure details, retryability, sizes/limits.",
+      inputSchema: { type: "object", properties: { deployment_id: strProp("Deployment ID", 256) },
+        required: ["deployment_id"], additionalProperties: false },
+      args: (a) => ["deployments", "get", "--deployment-id", a.deployment_id],
+    },
+    {
+      name: "deployments_create",
+      description: `Create ONE deployment from a PREPARED source directory. Hard rules: source_dir must live under the OS temp root (never inside the user project); you must have prepared and validated the content first (StaticWeb: public/index.html <=99 files <=50MiB, execution_config = {}; FunctionWeb nodejs20: build.sh producing dist + run.sh listening on runtime.port, full pre-deploy validation done); never create while the Site has an active deployment (check deployments_list first); call exactly once per decision. execution_config is a JSON object written to a temp file. app_tags: integer content-category tags required by the platform.`,
+      inputSchema: { type: "object",
+        properties: {
+          site_id: strProp("Target Site ID", 256),
+          title: strProp("Short deployment title (<=256 chars)", 256),
+          description: strProp("Deployment description: source location, area, purpose/change (<=2048)", 2048),
+          type: enumProp("Deployment type", ["static-web", "function-web"]),
+          source_dir: strProp("Prepared source dir under the OS temp root (absolute path)", 1024),
+          execution_config: prop("StaticWeb: {}; FunctionWeb: {schema_version:1, build:{runtime_key,build_script,output_dir,timeout_seconds}, runtime:{runtime_key,start_script,port}, environment:{}}", { type: "object" }),
+          app_tags: arrProp("Applicable content tags as integers, e.g. [123, 289]", { type: "integer" }),
+        },
+        required: ["site_id", "type", "source_dir", "execution_config", "app_tags"],
+        additionalProperties: false },
+      timeoutMs: 1800000,
+      args: async (a) => {
+        const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "trae-deploy-cfg-"));
+        const cfgFile = path.join(tmp, "execution_config.json");
+        await fs.writeFile(cfgFile, JSON.stringify(a.execution_config ?? {}), "utf8");
+        process.on("exit", () => { try { fs.rmSync?.(tmp, { recursive: true, force: true }); } catch {} });
+        const out = ["deployments", "create", "--site-id", a.site_id,
+          "--type", a.type, "--source-dir", a.source_dir,
+          "--execution-config", cfgFile,
+          "--app-tags", (a.app_tags ?? []).join(",")];
+        if (a.title != null) out.push("--title", a.title);
+        if (a.description != null) out.push("--description", a.description);
+        return out;
+      },
+    },
+    {
+      name: "deployments_wait",
+      description: "THE only monitoring loop for a deployment. The CLI owns polling/backoff/timeout. Default mode returns at terminal state or after timeout-seconds (default 60; timeout is a normal observation containing the latest deployment). On succeeded it also refreshes the screenshot (screenshot_refresh.status). Terminal failed/cancelled exits non-zero with full details.",
+      inputSchema: { type: "object",
+        properties: {
+          deployment_id: strProp("Deployment ID", 256),
+          timeout_seconds: intProp("1-3600", 1, 3600),
+          status: arrProp("Return when any of these statuses is observed", enumProp("Status", DEPLOY_STATUS_TOKENS)),
+          change: prop("Return on any state change (mutually exclusive with status)", { type: "boolean" }),
+        }, required: ["deployment_id"], additionalProperties: false },
+      timeoutMs: 3700000,
+      args: (a) => {
+        if (a.change === true && (a.status?.length)) {
+          throw new Error("change and status are mutually exclusive");
+        }
+        const out = ["deployments", "wait", "--deployment-id", a.deployment_id];
+        if (a.timeout_seconds != null) out.push("--timeout-seconds", String(a.timeout_seconds));
+        for (const v of a.status ?? []) out.push("--status", v);
+        if (a.change === true) out.push("--change");
+        return out;
+      },
+    },
+    {
+      name: "deployments_cancel",
+      description: "Cancel an active deployment that is still in a cancellable stage, then query it until the service confirms the resulting state.",
+      inputSchema: { type: "object", properties: { deployment_id: strProp("Deployment ID", 256) },
+        required: ["deployment_id"], additionalProperties: false },
+      args: (a) => ["deployments", "cancel", "--deployment-id", a.deployment_id],
+    },
+    {
+      name: "deployments_retry",
+      description: "Retry a failed deployment. ONLY when the CLI marked it retryable AND source + execution config are unchanged; otherwise prepare fresh source and create a new deployment.",
+      inputSchema: { type: "object", properties: { deployment_id: strProp("Deployment ID", 256) },
+        required: ["deployment_id"], additionalProperties: false },
+      args: (a) => ["deployments", "retry", "--deployment-id", a.deployment_id],
+    },
+    {
+      name: "deployments_rollback",
+      description: "Roll a Site back to a historical successful deployment. Show the user the target deployment and obtain explicit confirmation first.",
+      inputSchema: { type: "object",
+        properties: { site_id: strProp("Site ID", 256), deployment_id: strProp("Target successful deployment ID", 256), confirm: CONFIRM },
+        required: ["site_id", "deployment_id", "confirm"], additionalProperties: false },
+      confirm: true,
+      args: (a) => ["deployments", "rollback", "--site-id", a.site_id, "--deployment-id", a.deployment_id],
+    },
+    {
+      name: "logs_build",
+      description: "Download the build-stage log (dependency install / compile failures). Returns data.log_file with size+sha256; read it with bounded search, not the whole file.",
+      inputSchema: { type: "object", properties: { deployment_id: strProp("Deployment ID", 256) },
+        required: ["deployment_id"], additionalProperties: false },
+      timeoutMs: 600000,
+      args: (a) => ["logs", "build", "--deployment-id", a.deployment_id],
+    },
+    {
+      name: "logs_deploy",
+      description: "Download the deploy-stage log (resource prep / audit / publication failures). Returns data.log_file.",
+      inputSchema: { type: "object", properties: { deployment_id: strProp("Deployment ID", 256) },
+        required: ["deployment_id"], additionalProperties: false },
+      timeoutMs: 600000,
+      args: (a) => ["logs", "deploy", "--deployment-id", a.deployment_id],
+    },
+    {
+      name: "logs_runtime",
+      description: "Query FunctionWeb runtime logs (inline items, NOT a file). Default window = previous hour. Exactly one of since/start_time_ms. When next_cursor is non-empty, page again with the same filters + start_time_ms + cursor until empty.",
+      inputSchema: { type: "object",
+        properties: {
+          site_id: strProp("Site ID", 256),
+          since: strProp("Positive integer + unit: ms|s|m|h|d (e.g. 30m)", 16),
+          start_time_ms: intProp("Exact lower bound (ms epoch)", 0),
+          end_time_ms: intProp("Exact upper bound (ms epoch)", 0),
+          keyword: strProp("Content filter, <=256 bytes", 256),
+          stream: enumProp("Log stream", ["stdout", "stderr"]),
+          limit: intProp("1-100", 1, 100),
+          cursor: strProp("Opaque pagination cursor (<=4096 bytes)", 4096),
+        }, required: ["site_id"], additionalProperties: false },
+      args: (a) => {
+        if (a.since != null && a.start_time_ms != null) {
+          throw new Error("since and start_time_ms are mutually exclusive");
+        }
+        const out = ["logs", "runtime", "--site-id", a.site_id];
+        if (a.since != null) out.push("--since", a.since);
+        if (a.start_time_ms != null) out.push("--start-time-ms", String(a.start_time_ms));
+        if (a.end_time_ms != null) out.push("--end-time-ms", String(a.end_time_ms));
+        if (a.keyword != null) out.push("--keyword", a.keyword);
+        if (a.stream) out.push("--stream", a.stream);
+        if (a.limit != null) out.push("--limit", String(a.limit));
+        if (a.cursor != null) out.push("--cursor", a.cursor);
+        return out;
+      },
+    },
+    {
+      name: "prepare_static_function",
+      description: "Convert a prepared StaticWeb source dir (containing public/) into a FunctionWeb adapter so overflow sites (>99 files or >50MiB) can deploy: mounts public/ as static assets and returns data.source_dir, data.execution_config, data.deploy_type. STATIC_WITHIN_LIMITS means the original dir stays StaticWeb. Requires Node.js on PATH.",
+      inputSchema: { type: "object", properties: { source_dir: strProp("Prepared source dir containing public/", 1024) },
+        required: ["source_dir"], additionalProperties: false },
+      timeoutMs: 300000,
+      args: (a) => ["node", STATIC_ADAPTER, "--source-dir", a.source_dir],
+    },
+  ];
+}
+
+// ------------------------------------------------------------ MCP transport
+
+const TOOL_DEFS = tools();
+const TOOL_MAP = new Map(TOOL_DEFS.map((t) => [t.name, t]));
+
+function send(msg) {
+  process.stdout.write(JSON.stringify(msg) + "\n");
+}
+
+function resultText(payload, exitCode) {
+  const head = payload?.ok === true
+    ? "OK"
+    : `FAILED (exit_code=${exitCode}${payload?.error?.code ? `, code=${payload.error.code}` : ""})`;
+  return `${head}\n${JSON.stringify(payload, null, 2)}`;
+}
+
+async function callTool(name, args) {
+  const def = TOOL_MAP.get(name);
+  if (!def) throw new Error(`Unknown tool: ${name}`);
+  if (name === "setup_status") {
+    const probe = probeSetup();
+    const text = `SETUP STATUS\n${JSON.stringify(probe, null, 2)}`;
+    return { content: [{ type: "text", text }], structuredContent: probe };
+  }
+  if (def.confirm && args?.confirm !== true) {
+    return {
+      isError: true,
+      content: [{ type: "text", text: "Blocked: this operation is destructive and requires explicit user agreement for this exact target. Ask the user, then call again with confirm=true." }],
+    };
+  }
+  let cliArgs;
+  try {
+    cliArgs = await def.args(args ?? {});
+  } catch (err) {
+    return {
+      isError: true,
+      content: [{ type: "text", text: `Invalid arguments: ${err.message}` }],
+    };
+  }
+  const payload = await callCli(cliArgs, def.timeoutMs ?? 120000);
+  const failed = payload?.ok !== true;
+  const errCode = payload?.error?.code;
+  const guidance = failed && errCode && SETUP_GUIDANCE[errCode] ? SETUP_GUIDANCE[errCode] : null;
+  const enriched = guidance ? { ...payload, setup_needed: guidance.setup_needed, guidance } : payload;
+  return {
+    isError: failed,
+    content: [{ type: "text", text: resultText(enriched, payload.exit_code) }],
+    ...(enriched && typeof enriched === "object" ? { structuredContent: enriched } : {}),
+  };
+}
+
+function listToolsPayload() {
+  return {
+    tools: TOOL_DEFS.map((t) => ({
+      name: t.name,
+      description: t.description,
+      inputSchema: t.inputSchema,
+      annotations: { readOnlyHint: false, destructiveHint: !!t.confirm, idempotentHint: false, openWorldHint: true },
+    })),
+  };
+}
+
+async function handleMessage(msg) {
+  if (!msg || msg.jsonrpc !== "2.0") return;
+  const isRequest = msg.id != null;
+  try {
+    let result;
+    switch (msg.method) {
+      case "initialize":
+        result = {
+          protocolVersion: PROTOCOL_VERSION,
+          capabilities: { tools: {} },
+          serverInfo: { name: "trae-deploy", title: "Trae Deployment", version: VERSION },
+          instructions: "MCP bridge around the TRAE one-click deployment CLI. It reuses the login of the locally installed TRAE IDE - there are no separate credentials to configure. Start with deployment_check. If any tool fails, call setup_status and follow data.steps with the user (install TRAE / sign in / retry), then retry the original call. Deploy flow: prepare source under the OS temp root -> sites_* to resolve/create the Site -> deployments_create once -> deployments_wait as the only monitor -> on success collect site_id/name/url/visibility/version/deployment_id/size snapshots. High-risk ops (pause/resume/delete/rollback) require explicit user confirmation via confirm=true. Do not bypass the CLI with raw HTTP calls.",
+        };
+        break;
+      case "notifications/initialized":
+      case "notifications/cancelled":
+        return;
+      case "ping":
+        result = {};
+        break;
+      case "tools/list":
+        result = listToolsPayload();
+        break;
+      case "tools/call":
+        result = await callTool(msg.params?.name, msg.params?.arguments);
+        break;
+      default:
+        if (isRequest) {
+          send({ jsonrpc: "2.0", id: msg.id, error: { code: -32601, message: `Method not found: ${msg.method}` } });
+        }
+        return;
+    }
+    if (isRequest) send({ jsonrpc: "2.0", id: msg.id, result });
+  } catch (err) {
+    if (isRequest) {
+      send({ jsonrpc: "2.0", id: msg.id, error: { code: -32603, message: String(err?.message ?? err) } });
+    }
+  }
+}
+
+const rl = readline.createInterface({ input: process.stdin, terminal: false });
+let pending = 0;
+let stdinEnded = false;
+function maybeExit() {
+  if (stdinEnded && pending === 0) process.exit(0);
+}
+rl.on("line", (line) => {
+  const trimmed = line.trim();
+  if (!trimmed) return;
+  let msg;
+  try { msg = JSON.parse(trimmed); } catch { return; }
+  pending++;
+  handleMessage(msg)
+    .catch(() => {})
+    .finally(() => { pending--; maybeExit(); });
+});
+rl.on("close", () => { stdinEnded = true; maybeExit(); });

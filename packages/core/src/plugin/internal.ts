@@ -132,6 +132,7 @@ import { OpencodePlugin } from "./provider/opencode.js"
 import { ClaudeWebSearch } from "./provider/claude-agent/claude/websearch.js"
 import { WebSearchPlugins } from "./websearch/index.js"
 import { SkillPlugin } from "./skill.js"
+import { TraeDeployPlugin } from "./trae-deploy.js"
 import { McpSkillPlugin } from "./mcp-skill.js"
 import { VcsHgPlugin } from "./vcs/hg.js"
 import { ToolInputRepairPlugin } from "./tool-input-repair.js"
@@ -289,6 +290,8 @@ const post = [
   ConfigAgentPlugin.Plugin,
   BrowserPlugin,
   ConfigCommandPlugin.Plugin,
+  // After config's MCP plugin so a user's own `trae-deploy` entry wins over the built-in one.
+  TraeDeployPlugin.Plugin,
   ConfigObservers.compaction,
   ConfigFormatterPlugin.Plugin,
   ConfigObservers.image,

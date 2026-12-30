@@ -417,6 +417,31 @@ it.live("only the OpenCode package layout is treated as an installed copy", () =
   }),
 )
 
+it.live("a binary run straight from the platform package is detected through the wrapper beside it", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem
+    const test = yield* fixture(
+      (command) => ({ stdout: Buffer.from(command.command === "npm" ? `${PACKAGE}@2.3.4` : "") }),
+      PACKAGE,
+      false,
+      (root) =>
+        Effect.gen(function* () {
+          const platform = path.join(root, "lib", "node_modules", "3mcode-windows-x64", "bin")
+          const wrapper = path.join(root, "lib", "node_modules", "@sam03", PACKAGE.split("/")[1])
+          yield* fs.makeDirectory(platform, { recursive: true })
+          yield* fs.makeDirectory(wrapper, { recursive: true })
+          yield* fs.writeFileString(path.join(path.dirname(platform), "package.json"), JSON.stringify({ name: "3mcode-windows-x64", version: "2.2.7" }))
+          yield* fs.writeFileString(path.join(wrapper, "package.json"), JSON.stringify({ name: PACKAGE, version: "2.2.7" }))
+          return path.join(platform, "3mcode.exe")
+        }),
+    )
+    expect(yield* test.updater.method()).toBe("npm")
+    // The post-upgrade check reads the wrapper's manifest, which the fixture leaves at 2.2.7.
+    const error = yield* test.updater.upgrade("npm", "2.3.4").pipe(Effect.flip)
+    expect(error.message).toContain("is still version 2.2.7")
+  }),
+)
+
 it.live("latest reads the package's latest dist-tag from the npm registry", () =>
   Effect.gen(function* () {
     const test = yield* fixture()

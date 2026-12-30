@@ -17,6 +17,8 @@ export const methods = ["npm", "pnpm", "bun", "yarn", "vp"] as const
 
 /** The npm package that installs the `3mcode` command. npm rejected the unscoped name as too close to `code`, so the wrapper lives under the author's scope; the bin is still `3mcode`. */
 export const PACKAGE = "@sam03/3mcode"
+/** Platform packages the wrapper installs as optional dependencies, whose binary the launcher may run directly. */
+const platformPackage = /^3mcode-(?:windows|linux|macos)-(?:x64|arm64)(?:-baseline|-musl)*$/
 
 /**
  * Registry consulted for the latest release. Override with `OPENCODE_UPDATE_REGISTRY` to use a mirror
@@ -145,19 +147,26 @@ const make = Effect.gen(function* () {
   const flock = yield* EffectFlock.Service
   const installedVersion = yield* Ref.make(OPENCODE_VERSION)
   const executable = yield* fs.realPath(process.execPath).pipe(Effect.orElseSucceed(() => process.execPath))
-  // The wrapper package's postinstall hard-links the platform binary over `bin/3mcode[.exe]`, so an installed
-  // copy always runs from inside the `3mcode` package and its manifest names that package.
-  const installedPackage = yield* Effect.gen(function* () {
+  // Two layouts run the same binary: the wrapper package's postinstall hard link (`node_modules/@sam03/3mcode/bin`)
+  // and the platform package itself (`node_modules/3mcode-<platform>-<arch>/bin`) when npm blocked the postinstall
+  // and the launcher spawned it directly. The upgrade verifies the wrapper's manifest in both cases.
+  const packageDirectory = yield* Effect.gen(function* () {
     const directory = path.dirname(path.dirname(executable))
     const manifest: { name: string; bin?: Record<string, string> } = yield* fs
       .readFileString(path.join(directory, "package.json"))
       .pipe(Effect.flatMap((text) => Effect.try(() => JSON.parse(text))))
-    if (manifest.name !== PACKAGE) return
-    if (
-      Object.values(manifest.bin ?? {}).some((bin) => path.resolve(directory, bin) === executable)
-    )
-      return manifest.name
+    if (manifest.name === PACKAGE) {
+      if (Object.values(manifest.bin ?? {}).some((bin) => path.resolve(directory, bin) === executable)) return directory
+      return
+    }
+    if (!platformPackage.test(manifest.name)) return
+    const wrapper = path.join(directory, "..", "@sam03", "3mcode")
+    const installed: { name?: string } = yield* fs
+      .readFileString(path.join(wrapper, "package.json"))
+      .pipe(Effect.flatMap((text) => Effect.try(() => JSON.parse(text))))
+    if (installed.name === PACKAGE) return wrapper
   }).pipe(Effect.orElseSucceed(() => undefined))
+  const installedPackage = packageDirectory && PACKAGE
   // Volta packages (tools/image/packages) and mise's npm backend (installs/npm-<name>) keep their own record of the
   // installed version, so updating the copy in place would leave it stale. npm globals under a Volta or mise Node
   // (tools/image/node, installs/node) are ordinary npm installs.
@@ -171,13 +180,12 @@ const make = Effect.gen(function* () {
   // npm keeps global packages in <prefix>/lib/node_modules on POSIX. The npm on PATH may belong to another Node
   // install (fnm, nvm, mise) or prefix, so target the prefix that owns the running binary. Windows uses
   // <prefix>\node_modules, which Bun and pnpm global installs share, so it keeps the npm on PATH.
-  const packageDirectory = path.dirname(path.dirname(executable))
   const npmPackageDirectory = installedPackage ? path.join("/lib/node_modules", installedPackage) : undefined
   const npmPrefix =
     npmPackageDirectory &&
     !installedOwner &&
     process.platform !== "win32" &&
-    packageDirectory.endsWith(npmPackageDirectory)
+    packageDirectory?.endsWith(npmPackageDirectory)
       ? packageDirectory.slice(0, -npmPackageDirectory.length) || undefined
       : undefined
   const npmPrefixArgs = npmPrefix ? ["--prefix", npmPrefix] : []

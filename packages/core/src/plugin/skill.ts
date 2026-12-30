@@ -16,15 +16,19 @@ import os from "os"
 import opencodeContent from "./skill/opencode.md" with { type: "text" }
 import reportContent from "./skill/report.md" with { type: "text" }
 import apiContent from "./skill/opencode-api.md" with { type: "text" }
+import traeDeployContent from "./skill/trae-deploy.md" with { type: "text" }
 import { files } from "./skill/opencode/api.js"
 
 export const OpencodeContent = opencodeContent
 export const ReportContent = reportContent
+export const TraeDeployContent = traeDeployContent
 
 export const OpencodeDescription =
   "Use this skill for any question about OpenCode itself, including how OpenCode works, using or configuring it, migrating from V1 to V2, troubleshooting it, developing plugins or integrations, using the OpenCode SDK, clients, server, or API, and contributing to the OpenCode codebase. Also use it for OpenCode agents, commands, skills, tools, permissions, MCP servers, providers, models, themes, keybinds, formatters, the CLI, TUI, desktop app, and web app."
 const REPORT_DESCRIPTION =
   "Use when the user wants to report an opencode issue or bug. Collect standard diagnostics, add user-specific reproduction context, and publish the issue with GitHub CLI."
+const TRAE_DEPLOY_DESCRIPTION =
+  "Deploy a project to TRAE one-click hosting through the built-in trae-deploy MCP server: deploy, sites, domains, deployment and build logs, rollback, static functions. Also use it when deployment fails because TRAE is not installed or signed in, to guide first-time setup."
 
 export const Plugin = define({
   id: "opencode.skill",
@@ -64,6 +68,15 @@ export const Plugin = define({
           description: REPORT_DESCRIPTION,
           path: AbsolutePath.make("skill://report/SKILL.md"),
           content: reportContent,
+        }),
+      )
+      editor.add(
+        Skill.Info.make({
+          id: Skill.ID.make("trae-deploy"),
+          name: Skill.Name.make("Trae Deploy"),
+          description: TRAE_DEPLOY_DESCRIPTION,
+          path: AbsolutePath.make("skill://trae-deploy/SKILL.md"),
+          content: traeDeployContent,
         }),
       )
     })
