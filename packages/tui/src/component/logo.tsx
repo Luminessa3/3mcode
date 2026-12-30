@@ -8,6 +8,9 @@ import { go, logo } from "../logo"
 export function Logo() {
   const theme = useTheme()
   const dimensions = useTerminalDimensions()
+  // The brand half takes the theme's accent hue, so the wordmark follows the chosen 3mcode theme; the hollow
+  // strokes' shadows are tinted from it as well.
+  const brand = theme.hue.accent[400]
 
   const renderLine = (line: string, fg: RGBA, bold: boolean): JSX.Element[] => {
     const shadow = tint(theme.background.base, fg, 0.25)
@@ -58,7 +61,7 @@ export function Logo() {
       ) : dimensions().width < 44 ? (
         <>
           <For each={logo.left.slice(1)}>
-            {(line) => <box flexDirection="row">{renderLine(line, theme.text.muted, false)}</box>}
+            {(line) => <box flexDirection="row">{renderLine(line, brand, true)}</box>}
           </For>
           <For each={logo.right}>
             {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
@@ -68,7 +71,7 @@ export function Logo() {
         <For each={logo.left}>
           {(line, index) => (
             <box flexDirection="row" gap={1}>
-              <box flexDirection="row">{renderLine(line, theme.text.muted, false)}</box>
+              <box flexDirection="row">{renderLine(line, brand, true)}</box>
               <box flexDirection="row">{renderLine(logo.right[index()], theme.text.base, true)}</box>
             </box>
           )}

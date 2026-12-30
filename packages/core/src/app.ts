@@ -2,6 +2,7 @@ export * as App from "./app.js"
 
 import { Context, Layer } from "effect"
 import { makeGlobalNode } from "@opencode/util/effect/app-node"
+import { Upstream } from "@opencode/schema/upstream"
 
 export interface Info {
   readonly name: string
@@ -19,8 +20,10 @@ export function make(input: Partial<Info> = {}): Info {
   }
 }
 
+// Carries the upstream OpenCode version, not 3mcode's own: OpenCode's free models refuse clients whose User-Agent
+// names a version older than its floor, and a 1.x 3mcode version would read as outdated.
 export function useragent(app: Info) {
-  return `opencode/${app.channel}/${app.version}/${app.name}`
+  return `opencode/${app.channel}/${Upstream.VERSION}/${app.name}`
 }
 
 export const layer = (input?: Partial<Info>) => Layer.succeed(Service, make(input))

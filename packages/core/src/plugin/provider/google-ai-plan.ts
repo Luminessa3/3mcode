@@ -1,6 +1,7 @@
 import type { Context } from "@opencode/plugin/effect/plugin"
 import { define } from "@opencode/plugin/effect/plugin"
 import { Model } from "@opencode/schema/model"
+import { Upstream } from "@opencode/schema/upstream"
 import { Clock, Effect, Option, Schema } from "effect"
 import { HttpClient, HttpClientRequest } from "effect/http"
 import { Credential } from "../../credential.js"
@@ -183,10 +184,7 @@ export const GoogleAIPlanPlugin = define({
           request.headers.delete("x-goog-api-key")
           if (token) request.headers.set("authorization", `Bearer ${token}`)
           // Google attributes traffic by a plain <harness>/<semver> User-Agent, not App.useragent's longer form.
-          request.headers.set(
-            "user-agent",
-            `opencode/${/^\d+\.\d+\.\d+/.test(ctx.app.version) ? ctx.app.version : "0.0.0"}`,
-          )
+          request.headers.set("user-agent", `opencode/${Upstream.VERSION}`)
           event.request = request
         }),
       { providerID },

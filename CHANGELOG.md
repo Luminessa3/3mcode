@@ -2,6 +2,11 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7.
 
+## v1.1.1 — 2026-12-31
+
+- **Free OpenCode models work again**: the User-Agent now names the upstream OpenCode release (2.6.7, kept in `packages/schema/src/upstream.ts`) instead of 3mcode's own version. OpenCode's free endpoint refuses clients whose version looks outdated, which 1.x did: "Update OpenCode to the latest version to use free models." `sync-upstream.ps1` rewrites that constant after a merge.
+- **Wordmark**: the `▄` ascender sits above the "d" again, so "code" no longer reads as "cooe", and the "3m" half takes the theme's accent colour (sky, sakura, spring or amber) with matching stroke shadows.
+
 ## v1.1.0 — 2026-12-30
 
 ### Features
