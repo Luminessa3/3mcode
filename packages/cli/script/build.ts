@@ -162,6 +162,26 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       }))
     },
   }
+  // The trae-deploy bundle ships inside every binary, except its Windows CLI: NativeArch.verify rejects a binary
+  // that carries code for another architecture, and the x64 executable is only useful on win32-x64 anyway.
+  const bundle = path.resolve(dir, "../core/src/trae-deploy-bundle").replaceAll("\\", "/")
+  const traeDeployPlugin: BunPlugin = {
+    name: "trae-deploy-bundle",
+    setup(build) {
+      build.onLoad({ filter: /trae-deploy[/\\]bundled\.ts$/ }, () => ({
+        loader: "js",
+        contents: [
+          `import server from ${JSON.stringify(`${bundle}/mcp/server.mjs.txt`)} with { type: "file" }`,
+          `import launcher from ${JSON.stringify(`${bundle}/vendor/trae-deploy/scripts/trae-deploy`)} with { type: "file" }`,
+          `import adapter from ${JSON.stringify(`${bundle}/vendor/trae-deploy/scripts/prepare-static-function.mjs.txt`)} with { type: "file" }`,
+          item.os === "win32" && item.arch === "x64"
+            ? `import executable from ${JSON.stringify(`${bundle}/vendor/trae-deploy/bin/win32-x64/trae-deploy.exe`)} with { type: "file" }`
+            : "const executable = undefined",
+          "export default { server, executable, launcher, adapter }",
+        ].join("\n"),
+      }))
+    },
+  }
   const simulationInputs = new Set<string>()
   const simulationGraphPlugin: BunPlugin = {
     name: "opencode-simulation-graph",
@@ -211,6 +231,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       irohBindingPlugin,
       opencodePtyPlugin,
       ripgrepPlugin,
+      traeDeployPlugin,
       pluginRuntimePlugin,
       wsReexportPlugin,
       simulationGraphPlugin,
