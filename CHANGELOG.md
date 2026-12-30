@@ -2,13 +2,17 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7.
 
+## v1.0.1 — 2026-12-30
+
+- **Scoped wrapper package**: the wrapper is `@sam03/3mcode` because npm rejected the unscoped name; the `3mcode` command and the `3mcode-<platform>-<arch>` packages are unchanged. v1.0.0 platform packages were superseded by this release.
+
 ## v1.0.0 — 2026-12-29
 
 First release of 3M OIcoder, a fork of OpenCode v2.6.7. Everything OpenCode 2.6.7 ships is included; the changes below are specific to 3mcode.
 
 ### Branding and isolation
 
-- **New command name**: the binary is `3mcode` (`npm install -g 3mcode`), the npm package is `3mcode`, and platform packages are `3mcode-<platform>-<arch>`.
+- **New command name**: the binary is `3mcode`, the npm package is `@sam03/3mcode` (npm's name review rejected an unscoped `3mcode` as too close to `code`), and platform packages are `3mcode-<platform>-<arch>`.
 - **Separate global directories**: `~/.config/3mcode`, `~/.local/share/3mcode`, `~/.cache/3mcode`, `~/.local/state/3mcode`. 3mcode keeps its own database, service registration, and credentials, so it runs side by side with OpenCode. Project-level `opencode.json` / `.opencode/` files and every `OPENCODE_*` environment variable keep their names for compatibility with the OpenCode ecosystem.
 - **Terminal title and system prompt** say 3M OIcoder; the prompt still names OpenCode so skills and plugins that reference it keep working.
 

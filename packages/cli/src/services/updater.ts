@@ -15,8 +15,8 @@ import { errorMessage } from "../util/error"
 // channels belong to OpenCode and would install the wrong product, so they are not offered here.
 export const methods = ["npm", "pnpm", "bun", "yarn", "vp"] as const
 
-/** The npm package that installs the `3mcode` command. */
-export const PACKAGE = "3mcode"
+/** The npm package that installs the `3mcode` command. npm rejected the unscoped name as too close to `code`, so the wrapper lives under the author's scope; the bin is still `3mcode`. */
+export const PACKAGE = "@sam03/3mcode"
 
 /**
  * Registry consulted for the latest release. Override with `OPENCODE_UPDATE_REGISTRY` to use a mirror
@@ -279,7 +279,8 @@ const make = Effect.gen(function* () {
 
   // Reads the `latest` dist-tag of the fork's package from the configured registry.
   const release = Effect.fnUntraced(function* () {
-    const url = `${REGISTRY}/${encodeURIComponent(PACKAGE)}/latest`
+    // The registry spells scoped packages `@scope%2Fname`; the leading `@` stays literal.
+    const url = `${REGISTRY}/${encodeURIComponent(PACKAGE).replace("%40", "@")}/latest`
     const response = yield* Effect.tryPromise({
       try: (signal) =>
         fetch(url, {

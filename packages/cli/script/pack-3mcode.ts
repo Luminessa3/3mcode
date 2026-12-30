@@ -16,6 +16,8 @@ const dir = path.resolve(import.meta.dir, "..")
 const root = path.join(dir, "dist")
 const outdir = path.join(root, "3mcode-npm")
 const command = "3mcode"
+// npm's name review rejected the unscoped `3mcode` as too close to `code`; the wrapper is scoped, the bin is not.
+const wrapperName = "@sam03/3mcode"
 const version = Script.version
 const repository = { type: "git", url: "git+https://github.com/3m-oicoder/3mcode.git" }
 const homepage = "https://github.com/3m-oicoder/3mcode#readme"
@@ -65,7 +67,7 @@ for (const target of built.toSorted()) {
   console.log("packed platform", name)
 }
 
-const wrapper = path.join(outdir, command)
+const wrapper = path.join(outdir, "@sam03", command)
 await mkdir(path.join(wrapper, "bin"), { recursive: true })
 await copyFile("./bin/3mcode.cjs", path.join(wrapper, "bin", "3mcode.cjs"))
 await copyFile("./script/postinstall-3mcode.mjs", path.join(wrapper, "postinstall.mjs"))
@@ -76,7 +78,7 @@ await Bun.write(
   path.join(wrapper, "package.json"),
   JSON.stringify(
     {
-      name: command,
+      name: wrapperName,
       version,
       description,
       type: "module",
@@ -99,9 +101,9 @@ await Bun.write(
   ) + "\n",
 )
 await Bun.write(path.join(wrapper, "README.md"), Bun.file("../../README.md"))
-console.log("packed wrapper", command, binaries)
+console.log("packed wrapper", wrapperName, binaries)
 
-for (const name of [command, ...Object.keys(binaries)]) {
+for (const name of [wrapperName, ...Object.keys(binaries)]) {
   // `./` keeps npm from reading the directory name as a registry spec.
   await $`npm pack --json ./${name}`.cwd(outdir).quiet()
 }

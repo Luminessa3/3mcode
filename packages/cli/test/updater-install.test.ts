@@ -146,15 +146,15 @@ const installs = [
       "install",
       "--global",
       ...prefixArgs,
-      "3mcode@2.3.4-beta.1",
+      "@sam03/3mcode@2.3.4-beta.1",
     ],
   },
   {
     method: "pnpm",
-    command: () => ["pnpm", "add", "--global", "3mcode@2.3.4-beta.1"],
+    command: () => ["pnpm", "add", "--global", "@sam03/3mcode@2.3.4-beta.1"],
   },
-  { method: "yarn", command: () => ["yarn", "global", "add", "3mcode@2.3.4-beta.1"] },
-  { method: "vp", command: () => ["vp", "install", "-g", "3mcode@2.3.4-beta.1"] },
+  { method: "yarn", command: () => ["yarn", "global", "add", "@sam03/3mcode@2.3.4-beta.1"] },
+  { method: "vp", command: () => ["vp", "install", "-g", "@sam03/3mcode@2.3.4-beta.1"] },
 ] as const
 
 installs.forEach(({ method, command }) => {
@@ -189,7 +189,7 @@ const installed = (directory: string[], npm = false) =>
         return path.join(pkg, "bin", "3mcode")
       }),
   )
-const npmGlobal = ["lib", "node_modules", "3mcode"]
+const npmGlobal = ["lib", "node_modules", "@sam03", "3mcode"]
 
 // Version managers such as fnm give each Node install its own prefix, while the npm on PATH may belong to another one.
 unix("npm runs from the prefix that owns the running binary with that prefix's node first on PATH", () =>
@@ -221,7 +221,7 @@ unix("npm runs from the prefix that owns the running binary with that prefix's n
 
 unix("npm only derives a prefix when the running package is that prefix's global package", () =>
   Effect.gen(function* () {
-    const test = yield* installed(["lib", "node_modules", "wrapper", "node_modules", "3mcode"], true)
+    const test = yield* installed(["lib", "node_modules", "wrapper", "node_modules", "@sam03", "3mcode"], true)
     yield* test.updater.method()
     expect(test.commands[0]).toEqual(["npm", "list", "-g", "--depth=0", PACKAGE])
     expect(test.paths[0]).toBeUndefined()
@@ -244,20 +244,20 @@ const managers = [
   {
     name: "Volta",
     label: "~/.volta",
-    directory: [".volta", "tools", "image", "packages", "3mcode", ...npmGlobal],
-    command: "volta install 3mcode",
+    directory: [".volta", "tools", "image", "packages", "@sam03", "3mcode", ...npmGlobal],
+    command: "volta install @sam03/3mcode",
   },
   {
     name: "Volta",
     label: "custom VOLTA_HOME",
-    directory: ["volta-home", "tools", "image", "packages", "3mcode", ...npmGlobal],
-    command: "volta install 3mcode",
+    directory: ["volta-home", "tools", "image", "packages", "@sam03", "3mcode", ...npmGlobal],
+    command: "volta install @sam03/3mcode",
   },
   {
     name: "mise",
     label: "mise npm backend",
     directory: ["mise", "installs", "npm-3mcode", "2.2.7", ...npmGlobal],
-    command: "mise use -g npm:3mcode",
+    command: "mise use -g npm:@sam03/3mcode",
   },
 ] as const
 
@@ -276,7 +276,7 @@ managers.forEach((manager) => {
       // An explicit --method keeps its existing command, and the version check reports the untouched copy.
       const explicit = yield* test.updater.upgrade("npm", "2.3.4").pipe(Effect.flip)
       expect(explicit.message).toContain("is still version 2.2.7")
-      expect(test.commands).toEqual([["npm", "install", "--global", "3mcode@2.3.4"]])
+      expect(test.commands).toEqual([["npm", "install", "--global", "@sam03/3mcode@2.3.4"]])
     }),
   )
 })
@@ -315,7 +315,7 @@ it.live("vp removes the package from its managed global store", () =>
       const result = yield* test.updater.upgrade("bun", "v2.3.4-beta.1").pipe(Effect.flip, Effect.option)
       const cache = test.commands[0]?.[5]
       expect(cache).toStartWith(path.join(test.global.cache, "update-"))
-      expect(test.commands).toEqual([["bun", "install", "--global", "--trust", "--cache-dir", cache, "3mcode@2.3.4-beta.1"]])
+      expect(test.commands).toEqual([["bun", "install", "--global", "--trust", "--cache-dir", cache, "@sam03/3mcode@2.3.4-beta.1"]])
       expect(yield* test.fs.readDirectory(test.global.cache)).toEqual([])
       expect(result._tag).toBe(exitCode === 0 ? "None" : "Some")
       if (result._tag === "Some") expect(result.value.message).toBe("bun install failed")
@@ -421,7 +421,7 @@ it.live("latest reads the package's latest dist-tag from the npm registry", () =
   Effect.gen(function* () {
     const test = yield* fixture()
     expect(yield* test.updater.latest("npm")).toBe("2.3.4")
-    expect(test.requests).toEqual(["https://registry.npmjs.org/3mcode/latest"])
+    expect(test.requests).toEqual(["https://registry.npmjs.org/@sam03%2F3mcode/latest"])
   }),
 )
 
@@ -432,7 +432,7 @@ it.live("a registry error names the registry and the package", () =>
     expect(error).toBeInstanceOf(Updater.UpgradeError)
     if (!(error instanceof Updater.UpgradeError)) return
     expect(error.title).toBe("Could not check for 3mcode updates")
-    expect(error.detail).toBe("The registry https://registry.npmjs.org returned HTTP 404 for 3mcode.")
+    expect(error.detail).toBe("The registry https://registry.npmjs.org returned HTTP 404 for @sam03/3mcode.")
     expect(error.retry).toContain("OPENCODE_UPDATE_REGISTRY")
   }),
 )
