@@ -7,7 +7,7 @@ npm install -g @sam03/3mcode
 3mcode
 ```
 
-Platform packages: `windows-x64`, `linux-x64`, `linux-arm64`, `darwin-x64`, `darwin-arm64`. The wrapper picks the one matching your machine; `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode` and `yarn global add @sam03/3mcode` work too. The package is scoped because npm's name review rejected an unscoped `3mcode` as too close to `code`; the command you type is still `3mcode`. npm 11 and pnpm 10 ask before running the postinstall that links the binary — the command works either way, the link only saves a Node start.
+Platform packages: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. The wrapper picks the one matching your machine; `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode` and `yarn global add @sam03/3mcode` work too. The package is scoped because npm's name review rejected an unscoped `3mcode` as too close to `code`; the command you type is still `3mcode`. npm 11 and pnpm 10 ask before running the postinstall that links the binary — the command works either way, the link only saves a Node start.
 
 ## What is different from OpenCode
 

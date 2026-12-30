@@ -34,9 +34,13 @@ const built = [...new Bun.Glob("cli-*/package.json").scanSync({ cwd: root })]
   .filter((target) => existsSync(path.join(root, `cli-${target}`, "bin", binary(target))))
 if (built.length === 0) throw new Error("No 3mcode binaries found under dist/. Run `bun run build` first.")
 
+// npm's name review blocked `3mcode-darwin-x64`, so macOS packages are published under `macos`. Build output
+// keeps the Node platform name (`cli-darwin-<arch>`); only the published name changes.
+const packageName = (target: string) => `${command}-${target.replace(/^darwin-/, "macos-")}`
+
 const binaries: Record<string, string> = {}
 for (const target of built.toSorted()) {
-  const name = `${command}-${target}`
+  const name = packageName(target)
   const platform = target.startsWith("windows-") ? "win32" : target.startsWith("darwin-") ? "darwin" : "linux"
   const arch = target.match(/-(x64|arm64)(?:-|$)/)?.[1]
   if (!arch) throw new Error(`Cannot read the arch of target ${target}`)

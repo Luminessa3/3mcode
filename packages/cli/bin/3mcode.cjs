@@ -37,7 +37,9 @@ function run(target) {
 const envPath = process.env.OPENCODE_BIN_PATH
 const scriptDir = path.dirname(fs.realpathSync(__filename))
 const command = "3mcode"
-const platform = { darwin: "darwin", linux: "linux", win32: "windows" }[os.platform()] || os.platform()
+// npm's name review blocked `3mcode-darwin-x64`, so macOS packages are published under `macos`; the other
+// platforms keep their Node names.
+const platform = { darwin: "macos", linux: "linux", win32: "windows" }[os.platform()] || os.platform()
 // The postinstall hard-links the platform binary here. npm 11 blocks install scripts by default, so when it did
 // not run the launcher locates the platform package itself instead of failing.
 const linked = path.join(scriptDir, `${command}${platform === "windows" ? ".exe" : ""}`)

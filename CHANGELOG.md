@@ -2,6 +2,10 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7.
 
+## v1.0.2 — 2026-12-30
+
+- **macOS packages renamed**: npm's name review blocked `3mcode-darwin-x64`, so the macOS packages are `3mcode-macos-x64` and `3mcode-macos-arm64`. The launcher, postinstall and pack script follow; nothing else changes. Install with `npm install -g @sam03/3mcode`.
+
 ## v1.0.1 — 2026-12-30
 
 - **Scoped wrapper package**: the wrapper is `@sam03/3mcode` because npm rejected the unscoped name; the `3mcode` command and the `3mcode-<platform>-<arch>` packages are unchanged. v1.0.0 platform packages were superseded by this release.

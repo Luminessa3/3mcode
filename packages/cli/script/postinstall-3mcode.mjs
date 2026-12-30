@@ -14,7 +14,8 @@ const directory = path.dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
 const command = "3mcode"
 
-const platform = { darwin: "darwin", linux: "linux", win32: "windows" }[os.platform()] ?? os.platform()
+// npm's name review blocked `3mcode-darwin-x64`, so macOS packages are published under `macos`.
+const platform = { darwin: "macos", linux: "linux", win32: "windows" }[os.platform()] ?? os.platform()
 const nodeArch = { x64: "x64", arm64: "arm64" }[os.arch()] ?? os.arch()
 // x64 Node runs emulated on Windows ARM64, but PROCESSOR_IDENTIFIER still names the host CPU.
 const arch =
