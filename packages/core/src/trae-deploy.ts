@@ -6,7 +6,7 @@ import launcher from "./trae-deploy-bundle/vendor/trae-deploy/scripts/trae-deplo
 import adapter from "./trae-deploy-bundle/vendor/trae-deploy/scripts/prepare-static-function.mjs.txt" with {
   type: "file",
 }
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 
 /**
@@ -30,8 +30,8 @@ export const serverPath = (cache: string) => path.join(cache, "trae-deploy", VER
 
 /**
  * Copies the embedded bundle into `<cache>/trae-deploy/<VERSION>/` once. Idempotent: a marker holding VERSION
- * short-circuits later starts. Bun writes embedded files to disk before the import resolves, so a plain copy works
- * in compiled binaries and from source alike.
+ * short-circuits later starts. In a compiled binary the imports resolve to Bun's virtual `~BUN/root` paths, which
+ * only `readFile` can open, so every file is read into memory and written out rather than copied by path.
  */
 export async function materialize(cache: string) {
   const root = path.join(cache, "trae-deploy", VERSION)
@@ -40,7 +40,7 @@ export async function materialize(cache: string) {
   for (const [source, relative] of files) {
     const target = path.join(root, relative)
     await mkdir(path.dirname(target), { recursive: true })
-    await copyFile(source, target)
+    await writeFile(target, await readFile(source))
   }
   await writeFile(marker, VERSION)
   return serverPath(cache)
