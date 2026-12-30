@@ -2,6 +2,10 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7.
 
+## v1.0.3 — 2026-12-30
+
+- **Own default service port**: 3mcode's background service now defaults to `0xC3DE` (`0x73DE` = 29662 on Windows) instead of OpenCode's `0xC0DE` (`0x70DE` = 28894), so a 3mcode service starts while OpenCode's is running. The port-in-use advice now only suggests ending a 3mcode process; any other holder, such as a running OpenCode service, gets "configure another port".
+
 ## v1.0.2 — 2026-12-30
 
 - **macOS packages renamed**: npm's name review blocked `3mcode-darwin-x64`, so the macOS packages are `3mcode-macos-x64` and `3mcode-macos-arm64`. The launcher, postinstall and pack script follow; nothing else changes. Install with `npm install -g @sam03/3mcode`.

@@ -47,21 +47,21 @@ export const reserved = Effect.fnUntraced(function* (
   return range[1] === range[2] ? range[1] : `${range[1]}-${range[2]}`
 })
 
-// What to do about a port the service can't bind. On Windows the usual holder is an OpenCode server that stopped
-// responding, so a new service can't take it over; name the process to end, since few users know about taskkill.
+// What to do about a port the service can't bind. Only a 3mcode process that stopped responding should be ended;
+// anything else, including a running OpenCode service, belongs to the user and gets the "configure another port" advice.
 export function remedy(owner: string | undefined) {
   const holder = owner?.match(/^PID (\d+)(?: \((.+)\))?$/)
-  const image = holder?.[2]
-  if (process.platform !== "win32" || (image !== undefined && !/^(opencode.*|bun)\.exe$/i.test(image)))
-    return "Configure another port with `opencode service set port <port>` and start the service again."
-  const configure = "configure another port with `opencode service set port <port>`. Then start the service again."
-  if (!holder)
-    return `If an OpenCode process stopped responding, end opencode.exe, opencode-cli.exe or bun.exe in Task Manager's Details tab, or ${configure}`
+  const configure = "Configure another port with `3mcode service set port <port>` and start the service again."
+  if (process.platform !== "win32" || !holder) return configure
+  const image = holder[2]
+  if (image === undefined) return configure
+  if (!/^(3mcode.*|bun)\.exe$/i.test(image))
+    return `Another process holds the port (PID ${holder[1]}, ${image}). ${configure}`
   const end = `end it in Task Manager's Details tab or with \`taskkill /PID ${holder[1]} /F\``
-  // Without the image name (tasklist failed), the PID may or may not be OpenCode.
-  if (image === undefined || image.toLowerCase() === "bun.exe")
-    return `If it is an OpenCode process that stopped responding, ${end}; otherwise ${configure}`
-  return `It is likely an OpenCode process that stopped responding: ${end}, or ${configure}`
+  // Under bun the image name says nothing about which project it runs.
+  if (image.toLowerCase() === "bun.exe")
+    return `If it is a 3mcode process that stopped responding, ${end}; otherwise ${configure}`
+  return `It is likely a 3mcode process that stopped responding: ${end}, or ${configure}`
 }
 const run = Effect.fnUntraced(function* (command: string, args: ReadonlyArray<string>, timeout: Duration.Input) {
   const appProcess = yield* AppProcess.Service
