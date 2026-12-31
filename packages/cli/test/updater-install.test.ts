@@ -417,6 +417,31 @@ it.live("only the OpenCode package layout is treated as an installed copy", () =
   }),
 )
 
+it.live("the postinstall hard link beside the Node launcher is the installed copy", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem
+    const test = yield* fixture(
+      (command) => ({ stdout: Buffer.from(command.command === "npm" ? `${PACKAGE}@2.3.4` : "") }),
+      PACKAGE,
+      false,
+      (root) =>
+        Effect.gen(function* () {
+          // npm's layout: `bin` names the launcher, the postinstall links the real binary next to it.
+          const bin = path.join(root, "lib", "node_modules", "@sam03", "3mcode", "bin")
+          yield* fs.makeDirectory(bin, { recursive: true })
+          yield* fs.writeFileString(
+            path.join(path.dirname(bin), "package.json"),
+            JSON.stringify({ name: PACKAGE, version: "2.2.7", bin: { "3mcode": "./bin/3mcode.cjs" } }),
+          )
+          yield* fs.writeFileString(path.join(bin, "3mcode.cjs"), "launcher")
+          yield* fs.writeFileString(path.join(bin, "3mcode.exe"), "binary")
+          return path.join(bin, "3mcode.exe")
+        }),
+    )
+    expect(yield* test.updater.method()).toBe("npm")
+  }),
+)
+
 it.live("a binary run straight from the platform package is detected through the wrapper beside it", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem

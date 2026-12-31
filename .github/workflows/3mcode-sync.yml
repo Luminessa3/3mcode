@@ -90,19 +90,20 @@ jobs:
             published=$(npm view @sam03/3mcode version 2>/dev/null || echo none)
             echo "v$(cat VERSION) has no tag yet (latest on npm: $published)."
             echo "outcome=pending" >> "$GITHUB_OUTPUT"
+            echo "count=0" >> "$GITHUB_OUTPUT"
+            echo "upstream=$(git rev-parse --short upstream/dev)" >> "$GITHUB_OUTPUT"
+            echo "upstream-version=$(git show upstream/dev:packages/cli/package.json | jq -r .version)" >> "$GITHUB_OUTPUT"
             if [ -f UPSTREAM_SHA ] && [ "$base" != "$(cat UPSTREAM_SHA)" ]; then
               # A conflict pull request was merged: upstream is in main but no release commit was made for it.
               echo "upstream $base is merged but UPSTREAM_SHA is $(cat UPSTREAM_SHA); preparing its release."
               echo "prepare=run" >> "$GITHUB_OUTPUT"
               echo "count=$(git rev-list --count "$(cat UPSTREAM_SHA)..upstream/dev")" >> "$GITHUB_OUTPUT"
-              echo "upstream=$(git rev-parse --short upstream/dev)" >> "$GITHUB_OUTPUT"
-              echo "upstream-version=$(git show upstream/dev:packages/cli/package.json | jq -r .version)" >> "$GITHUB_OUTPUT"
               git log --oneline "$(cat UPSTREAM_SHA)..upstream/dev" | head -n 80 > upstream-commits.txt
               exit 0
             fi
-            # A dry run's pull request was merged, or a publish or push did not finish: the release commit exists.
+            # A hand-written release (VERSION bumped, notes under `## Unreleased`), a dry run's merged pull request,
+            # or a publish that did not finish: the version stays, only the notes and the publish are missing.
             echo "prepare=skip" >> "$GITHUB_OUTPUT"
-            echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git log --oneline "$base..upstream/dev" | head -n 80 > upstream-commits.txt
@@ -132,35 +133,54 @@ jobs:
           echo "outcome=merged" >> "$GITHUB_OUTPUT"
 
       - name: Prepare the release commit
-        if: steps.merge.outputs.outcome == 'merged' || (steps.merge.outputs.outcome == 'pending' && steps.merge.outputs.prepare == 'run')
+        if: steps.merge.outputs.outcome == 'merged' || steps.merge.outputs.outcome == 'pending'
         id: release
         run: |
           IFS=. read -r major minor patch < VERSION || true
-          next="$major.$minor.$((patch + 1))"
+          # A fresh upstream merge, or a merge that arrived through a conflict pull request, gets the next patch
+          # version; a hand-written release or an unfinished publish keeps the version it already has.
+          bump=${{ steps.merge.outputs.outcome == 'merged' || steps.merge.outputs.prepare == 'run' }}
+          if [ "$bump" = "true" ]; then next="$major.$minor.$((patch + 1))"; else next="$major.$minor.$patch"; fi
           upstream_version=${{ steps.merge.outputs.upstream-version }}
           count=${{ steps.merge.outputs.count }}
           sed -i -E "s/^export const VERSION = \"[^\"]+\"/export const VERSION = \"$upstream_version\"/" packages/schema/src/upstream.ts
-          {
-            echo "## v$next — $(date -u +%F)"
-            echo
-            echo "Automated sync with OpenCode \`$upstream_version\` (${{ steps.merge.outputs.upstream }}): $count upstream commits merged. 3mcode's own changes are in the entries below."
-            echo
-            echo "<details><summary>Upstream commits</summary>"
-            echo
-            sed 's/^/- /' upstream-commits.txt
-            echo
-            echo "</details>"
-            echo
-            cat CHANGELOG.md
-          } > CHANGELOG.next.md
-          mv CHANGELOG.next.md CHANGELOG.md
+          # Notes written by hand sit under `## Unreleased`; they become part of the version that ships them. A
+          # section for this version that already exists is left alone. The file opens with a title and an intro.
+          first=$(grep -m1 -n '^## ' CHANGELOG.md | cut -d: -f1)
+          heading=$(sed -n "${first}p" CHANGELOG.md)
+          case "$heading" in
+            "## v$next "*) echo "CHANGELOG already has v$next" ;;
+            *)
+              if [ "$heading" = "## Unreleased" ]; then body_start=$((first + 1)); else body_start=$first; fi
+              head -n $((first - 1)) CHANGELOG.md > head.md
+              tail -n "+$body_start" CHANGELOG.md > body.md
+              {
+                cat head.md
+                echo "## v$next — $(date -u +%F)"
+                echo
+                if [ "$count" != "0" ]; then
+                  echo "Automated sync with OpenCode \`$upstream_version\` (${{ steps.merge.outputs.upstream }}): $count upstream commits merged. 3mcode's own changes are in the entries below."
+                  echo
+                  echo "<details><summary>Upstream commits</summary>"
+                  echo
+                  sed 's/^/- /' upstream-commits.txt
+                  echo
+                  echo "</details>"
+                  echo
+                fi
+                cat body.md
+              } > CHANGELOG.next.md
+              mv CHANGELOG.next.md CHANGELOG.md
+              ;;
+          esac
+          rm -f head.md body.md
           echo "$next" > VERSION
-          git rev-parse upstream/dev > UPSTREAM_SHA
+          git merge-base HEAD upstream/dev > UPSTREAM_SHA
           rm -f upstream-commits.txt
           # Upstream's own workflows need its release secrets; only this file runs here.
           find .github/workflows -type f ! -name 3mcode-sync.yml -delete
           git add -A
-          git commit -q -m "chore(release): v$next (OpenCode $upstream_version)"
+          git commit -q -m "chore(release): v$next (OpenCode $upstream_version)" || echo "release commit already present"
           echo "version=$next" >> "$GITHUB_OUTPUT"
 
       - name: Install

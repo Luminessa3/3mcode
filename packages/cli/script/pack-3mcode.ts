@@ -19,8 +19,8 @@ const command = "3mcode"
 // npm's name review rejected the unscoped `3mcode` as too close to `code`; the wrapper is scoped, the bin is not.
 const wrapperName = "@sam03/3mcode"
 const version = Script.version
-const repository = { type: "git", url: "git+https://github.com/3m-oicoder/3mcode.git" }
-const homepage = "https://github.com/3m-oicoder/3mcode#readme"
+const repository = { type: "git", url: "git+https://github.com/Luminessa3/3mcode.git" }
+const homepage = "https://github.com/Luminessa3/3mcode#readme"
 const description = "3M OIcoder (3mcode): an OpenCode-based AI coding agent for the terminal"
 
 process.chdir(dir)

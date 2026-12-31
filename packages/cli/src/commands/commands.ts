@@ -148,7 +148,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       },
     }),
     Spec.make("theme", {
-      description: "Show or change the color theme (3mcode-sky is the default; see `theme list`)",
+      description: "Show or change the color theme (3mcode-amber is the default; see `theme list`)",
       params: {
         name: Argument.String("name").pipe(
           Argument.withDescription("Theme to switch to, or `list`; omit to show the current theme"),
@@ -157,6 +157,15 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         mode: Flag.Literals("mode", ["dark", "light", "system"]).pipe(
           Flag.withDescription("Also pin the light/dark mode, or return it to the terminal"),
           Flag.optional,
+        ),
+      },
+    }),
+    Spec.make("guide", {
+      description: "Read the built-in 3mcode guide (start, trae-deploy, agents, commands, themes, faq)",
+      params: {
+        topic: Argument.String("topic").pipe(
+          Argument.withDescription("Topic id or title; omit to list every topic"),
+          Argument.optional,
         ),
       },
     }),

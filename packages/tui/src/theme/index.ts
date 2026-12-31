@@ -17,7 +17,7 @@ import spring from "./assets/v2/3mcode-spring.json" with { type: "json" }
 export { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 
 /** The theme 3mcode starts with when the configuration names none. */
-export const DEFAULT_THEME = "3mcode-sky"
+export const DEFAULT_THEME = "3mcode-amber"
 
 /** The four 3mcode accent themes: sky (default), sakura, spring and amber. */
 const THREE_M_THEMES = { "3mcode-sky": sky, "3mcode-sakura": sakura, "3mcode-spring": spring, "3mcode-amber": amber }

@@ -1,3 +1,15 @@
+# Changelog
+
+Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
+
+## Unreleased
+
+- **Built-in guide**: `3mcode guide <主题>` and the TUI's `/guide <主题>` carry a Chinese manual inside the binary — `start`（快速开始）、`trae-deploy`（一键部署）、`agents`、`commands`、`themes`、`faq`. `/guide` hands the topic to the agent so it explains and walks you through it; `doctor` points new users at it.
+- **Updater detection fixed for real**: the npm wrapper's `bin` points at the Node launcher while the postinstall hard-links the real `3mcode.exe` next to it; the updater now accepts the two side by side, so "Could not detect the installation method" no longer appears on a normal npm install. When a copy really cannot be detected, the notice only appears when a newer version exists.
+- **`3mcode-amber` is the default theme**; sky, sakura and spring stay one command away.
+- **Terminal title** reads `3MC | <session>` instead of `OC | …`.
+- Repository links point at https://github.com/Luminessa3/3mcode.
+
 ## v1.1.4 — 2026-12-31
 
 Automated sync with OpenCode `2.7.0` (7daf7e7199): 22 upstream commits merged. 3mcode's own changes are in the entries below.

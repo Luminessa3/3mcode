@@ -4,6 +4,7 @@ import { define } from "@opencode/plugin/effect/plugin"
 import { Effect, Stream } from "effect"
 import { Bus } from "../bus.js"
 import { Command } from "../command.js"
+import { Guide } from "@opencode/util/guide"
 import { Location } from "../location.js"
 import { Mcp } from "../mcp/index.js"
 import PROMPT_INITIALIZE from "./command/initialize.txt"
@@ -27,6 +28,19 @@ export const Plugin = define({
     )
     loaded.prompts = yield* mcp.prompts()
     yield* ctx.command.transform((editor) => {
+      editor.add({
+        name: "guide",
+        description: "3mcode 使用说明 [start|trae-deploy|agents|commands|themes|faq]",
+        execute: (input) =>
+          ctx.session
+            .prompt({
+              ...input.prompt,
+              sessionID: input.sessionID,
+              text: Guide.prompt(input.prompt.text),
+              delivery: input.delivery,
+            })
+            .pipe(Effect.asVoid),
+      })
       for (const [name, description, template] of [
         ["init", "guided AGENTS.md setup", PROMPT_INITIALIZE],
         ["review", "review changes [commit|branch|pr], defaults to uncommitted", PROMPT_REVIEW],

@@ -156,7 +156,12 @@ const make = Effect.gen(function* () {
       .readFileString(path.join(directory, "package.json"))
       .pipe(Effect.flatMap((text) => Effect.try(() => JSON.parse(text))))
     if (manifest.name === PACKAGE) {
-      if (Object.values(manifest.bin ?? {}).some((bin) => path.resolve(directory, bin) === executable)) return directory
+      // The `bin` entry points at the Node launcher (`bin/3mcode.cjs`); the postinstall hard-links the real
+      // binary next to it (`bin/3mcode.exe`) and the launcher spawns that. Both count: same directory as the entry.
+      const besideEntry = Object.values(manifest.bin ?? {}).some(
+        (bin) => path.dirname(path.resolve(directory, bin)) === path.dirname(executable),
+      )
+      if (besideEntry) return directory
       return
     }
     if (!platformPackage.test(manifest.name)) return
@@ -541,11 +546,15 @@ const make = Effect.gen(function* () {
         message: managedMessage(managedError(installedOwner, `${data.package}@${data.version}`)),
       }
     }
-    if (!detected)
+    if (!detected) {
+      // Only nag when a newer version really exists; an undetectable copy that is current has nothing to do.
+      const data = yield* release()
+      if (action(OPENCODE_VERSION, data.version, "auto") === "none") return undefined
       return {
         type: "unavailable" as const,
-        message: "Could not detect the installation method. Update with your package manager.",
+        message: `3mcode ${data.version} is available, but this copy's installation method could not be detected. Update it with your package manager.`,
       }
+    }
     const version = yield* latest(detected)
     if (!parseReleaseVersion(version)) return yield* Effect.fail(new Error(`Invalid version: ${version}`))
     const current = yield* Ref.get(installedVersion)

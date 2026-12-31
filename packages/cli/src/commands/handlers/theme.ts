@@ -10,12 +10,13 @@ import { Commands } from "../../commands/commands"
 import { Runtime } from "../../framework/runtime"
 import { resolveConfigPath } from "./mcp/add"
 
-const OURS = ["3mcode-sky", "3mcode-sakura", "3mcode-spring", "3mcode-amber"]
+// The 3mcode themes lead the list, the default first; everything after them is OpenCode's catalogue plus user themes.
+const OURS = ["3mcode-amber", "3mcode-sky", "3mcode-sakura", "3mcode-spring"]
 const LABELS: Record<string, string> = {
-  "3mcode-sky": "天蓝 · sky blue (default)",
+  "3mcode-amber": "暖橘 · amber (default)",
+  "3mcode-sky": "天蓝 · sky blue",
   "3mcode-sakura": "樱花粉 · sakura pink",
   "3mcode-spring": "青春绿 · spring green",
-  "3mcode-amber": "暖橙黄 · amber",
   system: "follow the terminal palette",
 }
 

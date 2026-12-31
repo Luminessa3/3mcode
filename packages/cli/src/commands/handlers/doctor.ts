@@ -322,5 +322,5 @@ function render(report: Report) {
       : warned > 0
         ? `No failures, ${warned} warning(s).`
         : "All checks passed."
-  return [...header, ...body, tail, ""].join(EOL)
+  return [...header, ...body, tail, `New to 3mcode? Run \`3mcode guide start\`, or /guide in the TUI.`, ""].join(EOL)
 }

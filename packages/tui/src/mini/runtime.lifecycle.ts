@@ -181,7 +181,7 @@ export async function createRuntimeLifecycle(input: LifecycleInput): Promise<Lif
     setSession({ id: input.getSessionID?.() ?? input.sessionID, title })
     if (input.host.platform !== "linux") return
     if (!title || isFallbackTitle(title)) return setTerminalTitle(renderer, "3M OIcoder")
-    setTerminalTitle(renderer, `3M | ${title.length > 40 ? title.slice(0, 37) + "…" : title}`)
+    setTerminalTitle(renderer, `3MC | ${title.length > 40 ? title.slice(0, 37) + "…" : title}`)
   }
   setTitle(input.sessionTitle)
   const theme = await resolveRunTheme(renderer, tuiConfig.theme, mono)

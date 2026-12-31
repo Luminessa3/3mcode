@@ -74,6 +74,11 @@ around it.
 
 A local release: set `VERSION`, then `build-all.ps1` → `merge-pack.ps1` → `publish.ps1`.
 
+**Releasing a hand-made change through CI instead:** commit your changes with the notes under a `## Unreleased`
+heading in `CHANGELOG.md`, bump `VERSION`, push `main` and run the workflow. With no tag for that `VERSION` the
+run builds and publishes it as is; if upstream also has new commits, the merge takes the next patch version and
+folds the `Unreleased` notes into it.
+
 ## Checklist
 
 - `bun typecheck` in `packages/cli`, `packages/tui`, `packages/util`, `packages/client`.
