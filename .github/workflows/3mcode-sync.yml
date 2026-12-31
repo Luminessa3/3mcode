@@ -36,6 +36,9 @@ concurrency:
 
 env:
   OPENCODE_CHANNEL: latest
+  # The repository's pre-push hook re-runs the full check suite; the steps below already did, and the hook must
+  # not gate the release push.
+  HUSKY: "0"
 
 jobs:
   sync:
