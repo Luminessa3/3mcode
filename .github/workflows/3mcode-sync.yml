@@ -82,19 +82,17 @@ jobs:
           count=$(git rev-list --count "$base..upstream/dev")
           echo "upstream commits since the last sync: $count"
           if [ "$count" = "0" ]; then
-            published=$(npm view @sam03/3mcode version 2>/dev/null || echo none)
-            if [ "$(cat VERSION)" != "$published" ]; then
-              # A dry run's pull request was merged: the release commit exists, only the publish is missing.
-              echo "v$(cat VERSION) is committed but not on npm (latest there: $published); releasing it."
-              echo "outcome=pending" >> "$GITHUB_OUTPUT"
-              echo "prepare=skip" >> "$GITHUB_OUTPUT"
-              echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
+            # A tag is pushed only after its version published, so it is the one signal npm's staging cannot delay.
+            if git rev-parse -q --verify "refs/tags/v$(cat VERSION)" > /dev/null; then
+              echo "outcome=uptodate" >> "$GITHUB_OUTPUT"
               exit 0
             fi
+            published=$(npm view @sam03/3mcode version 2>/dev/null || echo none)
+            echo "v$(cat VERSION) has no tag yet (latest on npm: $published)."
+            echo "outcome=pending" >> "$GITHUB_OUTPUT"
             if [ -f UPSTREAM_SHA ] && [ "$base" != "$(cat UPSTREAM_SHA)" ]; then
               # A conflict pull request was merged: upstream is in main but no release commit was made for it.
               echo "upstream $base is merged but UPSTREAM_SHA is $(cat UPSTREAM_SHA); preparing its release."
-              echo "outcome=pending" >> "$GITHUB_OUTPUT"
               echo "prepare=run" >> "$GITHUB_OUTPUT"
               echo "count=$(git rev-list --count "$(cat UPSTREAM_SHA)..upstream/dev")" >> "$GITHUB_OUTPUT"
               echo "upstream=$(git rev-parse --short upstream/dev)" >> "$GITHUB_OUTPUT"
@@ -102,7 +100,9 @@ jobs:
               git log --oneline "$(cat UPSTREAM_SHA)..upstream/dev" | head -n 80 > upstream-commits.txt
               exit 0
             fi
-            echo "outcome=uptodate" >> "$GITHUB_OUTPUT"
+            # A dry run's pull request was merged, or a publish or push did not finish: the release commit exists.
+            echo "prepare=skip" >> "$GITHUB_OUTPUT"
+            echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git log --oneline "$base..upstream/dev" | head -n 80 > upstream-commits.txt
@@ -227,13 +227,21 @@ jobs:
         run: |
           echo "//registry.npmjs.org/:_authToken=$NODE_AUTH_TOKEN" > "$HOME/.npmrc"
           v=$OPENCODE_VERSION
-          # A publish that failed half way leaves some packages at this version; republishing those is an error.
+          # A publish that failed half way, or npm's staging delay, can leave a package at this version while
+          # `npm view` does not show it yet; republishing is only an error when the version is genuinely new.
           for t in 3mcode-windows-x64 3mcode-linux-x64 3mcode-linux-arm64 3mcode-macos-arm64 3mcode-macos-x64 sam03-3mcode; do
             if [ "$(npm view "$t" version 2>/dev/null)" = "$v" ]; then
               echo "$t is already at $v; skipping"
               continue
             fi
-            npm publish "$t-$v.tgz" --access public
+            if ! out=$(npm publish "$t-$v.tgz" --access public 2>&1); then
+              if grep -qi "cannot publish over previously published" <<< "$out"; then
+                echo "$t was already published at $v (still staging); continuing"
+                continue
+              fi
+              echo "$out"
+              exit 1
+            fi
           done
 
       - name: Push main and tag the release
