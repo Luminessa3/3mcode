@@ -286,16 +286,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENCODE_VERSION: ${{ steps.release.outputs.version || steps.merge.outputs.version }}
           UPSTREAM_VERSION: ${{ steps.merge.outputs.upstream-version }}
+          UPSTREAM_COMMITS: ${{ steps.merge.outputs.count }}
         run: |
           v=$OPENCODE_VERSION
           git push origin "HEAD:${{ github.ref_name }}"
           git tag "v$v"
           git push origin "v$v"
-          # The release page carries the new version's CHANGELOG section (hand-written or generated above) followed
-          # by OpenCode's own release notes for the upstream version, copied verbatim.
+          # The release page carries the new version's CHANGELOG section (hand-written or generated above); when
+          # upstream commits were merged, OpenCode's own release notes for that upstream version follow verbatim.
           body="$RUNNER_TEMP/release-body.md"
           awk -v pat="^## v$v " 'BEGIN{s=0} $0 ~ pat {s=1} s && /^## / && $0 !~ pat {exit} s {print}' CHANGELOG.md > "$body"
-          if [ -n "$UPSTREAM_VERSION" ] && gh release view "v$UPSTREAM_VERSION" --repo anomalyco/opencode --json body -q .body > "$RUNNER_TEMP/upstream-release.md" 2>/dev/null && [ -s "$RUNNER_TEMP/upstream-release.md" ]; then
+          if [ "${UPSTREAM_COMMITS:-0}" != "0" ] && [ -n "$UPSTREAM_VERSION" ] && gh release view "v$UPSTREAM_VERSION" --repo anomalyco/opencode --json body -q .body > "$RUNNER_TEMP/upstream-release.md" 2>/dev/null && [ -s "$RUNNER_TEMP/upstream-release.md" ]; then
             {
               echo
               echo "---"

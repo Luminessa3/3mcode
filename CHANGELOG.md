@@ -2,6 +2,13 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## Unreleased
+
+- **发布流程门控修复**：`Merge upstream` 只在门控结果为 `go` 时运行——已有 `upstream-sync` PR 等待处理时，不会再继续合并上游或发布；手动 dry-run（`publish=false`）即使遇到待发布版本，也不会发布到 npm、推送 `main` 或打标签。
+- **`3mcode theme` 兼容旧版字符串配置**：配置里仍是 `"theme": "opencode"` 时不再抛出 `Can not add index to parent of type string`，能正常显示并迁移为 `{ "name": ... }`；`theme: null` 或数组等异常值会被安全重建；仅切换 `--mode` 也能保留原主题名。
+- **主题注释修正**：TUI 中默认主题注释改为 `amber (default)`，与实际的 `3mcode-amber` 一致。
+- **发布脚本**：`sync-upstream.ps1` 的结尾提示改为更新 CHANGELOG 与 VERSION（脚本自行读取）；`simulate-changelog.sh` 不再硬编码版本号，改为读取 `VERSION` 与上游版本并用相对路径定位仓库。
+
 ## v1.1.5 — 2026-12-31
 
 
