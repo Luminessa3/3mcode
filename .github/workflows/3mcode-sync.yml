@@ -29,6 +29,8 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+  # A merge can bring back upstream's workflow files; pushing it needs this.
+  workflows: write
 
 concurrency:
   group: 3mcode-sync
@@ -110,13 +112,21 @@ jobs:
           echo "upstream=$(git rev-parse --short upstream/dev)" >> "$GITHUB_OUTPUT"
           echo "upstream-version=$(git show upstream/dev:packages/cli/package.json | jq -r .version)" >> "$GITHUB_OUTPUT"
           if ! git merge --no-edit upstream/dev; then
-            git diff --name-only --diff-filter=U > conflicts.txt
-            echo "outcome=conflict" >> "$GITHUB_OUTPUT"
-            rm -f upstream-commits.txt
-            git add -A
-            git reset -q -- conflicts.txt
-            git commit -q -m "chore(sync): merge upstream with unresolved conflicts" || true
-            exit 0
+            # Upstream's own workflows never run here and are dropped below; a conflict on one of them is a
+            # modify/delete that resolves by deleting, not something a person needs to see.
+            git diff --name-only --diff-filter=U > unmerged.txt
+            grep '^\.github/workflows/' unmerged.txt | xargs -r git rm -q --
+            if grep -qv '^\.github/workflows/' unmerged.txt; then
+              grep -v '^\.github/workflows/' unmerged.txt > conflicts.txt
+              echo "outcome=conflict" >> "$GITHUB_OUTPUT"
+              rm -f upstream-commits.txt unmerged.txt
+              git add -A
+              git reset -q -- conflicts.txt
+              git commit -q -m "chore(sync): merge upstream with unresolved conflicts" || true
+              exit 0
+            fi
+            rm -f unmerged.txt
+            git commit -q --no-edit
           fi
           echo "outcome=merged" >> "$GITHUB_OUTPUT"
 
