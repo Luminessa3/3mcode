@@ -1,17 +1,21 @@
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
+  <a href="https://github.com/Luminessa3/3mcode">
+    <img src="docs/screenshot.png" alt="3mcode terminal UI" width="920">
   </a>
 </p>
-<p align="center">オープンソースのAIコーディングエージェント。</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
+  <a href="https://github.com/Luminessa3/3mcode">
+    <img src="docs/logo.png" alt="3M OIcoder (3mcode)" width="360">
+  </a>
+</p>
+
+**3M OIcoder** は [OpenCode](https://github.com/anomalyco/opencode)（MIT）のフォークです — ターミナルで動く AI コーディングエージェントです。`3mcode` コマンドには OpenCode の TUI、サーバー、プラグインシステム、プロバイダーエコシステムがすべて含まれ、中国の開発者向けの独立したディストリビューションとしてリブランド・調整されています。GitHub Actions のワークフローが毎日アップストリームをマージし、すべてのチェックに合格したときだけ npm にリリースされます。
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@sam03/3mcode"><img alt="npm" src="https://img.shields.io/npm/v/@sam03/3mcode?style=flat-square"></a>
+  <a href="https://github.com/Luminessa3/3mcode/actions/workflows/3mcode-sync.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/Luminessa3/3mcode/3mcode-sync.yml?style=flat-square&branch=main"></a>
+  <a href="https://github.com/Luminessa3/3mcode/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/Luminessa3/3mcode?style=flat-square"></a>
+  <a href="https://github.com/Luminessa3/3mcode/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/Luminessa3/3mcode?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -19,96 +23,177 @@
   <a href="README.zh.md">简体中文</a> |
   <a href="README.zht.md">繁體中文</a> |
   <a href="README.ko.md">한국어</a> |
+  <a href="README.ja.md">日本語</a> |
   <a href="README.de.md">Deutsch</a> |
   <a href="README.es.md">Español</a> |
   <a href="README.fr.md">Français</a> |
   <a href="README.it.md">Italiano</a> |
-  <a href="README.da.md">Dansk</a> |
-  <a href="README.ja.md">日本語</a> |
-  <a href="README.pl.md">Polski</a> |
-  <a href="README.ru.md">Русский</a> |
-  <a href="README.bs.md">Bosanski</a> |
-  <a href="README.ar.md">العربية</a> |
-  <a href="README.no.md">Norsk</a> |
   <a href="README.br.md">Português (Brasil)</a> |
-  <a href="README.th.md">ไทย</a> |
-  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.ru.md">Русский</a> |
   <a href="README.uk.md">Українська</a> |
+  <a href="README.pl.md">Polski</a> |
+  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.ar.md">العربية</a> |
+  <a href="README.th.md">ไทย</a> |
+  <a href="README.vi.md">Tiếng Việt</a> |
+  <a href="README.da.md">Dansk</a> |
+  <a href="README.no.md">Norsk</a> |
+  <a href="README.bs.md">Bosanski</a> |
   <a href="README.bn.md">বাংলা</a> |
-  <a href="README.gr.md">Ελληνικά</a> |
-  <a href="README.vi.md">Tiếng Việt</a>
+  <a href="README.gr.md">Ελληνικά</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
-
 ---
 
-### インストール
+## インストール
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# パッケージマネージャー
-npm i -g @opencode/cli@latest      # bun/pnpm/yarn でもOK
-brew install anomalyco/tap/opencode-v2 # macOS と Linux（推奨。常に最新）
-brew install opencode              # macOS と Linux（公式 brew formula。更新頻度は低め）
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # どのOSでも
-nix run github:anomalyco/opencode  # Nix
+npm install -g @sam03/3mcode
+3mcode
 ```
 
-> [!TIP]
-> インストール前に 0.1.x より古いバージョンを削除してください。
+プラットフォームパッケージ：`windows-x64`、`linux-x64`、`linux-arm64`、`macos-x64`、`macos-arm64`。ラッパーがお使いのマシンに合うものを選びます。`pnpm add -g @sam03/3mcode`、`bun install -g @sam03/3mcode`、`yarn global add @sam03/3mcode` も利用できます。パッケージにスコープが付いているのは、npm の名前審査でスコープなしの `3mcode` が `code` に近すぎるとして却下されたためです。入力するコマンドは引き続き `3mcode` です。npm 11 と pnpm 10 はバイナリをリンクする postinstall を実行する前に確認を求めます — どちらでもコマンドは動作し、リンクは Node の起動を 1 回省くだけです。
 
-### デスクトップアプリ (BETA)
-
-OpenCode はデスクトップアプリとしても利用できます。[opencode.ai/download](https://opencode.ai/download) からダウンロードしてください。
-
-| プラットフォーム      | ダウンロード                       |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`、`.rpm`、または AppImage    |
+初めての方は？ `3mcode guide start` が内蔵マニュアルを読み上げます。TUI では `/guide <topic>` でエージェントがトピックごとに案内します。
 
 ```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+3mcode guide                 # すべてのトピックを一覧表示
+3mcode guide trae-deploy
 ```
 
-#### インストールディレクトリ
+| トピック | 内容 |
+| --- | --- |
+| `start` | インストール、モデルの選択、基本操作、よく使うコマンド |
+| `trae-deploy` | TRAE ワンクリックデプロイ：ランタイムコンテキストの取得、デプロイ、よくあるエラー |
+| `agents` | Build / Deploy / Commit / Review / Debug / Test / Docs / OI の使い方 |
+| `commands` | CLI コマンド、TUI のスラッシュコマンド、すぐ貼り付けられる設定スニペット |
+| `themes` | 4 つの組み込みテーマ、ダーク/ライトモード、カスタムテーマ |
+| `faq` | ポート競合、更新、npm のステージング期間、アンインストール |
 
-インストールスクリプトは、OpenCode を `$HOME/.opencode/bin` にインストールします。
+## OpenCode との違い
 
-### Agents
+| 項目 | OpenCode | 3mcode |
+| --- | --- | --- |
+| コマンド | `opencode` | `3mcode` |
+| グローバルディレクトリ | `~/.config/opencode`、`~/.local/share/opencode`、… | `~/.config/3mcode`、`~/.local/share/3mcode`、… |
+| 更新チャネル | opencode.ai release API、Homebrew / WinGet / curl | `3mcode` npm パッケージ（`OPENCODE_UPDATE_REGISTRY` で任意のレジストリを指定可能） |
+| Doctor | — | `3mcode doctor` がパス、設定、サービス、プロバイダー、ネットワークを検査 |
+| Guide | — | `3mcode guide` と TUI の `/guide` に中国語の内蔵マニュアルを収録 |
+| テーマ | OpenCode のカタログ | カタログに加えて 4 つの 3mcode アクセントテーマ（既定はアンバー） |
+| プロバイダー設定 | — | `3mcode setup` で中国で使いやすいプロバイダー（智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow）をワンステップで設定 |
+| セッションのエクスポート | JSON のみ | JSON **および** Markdown（`3mcode session export --format markdown`） |
 
-OpenCode には組み込みの Agent が2つあり、`Tab` キーで切り替えられます。
+両方のツールは同時にインストールできます。3mcode は独自のデータベース、サービス登録、認証情報、設定を保持し、実行中の OpenCode サービスとは通信しません。
 
-- **build** - デフォルト。開発向けのフルアクセス Agent
-- **plan** - 分析とコード探索向けの読み取り専用 Agent
-  - デフォルトでファイル編集を拒否
-  - bash コマンド実行前に確認
-  - 未知のコードベース探索や変更計画に最適
+## エージェント
 
-また、複雑な検索やマルチステップのタスク向けに **general** サブ Agent も含まれています。
-内部的に使用されており、メッセージで `@general` と入力して呼び出せます。
+Tab キーでプライマリエージェントを切り替え、`@name` で任意のエージェントをサブエージェントとして呼び出せます。
 
-[agents](https://opencode.ai/docs/agents) の詳細はこちら。
+| エージェント | 役割 |
+| --- | --- |
+| **Build** | 既定。あなたの権限の下でツールを実行します。 |
+| **Deploy** | 組み込みの `trae-deploy` MCP を通じて TRAE ワンクリックホスティングにデプロイし、初めてのユーザーをセットアップへ案内します。 |
+| **Commit** | 論理的な変更ごとに 1 コミット、メッセージはリポジトリ自身のスタイルに従います。決してプッシュしません。 |
+| **Review** | diff、ファイル、PR の読み取り専用レビュー：`file:line` と修正案付きの優先度順の指摘。 |
+| **Debug** | バグを再現し、仮説を検証し、根本原因を修正し、修正を証明します。 |
+| **Test** | リポジトリのテストランナーと慣習に従ってテストを書き、壊れたテストを隠さずに直します。 |
+| **Docs** | コードとリポジトリの言語に合わせた README、JSDoc、CHANGELOG の内容。 |
+| **OI** | 競技プログラミング：制約条件、計算量付きのアルゴリズム、C++ の解答、愚直解とのランダム比較（対拍）。 |
 
-### ドキュメント
+`todowrite` のタスクリストは既定で有効です。
 
-OpenCode の設定については [**ドキュメント**](https://opencode.ai/docs) を参照してください。
+## TRAE ワンクリックデプロイ
 
-### コントリビュート
+`trae-deploy` MCP サーバーは組み込みです（25 ツール）。ローカルにインストールされた TRAE IDE のログインを再利用するため、キーやトークンは不要です。デプロイ CLI には Trae のチャットセッションが提供する `TRAE_*` ランタイムコンテキストが必要なので、一度取得してください：
 
-OpenCode に貢献したい場合は、Pull Request を送る前に [contributing docs](./CONTRIBUTING.md) を読んでください。
+```bash
+3mcode trae context          # TRAE を開き、ツールを使ったチャットがある状態で実行
+3mcode trae context --status
+```
 
-### OpenCode の上に構築する
+何も見つからない場合は、TRAE を開いてその AI に「请确认部署功能已登录可用」と言い、コマンドをもう一度実行してください。エージェントは組み込みの `trae-deploy` スキルに従って初回の案内を行い、一時停止/再開/削除/ロールバックを破壊的操作として扱います。
 
-OpenCode に関連するプロジェクトで、名前に "opencode"（例: "opencode-dashboard" や "opencode-mobile"）を含める場合は、そのプロジェクトが OpenCode チームによって作られたものではなく、いかなる形でも関係がないことを README に明記してください。
+## テーマ
 
----
+3mcode には 4 つのアクセントテーマがあり、それぞれダーク版とライト版があります。さらに OpenCode のすべてのテーマも保持しています：
 
-**コミュニティに参加** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+| テーマ | アクセント | 備考 |
+| --- | --- | --- |
+| `3mcode-amber` | ウォームアンバー | **既定。** 警告が黄色に移り、両者が区別される |
+| `3mcode-sky` | スカイブルー | `info` にも色を付け、成功/警告/エラー色と重ならない |
+| `3mcode-sakura` | サクラピンク | エラーの赤から離した色 |
+| `3mcode-spring` | スプリンググリーン | 成功の緑ではなくミント |
+
+```bash
+3mcode theme list                 # 全テーマを一覧表示（現在のテーマに印）
+3mcode theme 3mcode-sky           # 切り替え
+3mcode theme 3mcode-amber --mode dark
+```
+
+TUI では同じ一覧が `Ctrl+P` → **Theme** にあります。カスタムテーマは引き続き `~/.config/3mcode/themes/*.json` と `.opencode/themes/` から読み込まれます。
+
+## コマンド
+
+```
+3mcode [directory]            ターミナル UI を起動
+3mcode run "message"          メッセージ付きで実行して終了
+3mcode setup [provider]       プロバイダーに接続し既定のモデルを選択
+3mcode doctor                 環境を検査：パス、設定、サービス、プロバイダー、ネットワーク
+3mcode guide [topic]          内蔵マニュアルを読む
+3mcode theme <name>           テーマを切り替え；3mcode theme list で全テーマを表示
+3mcode trae context           TRAE デプロイコンテキストを取得（Windows）
+3mcode session export --format markdown <session>
+3mcode auth login             OpenCode が対応する 75 以上のプロバイダーのいずれかに接続
+3mcode mcp add …              MCP サーバーを追加
+3mcode upgrade                最新の 3mcode にアップグレード
+3mcode --help                 その他すべて
+```
+
+その他は [OpenCode docs](https://opencode.ai/docs/) に記載のとおりに動作します：`opencode.json` のプロジェクト設定とグローバル設定、エージェント、コマンド、スキル、プラグイン、MCP サーバー、テーマ、キーバインド。
+
+## プロバイダー
+
+`3mcode setup` は厳選されたプリセットを提示し、API キーと適切な既定モデルを書き込みます：
+
+```
+3mcode setup zhipuai          智谱 GLM (open.bigmodel.cn)
+3mcode setup deepseek         DeepSeek
+3mcode setup moonshot         Kimi (moonshot.ai)
+3mcode setup dashscope        通义千问 (DashScope)
+3mcode setup minimax          MiniMax
+3mcode setup volcengine      火山方舟
+3mcode setup siliconflow     SiliconFlow
+```
+
+引数なしで `3mcode setup` を実行して一覧から選ぶか、`3mcode auth login` でプロバイダーの全カタログを利用できます。
+
+## アップデート
+
+`3mcode upgrade` はインストールに使ったパッケージマネージャーで npm から最新の `3mcode` をインストールします。ミラーを使うには `OPENCODE_UPDATE_REGISTRY` を設定します：
+
+```bash
+OPENCODE_UPDATE_REGISTRY=https://registry.npmmirror.com 3mcode upgrade
+```
+
+自動アップデート確認は OpenCode と同じ `update` ポリシー（`opencode.json` の `disable` / `notify` / `auto`）に従い、`OPENCODE_DISABLE_AUTOUPDATE=1` を尊重します。
+
+## 環境変数
+
+`OPENCODE_*` 変数はすべて、既存のスクリプト、CI、ドキュメントが引き続き動作するよう名前を保っています。3mcode は次を追加します：
+
+| 変数 | 用途 |
+| --- | --- |
+| `OPENCODE_UPDATE_REGISTRY` | アップデート確認に使う npm レジストリ（既定 `https://registry.npmjs.org`） |
+| `OPENCODE_BIN_PATH` | ランチャーから特定の 3mcode バイナリを実行 |
+
+## プロジェクトリンク
+
+- リポジトリ: <https://github.com/Luminessa3/3mcode>
+- リリース: <https://github.com/Luminessa3/3mcode/releases>
+- 変更履歴: [CHANGELOG.md](./CHANGELOG.md)
+- npm: <https://www.npmjs.com/package/@sam03/3mcode>
+- アップストリーム: <https://github.com/anomalyco/opencode>
+
+## ライセンス
+
+MIT、OpenCode と同じです。3M OIcoder は独立したフォークであり、Anomaly（OpenCode チーム）とは提携していません。

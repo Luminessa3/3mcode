@@ -1,17 +1,21 @@
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
+  <a href="https://github.com/Luminessa3/3mcode">
+    <img src="docs/screenshot.png" alt="3mcode terminal UI" width="920">
   </a>
 </p>
-<p align="center">開源的 AI Coding Agent。</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
+  <a href="https://github.com/Luminessa3/3mcode">
+    <img src="docs/logo.png" alt="3M OIcoder (3mcode)" width="360">
+  </a>
+</p>
+
+**3M OIcoder** 是 [OpenCode](https://github.com/anomalyco/opencode)（MIT）的衍生分支——一款常駐於終端機的 AI 程式設計代理。`3mcode` 指令內含完整的 OpenCode TUI、伺服器、外掛系統與供應商生態系，並經過重新品牌化與調校，成為專為中文開發者打造的獨立發行版。GitHub Actions 工作流程每天合併上游，且僅在所有檢查通過後才會發佈至 npm。
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@sam03/3mcode"><img alt="npm" src="https://img.shields.io/npm/v/@sam03/3mcode?style=flat-square"></a>
+  <a href="https://github.com/Luminessa3/3mcode/actions/workflows/3mcode-sync.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/Luminessa3/3mcode/3mcode-sync.yml?style=flat-square&branch=main"></a>
+  <a href="https://github.com/Luminessa3/3mcode/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/Luminessa3/3mcode?style=flat-square"></a>
+  <a href="https://github.com/Luminessa3/3mcode/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/Luminessa3/3mcode?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -19,95 +23,177 @@
   <a href="README.zh.md">简体中文</a> |
   <a href="README.zht.md">繁體中文</a> |
   <a href="README.ko.md">한국어</a> |
+  <a href="README.ja.md">日本語</a> |
   <a href="README.de.md">Deutsch</a> |
   <a href="README.es.md">Español</a> |
   <a href="README.fr.md">Français</a> |
   <a href="README.it.md">Italiano</a> |
-  <a href="README.da.md">Dansk</a> |
-  <a href="README.ja.md">日本語</a> |
-  <a href="README.pl.md">Polski</a> |
-  <a href="README.ru.md">Русский</a> |
-  <a href="README.bs.md">Bosanski</a> |
-  <a href="README.ar.md">العربية</a> |
-  <a href="README.no.md">Norsk</a> |
   <a href="README.br.md">Português (Brasil)</a> |
-  <a href="README.th.md">ไทย</a> |
-  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.ru.md">Русский</a> |
   <a href="README.uk.md">Українська</a> |
+  <a href="README.pl.md">Polski</a> |
+  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.ar.md">العربية</a> |
+  <a href="README.th.md">ไทย</a> |
+  <a href="README.vi.md">Tiếng Việt</a> |
+  <a href="README.da.md">Dansk</a> |
+  <a href="README.no.md">Norsk</a> |
+  <a href="README.bs.md">Bosanski</a> |
   <a href="README.bn.md">বাংলা</a> |
-  <a href="README.gr.md">Ελληνικά</a> |
-  <a href="README.vi.md">Tiếng Việt</a>
+  <a href="README.gr.md">Ελληνικά</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
-
 ---
 
-### 安裝
+## 安裝
 
 ```bash
-# 直接安裝 (YOLO)
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# 套件管理員
-npm i -g @opencode/cli@latest      # 也可使用 bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS 與 Linux（推薦，始終保持最新）
-brew install opencode              # macOS 與 Linux（官方 brew formula，更新頻率較低）
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # 任何作業系統
-nix run github:anomalyco/opencode  # Nix
+npm install -g @sam03/3mcode
+3mcode
 ```
 
-> [!TIP]
-> 安裝前請先移除 0.1.x 以前的舊版本。
+平台套件：`windows-x64`、`linux-x64`、`linux-arm64`、`macos-x64`、`macos-arm64`。包裝器會挑選與你電腦相符的版本；`pnpm add -g @sam03/3mcode`、`bun install -g @sam03/3mcode` 和 `yarn global add @sam03/3mcode` 也都能用。這個套件之所以加上作用域，是因為 npm 的名稱審查駁回了不帶作用域的 `3mcode`，認為它與 `code` 太接近；你實際輸入的指令仍然是 `3mcode`。npm 11 與 pnpm 10 在執行連結執行檔的 postinstall 前會先詢問——不論如何指令都能運作，該連結只是省下一次 Node 啟動。
 
-### 桌面應用程式 (BETA)
-
-OpenCode 也提供桌面版應用程式。您可以從 [opencode.ai/download](https://opencode.ai/download) 下載。
-
-| 平台                  | 下載連結                           |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, 或 AppImage        |
+第一次使用？`3mcode guide start` 會帶你閱讀內建手冊；在 TUI 中，`/guide <topic>` 會讓代理逐步引導你了解某個主題。
 
 ```bash
-# macOS (Homebrew Cask)
-brew install --cask opencode-desktop
+3mcode guide                 # 列出所有主題
+3mcode guide trae-deploy
 ```
 
-#### 安裝目錄
+| 主題 | 涵蓋內容 |
+| --- | --- |
+| `start` | 安裝、選擇模型、基本操作與常用指令 |
+| `trae-deploy` | TRAE 一鍵部署：擷取執行階段環境脈絡、部署、常見錯誤 |
+| `agents` | 如何使用 Build / Deploy / Commit / Review / Debug / Test / Docs / OI |
+| `commands` | CLI 指令、TUI 斜線指令與可直接貼上的設定片段 |
+| `themes` | 四款內建主題、深色／淺色模式與自訂主題 |
+| `faq` | 連接埠衝突、更新、npm 發佈空窗期、解除安裝 |
 
-安裝腳本將 OpenCode 安裝到 `$HOME/.opencode/bin`。
+## 與 OpenCode 的差異
 
-### Agents
+| 領域 | OpenCode | 3mcode |
+| --- | --- | --- |
+| 指令 | `opencode` | `3mcode` |
+| 全域目錄 | `~/.config/opencode`、`~/.local/share/opencode`、… | `~/.config/3mcode`、`~/.local/share/3mcode`、… |
+| 更新通道 | opencode.ai release API、Homebrew / WinGet / curl | `3mcode` npm 套件（可透過 `OPENCODE_UPDATE_REGISTRY` 指定任何 registry） |
+| Doctor | — | `3mcode doctor` 檢查路徑、設定、服務、供應商與網路 |
+| Guide | — | `3mcode guide` 與 TUI 的 `/guide` 內建中文使用手冊 |
+| 主題 | OpenCode 的主題目錄 | 在目錄之上提供四款 3mcode 強調色主題（預設為琥珀色） |
+| 供應商設定 | — | `3mcode setup` 一步設定中國友善的供應商（智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow） |
+| 工作階段匯出 | 僅 JSON | JSON **與** Markdown（`3mcode session export --format markdown`） |
 
-OpenCode 內建了兩種 Agent，您可以使用 `Tab` 鍵快速切換。
+兩者可以並存安裝：3mcode 保有自己的資料庫、服務註冊、憑證與設定，且絕不會與執行中的 OpenCode 服務通訊。
 
-- **build** - 預設模式，具備完整權限的 Agent，適用於開發工作。
-- **plan** - 唯讀模式，適用於程式碼分析與探索。
-  - 預設禁止修改檔案。
-  - 執行 bash 指令前會詢問權限。
-  - 非常適合用來探索陌生的程式碼庫或規劃變更。
+## 代理
 
-此外，OpenCode 還包含一個 **general** 子 Agent，用於處理複雜搜尋與多步驟任務。此 Agent 供系統內部使用，亦可透過在訊息中輸入 `@general` 來呼叫。
+按 Tab 可在主要代理之間切換；`@name` 可將其中任一代理呼叫為子代理。
 
-了解更多關於 [Agents](https://opencode.ai/docs/agents) 的資訊。
+| 代理 | 功能 |
+| --- | --- |
+| **Build** | 預設。依你的權限執行工具。 |
+| **Deploy** | 透過內建的 `trae-deploy` MCP 部署至 TRAE 一鍵託管，並引導初次使用的使用者完成設定。 |
+| **Commit** | 每個邏輯變更一個提交，訊息遵循儲存庫本身的風格。絕不推送。 |
+| **Review** | 唯讀審查 diff、檔案或 PR：依優先順序排列的發現，附上 `file:line` 與修正方式。 |
+| **Debug** | 重現錯誤、驗證假設、修正根本原因、證明修正有效。 |
+| **Test** | 依儲存庫的測試執行器與慣例撰寫測試；修復損壞的測試而不加以掩蓋。 |
+| **Docs** | 與程式碼及儲存庫語言一致的 README、JSDoc 與 CHANGELOG 內容。 |
+| **OI** | 演算法競賽：限制條件、附複雜度分析的演算法、C++ 解法、與暴力解對拍。 |
 
-### 線上文件
+`todowrite` 任務清單預設為開啟。
 
-關於如何設定 OpenCode 的詳細資訊，請參閱我們的 [**官方文件**](https://opencode.ai/docs)。
+## TRAE 一鍵部署
 
-### 參與貢獻
+`trae-deploy` MCP 伺服器已內建（25 個工具）。它會重用本機安裝的 TRAE IDE 的登入狀態——不需要金鑰或權杖。部署 CLI 需要由 Trae 對話工作階段提供的 `TRAE_*` 執行階段環境脈絡；請先擷取一次：
 
-如果您有興趣參與 OpenCode 的開發，請在提交 Pull Request 前先閱讀我們的 [貢獻指南 (Contributing Docs)](./CONTRIBUTING.md)。
+```bash
+3mcode trae context          # 在 TRAE 開啟且已有對話使用過其工具時執行
+3mcode trae context --status
+```
 
-### 基於 OpenCode 進行開發
+若找不到任何內容，請開啟 TRAE，向它的 AI 說「请确认部署功能已登录可用」，然後再次執行指令。代理會依照內建的 `trae-deploy` 技能提供首次使用指引，並將暫停／繼續／刪除／回滾視為具破壞性的操作。
 
-如果您正在開發與 OpenCode 相關的專案，並在名稱中使用了 "opencode"（例如 "opencode-dashboard" 或 "opencode-mobile"），請在您的 README 中加入聲明，說明該專案並非由 OpenCode 團隊開發，且與我們沒有任何隸屬關係。
+## 主題
 
----
+3mcode 內建四款強調色主題，每款各有深色與淺色版本，並保留所有 OpenCode 主題：
 
-**加入我們的社群** [飞书](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=a53kb082-3aff-41fb-b412-b3e669334f16&qr_code=true) | [X.com](https://x.com/opencode)
+| 主題 | 強調色 | 說明 |
+| --- | --- | --- |
+| `3mcode-amber` | 暖琥珀色 | **預設。** 警告色改為黃色，使兩者保持區別 |
+| `3mcode-sky` | 天藍色 | 同時為 `info` 上色；與成功／警告／錯誤色保持距離 |
+| `3mcode-sakura` | 櫻花粉 | 遠離錯誤紅 |
+| `3mcode-spring` | 春綠 | 薄荷綠而非成功綠 |
+
+```bash
+3mcode theme list                 # 列出所有主題並標示目前主題
+3mcode theme 3mcode-sky           # 切換
+3mcode theme 3mcode-amber --mode dark
+```
+
+在 TUI 中，同一份清單位於 `Ctrl+P` → **Theme**。自訂主題仍從 `~/.config/3mcode/themes/*.json` 與 `.opencode/themes/` 載入。
+
+## 指令
+
+```
+3mcode [directory]            啟動終端 UI
+3mcode run "message"          以訊息執行後結束
+3mcode setup [provider]       連接供應商並選擇預設模型
+3mcode doctor                 檢查環境：路徑、設定、服務、供應商、網路
+3mcode guide [topic]          閱讀內建手冊
+3mcode theme <name>           切換主題；3mcode theme list 顯示所有主題
+3mcode trae context           擷取 TRAE 部署環境脈絡（Windows）
+3mcode session export --format markdown <session>
+3mcode auth login             連接 OpenCode 支援的 75 家以上供應商中的任一家
+3mcode mcp add …              新增 MCP 伺服器
+3mcode upgrade                升級至最新的 3mcode
+3mcode --help                 其他所有內容
+```
+
+其他一切皆依 [OpenCode 文件](https://opencode.ai/docs/) 所述運作：`opencode.json` 專案與全域設定、代理、指令、技能、外掛、MCP 伺服器、主題與按鍵綁定。
+
+## 供應商
+
+`3mcode setup` 提供精選預設組合，並寫入 API 金鑰與合適的預設模型：
+
+```
+3mcode setup zhipuai          智谱 GLM (open.bigmodel.cn)
+3mcode setup deepseek         DeepSeek
+3mcode setup moonshot         Kimi (moonshot.ai)
+3mcode setup dashscope        通义千问 (DashScope)
+3mcode setup minimax          MiniMax
+3mcode setup volcengine      火山方舟
+3mcode setup siliconflow     SiliconFlow
+```
+
+不加參數執行 `3mcode setup` 可從清單中挑選，或執行 `3mcode auth login` 使用完整的供應商目錄。
+
+## 更新
+
+`3mcode upgrade` 會使用當初安裝它的套件管理器，從 npm 安裝最新的 `3mcode`。設定 `OPENCODE_UPDATE_REGISTRY` 以使用鏡像：
+
+```bash
+OPENCODE_UPDATE_REGISTRY=https://registry.npmmirror.com 3mcode upgrade
+```
+
+自動更新檢查遵循與 OpenCode 相同的 `update` 政策（`opencode.json` 中的 `disable` / `notify` / `auto`），並遵守 `OPENCODE_DISABLE_AUTOUPDATE=1`。
+
+## 環境變數
+
+所有 `OPENCODE_*` 變數都維持原名，讓既有的腳本、CI 與文件繼續運作。3mcode 新增：
+
+| 變數 | 用途 |
+| --- | --- |
+| `OPENCODE_UPDATE_REGISTRY` | 用於更新檢查的 npm registry（預設 `https://registry.npmjs.org`） |
+| `OPENCODE_BIN_PATH` | 從啟動器執行指定的 3mcode 執行檔 |
+
+## 專案連結
+
+- 儲存庫：<https://github.com/Luminessa3/3mcode>
+- 發行版本：<https://github.com/Luminessa3/3mcode/releases>
+- 變更日誌：[CHANGELOG.md](./CHANGELOG.md)
+- npm：<https://www.npmjs.com/package/@sam03/3mcode>
+- 上游：<https://github.com/anomalyco/opencode>
+
+## 授權
+
+MIT，與 OpenCode 相同。3M OIcoder 是獨立的衍生分支，與 OpenCode 團隊 Anomaly 並無關聯。

@@ -282,12 +282,33 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENCODE_VERSION: ${{ steps.release.outputs.version || steps.merge.outputs.version }}
+          UPSTREAM_VERSION: ${{ steps.merge.outputs.upstream-version }}
         run: |
           v=$OPENCODE_VERSION
           git push origin "HEAD:${{ github.ref_name }}"
           git tag "v$v"
           git push origin "v$v"
-          gh release create "v$v" --repo "$GITHUB_REPOSITORY" --title "3mcode v$v" --generate-notes
+          # The release page carries the new version's CHANGELOG section (hand-written or generated above) followed
+          # by OpenCode's own release notes for the upstream version, copied verbatim.
+          body="$RUNNER_TEMP/release-body.md"
+          awk -v pat="^## v$v " 'BEGIN{s=0} $0 ~ pat {s=1} s && /^## / && $0 !~ pat {exit} s {print}' CHANGELOG.md > "$body"
+          if [ -n "$UPSTREAM_VERSION" ] && gh release view "v$UPSTREAM_VERSION" --repo anomalyco/opencode --json body -q .body > "$RUNNER_TEMP/upstream-release.md" 2>/dev/null && [ -s "$RUNNER_TEMP/upstream-release.md" ]; then
+            {
+              echo
+              echo "---"
+              echo
+              echo "## Upstream: OpenCode $UPSTREAM_VERSION"
+              echo
+              echo "<sub>Release notes copied from [OpenCode v$UPSTREAM_VERSION](https://github.com/anomalyco/opencode/releases/tag/v$UPSTREAM_VERSION).</sub>"
+              echo
+              cat "$RUNNER_TEMP/upstream-release.md"
+            } >> "$body"
+          fi
+          if [ -s "$body" ]; then
+            gh release create "v$v" --repo "$GITHUB_REPOSITORY" --title "3mcode v$v" --notes-file "$body"
+          else
+            gh release create "v$v" --repo "$GITHUB_REPOSITORY" --title "3mcode v$v" --generate-notes
+          fi
 
       - name: Open a pull request for whatever needs a person
         if: |

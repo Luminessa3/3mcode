@@ -11,6 +11,8 @@ Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 des
 - **Terminal title** reads `3MC | <session>` instead of `OC | …`.
 - Repository links point at https://github.com/Luminessa3/3mcode.
 
+上游 OpenCode 2.7.0 的完整发布说明见 [OpenCode v2.7.0 Release](https://github.com/anomalyco/opencode/releases/tag/v2.7.0)（已同步到 [3mcode v1.1.5 Release](https://github.com/Luminessa3/3mcode/releases/tag/v1.1.5) 页面）。
+
 ## v1.1.4 — 2026-12-31
 
 Automated sync with OpenCode `2.7.0` (7daf7e7199): 22 upstream commits merged. 3mcode's own changes are in the entries below.

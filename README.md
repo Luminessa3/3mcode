@@ -1,31 +1,74 @@
-# 3M OIcoder (`3mcode`)
+<p align="center">
+  <a href="https://github.com/Luminessa3/3mcode">
+    <img src="docs/screenshot.png" alt="3mcode terminal UI" width="920">
+  </a>
+</p>
+<p align="center">
+  <a href="https://github.com/Luminessa3/3mcode">
+    <img src="docs/logo.png" alt="3M OIcoder (3mcode)" width="360">
+  </a>
+</p>
 
-**3M OIcoder** is a fork of [OpenCode](https://github.com/anomalyco/opencode) (MIT) — an AI coding agent that lives in your terminal. The `3mcode` command ships the full OpenCode TUI, server, plugin system and provider ecosystem, rebranded and tuned as an independent distribution. A GitHub Actions workflow merges upstream every day and releases to npm when every check passes, so 3mcode tracks OpenCode closely.
+**3M OIcoder** is a fork of [OpenCode](https://github.com/anomalyco/opencode) (MIT) — an AI coding agent that lives in your terminal. The `3mcode` command ships the full OpenCode TUI, server, plugin system and provider ecosystem, rebranded and tuned as an independent distribution for Chinese developers. A GitHub Actions workflow merges upstream every day and releases to npm only when every check passes.
 
-[Repository](https://github.com/Luminessa3/3mcode) · [Releases](https://github.com/Luminessa3/3mcode/releases) · [Changelog](./CHANGELOG.md)
+<p align="center">
+  <a href="https://www.npmjs.com/package/@sam03/3mcode"><img alt="npm" src="https://img.shields.io/npm/v/@sam03/3mcode?style=flat-square"></a>
+  <a href="https://github.com/Luminessa3/3mcode/actions/workflows/3mcode-sync.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/Luminessa3/3mcode/3mcode-sync.yml?style=flat-square&branch=main"></a>
+  <a href="https://github.com/Luminessa3/3mcode/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/Luminessa3/3mcode?style=flat-square"></a>
+  <a href="https://github.com/Luminessa3/3mcode/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/Luminessa3/3mcode?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.zh.md">简体中文</a> |
+  <a href="README.zht.md">繁體中文</a> |
+  <a href="README.ko.md">한국어</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.de.md">Deutsch</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.it.md">Italiano</a> |
+  <a href="README.br.md">Português (Brasil)</a> |
+  <a href="README.ru.md">Русский</a> |
+  <a href="README.uk.md">Українська</a> |
+  <a href="README.pl.md">Polski</a> |
+  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.ar.md">العربية</a> |
+  <a href="README.th.md">ไทย</a> |
+  <a href="README.vi.md">Tiếng Việt</a> |
+  <a href="README.da.md">Dansk</a> |
+  <a href="README.no.md">Norsk</a> |
+  <a href="README.bs.md">Bosanski</a> |
+  <a href="README.bn.md">বাংলা</a> |
+  <a href="README.gr.md">Ελληνικά</a>
+</p>
+
+---
+
+## Installation
 
 ```bash
 npm install -g @sam03/3mcode
 3mcode
 ```
 
-New here? `3mcode guide start` reads the built-in manual; in the TUI, `/guide <主题>` has the agent walk you through a topic.
+Platform packages: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. The wrapper picks the one matching your machine; `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode` and `yarn global add @sam03/3mcode` work too. The package is scoped because npm's name review rejected an unscoped `3mcode` as too close to `code`; the command you type is still `3mcode`. npm 11 and pnpm 10 ask before running the postinstall that links the binary — the command works either way, the link only saves a Node start.
+
+New here? `3mcode guide start` reads the built-in manual; in the TUI, `/guide <topic>` has the agent walk you through a topic.
 
 ```bash
-3mcode guide            # list topics
+3mcode guide                 # list every topic
 3mcode guide trae-deploy
 ```
 
 | Topic | What it covers |
 | --- | --- |
-| `start` | 安装、配置模型、基本操作与常用命令 |
-| `trae-deploy` | TRAE 一键部署：第一次抓取上下文、怎么部署、常见报错 |
-| `agents` | Build / Deploy / Commit / Review / Debug / Test / Docs / OI 怎么用 |
-| `commands` | CLI 命令、TUI 斜杠命令、常用配置片段 |
-| `themes` | 四套内置主题、深浅模式、自定义 |
-| `faq` | 端口占用、更新、npm 同步窗口、卸载 |
-
-Platform packages: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. The wrapper picks the one matching your machine; `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode` and `yarn global add @sam03/3mcode` work too. The package is scoped because npm's name review rejected an unscoped `3mcode` as too close to `code`; the command you type is still `3mcode`. npm 11 and pnpm 10 ask before running the postinstall that links the binary — the command works either way, the link only saves a Node start.
+| `start` | Installing, choosing a model, basic navigation and common commands |
+| `trae-deploy` | TRAE one-click deploy: capturing the runtime context, deploying, common errors |
+| `agents` | How to use Build / Deploy / Commit / Review / Debug / Test / Docs / OI |
+| `commands` | CLI commands, TUI slash commands and ready-to-paste config snippets |
+| `themes` | The four built-in themes, dark/light modes and custom themes |
+| `faq` | Port conflicts, updating, the npm staging window, uninstalling |
 
 ## What is different from OpenCode
 
@@ -76,10 +119,10 @@ If nothing is found, open TRAE, tell its AI 「请确认部署功能已登录可
 
 | Theme | Accent | Notes |
 | --- | --- | --- |
-| `3mcode-amber` | 暖橘 amber | **Default.** Warning moves to yellow so the two stay distinct |
-| `3mcode-sky` | 天蓝 sky blue | Also tints `info`; stays clear of success/warning/error |
-| `3mcode-sakura` | 樱花粉 sakura pink | Shifted away from error red |
-| `3mcode-spring` | 青春绿 spring green | Mint rather than the success green |
+| `3mcode-amber` | Warm amber | **Default.** Warning moves to yellow so the two stay distinct |
+| `3mcode-sky` | Sky blue | Also tints `info`; stays clear of success/warning/error |
+| `3mcode-sakura` | Sakura pink | Shifted away from error red |
+| `3mcode-spring` | Spring green | Mint rather than the success green |
 
 ```bash
 3mcode theme list                 # every theme, the current one marked
@@ -142,6 +185,14 @@ All `OPENCODE_*` variables keep their names so existing scripts, CI and document
 | --- | --- |
 | `OPENCODE_UPDATE_REGISTRY` | npm registry used for update checks (default `https://registry.npmjs.org`) |
 | `OPENCODE_BIN_PATH` | Run a specific 3mcode binary from the launcher |
+
+## Project links
+
+- Repository: <https://github.com/Luminessa3/3mcode>
+- Releases: <https://github.com/Luminessa3/3mcode/releases>
+- Changelog: [CHANGELOG.md](./CHANGELOG.md)
+- npm: <https://www.npmjs.com/package/@sam03/3mcode>
+- Upstream: <https://github.com/anomalyco/opencode>
 
 ## License
 

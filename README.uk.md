@@ -1,17 +1,21 @@
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
+  <a href="https://github.com/Luminessa3/3mcode">
+    <img src="docs/screenshot.png" alt="Термінальний інтерфейс 3mcode" width="920">
   </a>
 </p>
-<p align="center">AI-агент для програмування з відкритим кодом.</p>
 <p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
+  <a href="https://github.com/Luminessa3/3mcode">
+    <img src="docs/logo.png" alt="3M OIcoder (3mcode)" width="360">
+  </a>
+</p>
+
+**3M OIcoder** — це форк [OpenCode](https://github.com/anomalyco/opencode) (MIT), AI-агента для програмування, який живе у вашому терміналі. Команда `3mcode` постачає повний TUI OpenCode, сервер, систему плагінів і екосистему провайдерів — перейменовані та налаштовані як незалежний дистрибутив для китайських розробників. Робочий процес GitHub Actions щодня зливає upstream і публікує реліз у npm лише тоді, коли проходять усі перевірки.
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@sam03/3mcode"><img alt="npm" src="https://img.shields.io/npm/v/@sam03/3mcode?style=flat-square"></a>
+  <a href="https://github.com/Luminessa3/3mcode/actions/workflows/3mcode-sync.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/Luminessa3/3mcode/3mcode-sync.yml?style=flat-square&branch=main"></a>
+  <a href="https://github.com/Luminessa3/3mcode/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/Luminessa3/3mcode?style=flat-square"></a>
+  <a href="https://github.com/Luminessa3/3mcode/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/Luminessa3/3mcode?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -19,97 +23,177 @@
   <a href="README.zh.md">简体中文</a> |
   <a href="README.zht.md">繁體中文</a> |
   <a href="README.ko.md">한국어</a> |
+  <a href="README.ja.md">日本語</a> |
   <a href="README.de.md">Deutsch</a> |
   <a href="README.es.md">Español</a> |
   <a href="README.fr.md">Français</a> |
   <a href="README.it.md">Italiano</a> |
-  <a href="README.da.md">Dansk</a> |
-  <a href="README.ja.md">日本語</a> |
-  <a href="README.pl.md">Polski</a> |
-  <a href="README.ru.md">Русский</a> |
-  <a href="README.bs.md">Bosanski</a> |
-  <a href="README.ar.md">العربية</a> |
-  <a href="README.no.md">Norsk</a> |
   <a href="README.br.md">Português (Brasil)</a> |
-  <a href="README.th.md">ไทย</a> |
-  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.ru.md">Русский</a> |
   <a href="README.uk.md">Українська</a> |
+  <a href="README.pl.md">Polski</a> |
+  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.ar.md">العربية</a> |
+  <a href="README.th.md">ไทย</a> |
+  <a href="README.vi.md">Tiếng Việt</a> |
+  <a href="README.da.md">Dansk</a> |
+  <a href="README.no.md">Norsk</a> |
+  <a href="README.bs.md">Bosanski</a> |
   <a href="README.bn.md">বাংলা</a> |
-  <a href="README.gr.md">Ελληνικά</a> |
-  <a href="README.vi.md">Tiếng Việt</a>
+  <a href="README.gr.md">Ελληνικά</a>
 </p>
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
-
 ---
 
-### Встановлення
+## Встановлення
 
 ```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
-
-# Менеджери пакетів
-npm i -g @opencode/cli@latest      # або bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS і Linux (рекомендовано, завжди актуально)
-brew install opencode              # macOS і Linux (офіційна формула Homebrew, оновлюється рідше)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Будь-яка ОС
-nix run github:anomalyco/opencode  # Nix
+npm install -g @sam03/3mcode
+3mcode
 ```
 
-> [!TIP]
-> Перед встановленням видаліть версії старші за 0.1.x.
+Пакети платформ: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. Обгортка вибирає той, що відповідає вашій машині; `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode` та `yarn global add @sam03/3mcode` також працюють. Пакет має область дії, бо перевірка назв npm відхилила `3mcode` без області як занадто схожу на `code`; команда, яку ви вводите, все одно `3mcode`. npm 11 і pnpm 10 запитують перед запуском postinstall, що створює посилання на бінарник — команда працює в будь-якому разі, посилання лише економить один запуск Node.
 
-### Десктопний застосунок (BETA)
-
-OpenCode також доступний як десктопний застосунок. Завантажуйте з [opencode.ai/download](https://opencode.ai/download).
-
-| Платформа             | Завантаження                       |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm` або AppImage        |
+Вперше тут? `3mcode guide start` читає вбудований посібник; у TUI `/guide <topic>` попросить агента провести вас темою.
 
 ```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
+3mcode guide                 # список усіх тем
+3mcode guide trae-deploy
 ```
 
-#### Каталог встановлення
+| Тема | Що охоплює |
+| --- | --- |
+| `start` | Встановлення, вибір моделі, основи навігації та поширені команди |
+| `trae-deploy` | Розгортання одним кліком у TRAE: збір контексту виконання, розгортання, типові помилки |
+| `agents` | Як користуватися Build / Deploy / Commit / Review / Debug / Test / Docs / OI |
+| `commands` | Команди CLI, слеш-команди TUI та готові фрагменти конфігурації |
+| `themes` | Чотири вбудовані теми, темний/світлий режими та власні теми |
+| `faq` | Конфлікти портів, оновлення, вікно публікації в npm, видалення |
 
-Скрипт встановлення встановлює OpenCode в `$HOME/.opencode/bin`.
+## Чим відрізняється від OpenCode
 
-### Агенти
+| Область | OpenCode | 3mcode |
+| --- | --- | --- |
+| Команда | `opencode` | `3mcode` |
+| Глобальні каталоги | `~/.config/opencode`, `~/.local/share/opencode`, … | `~/.config/3mcode`, `~/.local/share/3mcode`, … |
+| Канал оновлень | release API opencode.ai, Homebrew / WinGet / curl | npm-пакет `3mcode` (будь-який реєстр через `OPENCODE_UPDATE_REGISTRY`) |
+| Діагностика | — | `3mcode doctor` перевіряє шляхи, конфігурацію, службу, провайдерів і мережу |
+| Посібник | — | `3mcode guide` і `/guide` у TUI містять вбудований посібник китайською |
+| Теми | Каталог OpenCode | Чотири акцентні теми 3mcode (типово amber) поверх каталогу |
+| Налаштування провайдерів | — | `3mcode setup` налаштовує провайдерів, зручних у Китаї (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow), за один крок |
+| Експорт сесій | Лише JSON | JSON **і** Markdown (`3mcode session export --format markdown`) |
 
-OpenCode містить два вбудовані агенти, між якими можна перемикатися клавішею `Tab`.
+Обидва інструменти можна встановити поруч: 3mcode зберігає власну базу даних, реєстрацію служби, облікові дані та конфігурацію й ніколи не звертається до запущеної служби OpenCode.
 
-- **build** - Агент за замовчуванням із повним доступом для завдань розробки
-- **plan** - Агент лише для читання для аналізу та дослідження коду
-  - За замовчуванням забороняє редагування файлів
-  - Запитує дозвіл перед запуском bash-команд
-  - Ідеально підходить для дослідження незнайомих кодових баз або планування змін
+## Агенти
 
-Також доступний допоміжний агент **general** для складного пошуку та багатокрокових завдань.
-Він використовується всередині системи й може бути викликаний у повідомленнях через `@general`.
+`Tab` перемикає основних агентів; `@name` викликає будь-якого з них як субагента.
 
-Дізнайтеся більше про [agents](https://opencode.ai/docs/agents).
+| Агент | Що робить |
+| --- | --- |
+| **Build** | Типово. Виконує інструменти в межах ваших дозволів. |
+| **Deploy** | Розгортає на хостингу TRAE одним кліком через вбудований MCP `trae-deploy` і проводить нового користувача через налаштування. |
+| **Commit** | Один коміт на одну логічну зміну, повідомлення у стилі самого репозиторію. Ніколи не робить push. |
+| **Review** | Рев'ю diff, файлів або PR лише для читання: впорядковані за значущістю знахідки з `file:line` та виправленням. |
+| **Debug** | Відтворює помилку, перевіряє гіпотези, виправляє причину й доводить, що виправлення працює. |
+| **Test** | Пише тести за тестовим раннером і конвенціями репозиторію; лагодить зламані тести, не приховуючи їх. |
+| **Docs** | Вміст README, JSDoc і CHANGELOG, що відповідає коду та мові репозиторію. |
+| **OI** | Олімпіадне програмування: обмеження, алгоритм зі складністю, розв'язок C++, звірка з перебором (对拍). |
 
-### Документація
+Список завдань `todowrite` увімкнено типово.
 
-Щоб дізнатися більше про налаштування OpenCode, [**перейдіть до нашої документації**](https://opencode.ai/docs).
+## Розгортання одним кліком у TRAE
 
-### Внесок
+MCP-сервер `trae-deploy` вбудовано (25 інструментів). Він використовує вхід локально встановленої TRAE IDE — жодних ключів чи токенів. CLI розгортання потребує контексту виконання `TRAE_*`, який надає сесія чату Trae; зберіть його один раз:
 
-Якщо ви хочете зробити внесок в OpenCode, будь ласка, прочитайте нашу [документацію для контриб'юторів](./CONTRIBUTING.md) перед надсиланням pull request.
+```bash
+3mcode trae context          # коли TRAE відкрито й у чаті використовувалися його інструменти
+3mcode trae context --status
+```
 
-### Проєкти на базі OpenCode
+Якщо нічого не знайдено, відкрийте TRAE, скажіть його ШІ «请确认部署功能已登录可用» і знову виконайте команду. Агент дотримується вбудованого навику `trae-deploy` для першого знайомства й вважає паузу, відновлення, видалення та відкат деструктивними діями.
 
-Якщо ви працюєте над проєктом, пов'язаним з OpenCode, і використовуєте "opencode" у назві, наприклад "opencode-dashboard" або "opencode-mobile", додайте примітку до свого README.
-Уточніть, що цей проєкт не створений командою OpenCode і жодним чином не афілійований із нами.
+## Теми
 
----
+3mcode постачає чотири акцентні теми, кожну в темному й світлому варіанті, і зберігає всі теми OpenCode:
 
-**Приєднуйтеся до нашої спільноти** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+| Тема | Акцент | Примітки |
+| --- | --- | --- |
+| `3mcode-amber` | Теплий бурштиновий | **Типово.** Попередження зсунуто до жовтого, щоб вони різнилися |
+| `3mcode-sky` | Небесно-блакитний | Також забарвлює `info`; не перетинається з успіхом/попередженням/помилкою |
+| `3mcode-sakura` | Рожевий сакури | Зсунутий від червоного кольору помилок |
+| `3mcode-spring` | Весняний зелений | М'ятний, а не зелений колір успіху |
+
+```bash
+3mcode theme list                 # усі теми, поточна позначена
+3mcode theme 3mcode-sky           # перемкнути
+3mcode theme 3mcode-amber --mode dark
+```
+
+У TUI той самий список — у `Ctrl+P` → **Theme**. Власні теми й далі завантажуються з `~/.config/3mcode/themes/*.json` і `.opencode/themes/`.
+
+## Команди
+
+```
+3mcode [directory]            Start the terminal UI
+3mcode run "message"         Run with a message and exit
+3mcode setup [provider]      Connect a provider and pick a default model
+3mcode doctor                Check the environment: paths, config, service, providers, network
+3mcode guide [topic]         Read the built-in manual
+3mcode theme <name>          Switch theme; 3mcode theme list shows every theme
+3mcode trae context          Capture the TRAE deployment context (Windows)
+3mcode session export --format markdown <session>
+3mcode auth login            Connect any of the 75+ providers OpenCode supports
+3mcode mcp add …             Add MCP servers
+3mcode upgrade               Upgrade to the latest 3mcode
+3mcode --help                Everything else
+```
+
+Усе інше працює так, як описано в [документації OpenCode](https://opencode.ai/docs/): проєктна й глобальна конфігурація `opencode.json`, агенти, команди, навики, плагіни, MCP-сервери, теми та прив'язки клавіш.
+
+## Провайдери
+
+`3mcode setup` пропонує підібрані пресети й записує API-ключ разом із розумною моделлю за замовчуванням:
+
+```
+3mcode setup zhipuai          智谱 GLM (open.bigmodel.cn)
+3mcode setup deepseek         DeepSeek
+3mcode setup moonshot         Kimi (moonshot.ai)
+3mcode setup dashscope        通义千问 (DashScope)
+3mcode setup minimax          MiniMax
+3mcode setup volcengine      火山方舟
+3mcode setup siliconflow     SiliconFlow
+```
+
+Запустіть `3mcode setup` без аргументів, щоб вибрати зі списку, або `3mcode auth login` для повного каталогу провайдерів.
+
+## Оновлення
+
+`3mcode upgrade` встановлює найновіший `3mcode` з npm тим менеджером пакетів, яким його було встановлено. Задайте `OPENCODE_UPDATE_REGISTRY`, щоб використовувати дзеркало:
+
+```bash
+OPENCODE_UPDATE_REGISTRY=https://registry.npmmirror.com 3mcode upgrade
+```
+
+Автоматична перевірка оновлень дотримується тієї самої політики `update`, що й OpenCode (`disable` / `notify` / `auto` в `opencode.json`), і враховує `OPENCODE_DISABLE_AUTOUPDATE=1`.
+
+## Змінні середовища
+
+Усі змінні `OPENCODE_*` зберігають свої назви, щоб наявні скрипти, CI та документація працювали далі. 3mcode додає:
+
+| Змінна | Призначення |
+| --- | --- |
+| `OPENCODE_UPDATE_REGISTRY` | npm-реєстр для перевірки оновлень (типово `https://registry.npmjs.org`) |
+| `OPENCODE_BIN_PATH` | Запуск указаного бінарника 3mcode через лаунчер |
+
+## Посилання на проєкт
+
+- Репозиторій: <https://github.com/Luminessa3/3mcode>
+- Релізи: <https://github.com/Luminessa3/3mcode/releases>
+- Список змін: [CHANGELOG.md](./CHANGELOG.md)
+- npm: <https://www.npmjs.com/package/@sam03/3mcode>
+- Upstream: <https://github.com/anomalyco/opencode>
+
+## Ліцензія
+
+MIT, як і в OpenCode. 3M OIcoder — незалежний форк, не пов'язаний з Anomaly чи командою OpenCode.
