@@ -1,11 +1,11 @@
 <p align="center">
   <a href="https://github.com/Luminessa3/3mcode">
-    <img src="docs/screenshot.png" alt="3mcode terminal-UI" width="920">
+    <img src="docs/logo.png" alt="3M OIcoder (3mcode)" width="360">
   </a>
 </p>
 <p align="center">
   <a href="https://github.com/Luminessa3/3mcode">
-    <img src="docs/logo.png" alt="3M OIcoder (3mcode)" width="360">
+    <img src="docs/screenshot.png" alt="3mcode terminal-UI" width="920">
   </a>
 </p>
 
