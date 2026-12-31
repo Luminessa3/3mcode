@@ -47,11 +47,15 @@ export default Runtime.handler(
     }
 
     const formatting = { formattingOptions: { tabSize: 2, insertSpaces: true } }
+    // Hand-edited v1 configs may still say `"theme": "opencode"`; turn that into the v2 object before editing it.
+    const base = current.legacy
+      ? applyEdits(text, modify(text, ["theme"], current.name === undefined ? {} : { name: current.name }, formatting))
+      : text
     const edits = [
-      ...(requested ? modify(text, ["theme", "name"], requested, formatting) : []),
-      ...(mode ? modify(text, ["theme", "mode"], mode, formatting) : []),
+      ...(requested ? modify(base, ["theme", "name"], requested, formatting) : []),
+      ...(mode ? modify(base, ["theme", "mode"], mode, formatting) : []),
     ]
-    yield* Effect.promise(() => writeFile(configPath, applyEdits(text, edits)))
+    yield* Effect.promise(() => writeFile(configPath, applyEdits(base, edits)))
     if (requested) process.stdout.write(`Theme set to ${requested}${LABELS[requested] ? ` — ${LABELS[requested]}` : ""}${EOL}`)
     if (mode) process.stdout.write(`Mode set to ${mode}${EOL}`)
     process.stdout.write(`Saved to ${configPath}. The TUI applies it on the next start or with /reload.${EOL}`)
@@ -62,11 +66,14 @@ function readTheme(text: string) {
   const errors: Parameters<typeof parse>[1] = []
   const parsed: unknown = parse(text, errors, { allowTrailingComma: true })
   const theme = typeof parsed === "object" && parsed !== null && "theme" in parsed ? parsed.theme : undefined
-  const name = typeof theme === "object" && theme !== null && "name" in theme ? theme.name : undefined
-  const mode = typeof theme === "object" && theme !== null && "mode" in theme ? theme.mode : undefined
+  if (typeof theme === "string") return { name: theme, mode: undefined, legacy: true }
+  const object = typeof theme === "object" && theme !== null && !Array.isArray(theme) ? theme : undefined
+  const name = object !== undefined && "name" in object ? object.name : undefined
+  const mode = object !== undefined && "mode" in object ? object.mode : undefined
   return {
     name: typeof name === "string" ? name : undefined,
     mode: typeof mode === "string" ? mode : undefined,
+    legacy: theme !== undefined && object === undefined,
   }
 }
 

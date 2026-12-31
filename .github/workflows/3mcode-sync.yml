@@ -70,6 +70,7 @@ jobs:
           echo "outcome=go" >> "$GITHUB_OUTPUT"
 
       - name: Merge upstream
+        if: steps.gate.outputs.outcome == 'go'
         id: merge
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -248,9 +249,10 @@ jobs:
         run: echo "outcome=${{ job.status == 'success' && 'passed' || 'failed' }}" >> "$GITHUB_OUTPUT"
 
       - name: Publish to npm
+        # A dry run (publish off) never publishes, even when a release is pending.
         if: |
           always() && steps.result.outputs.outcome == 'passed' &&
-          (steps.gate.outputs.publish == 'true' || steps.merge.outputs.outcome == 'pending')
+          steps.gate.outputs.publish == 'true'
         working-directory: packages/cli/dist/3mcode-tarballs
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -276,9 +278,10 @@ jobs:
           done
 
       - name: Push main and tag the release
+        # Same rule as publishing: a dry run leaves main and tags alone.
         if: |
           always() && steps.result.outputs.outcome == 'passed' &&
-          (steps.gate.outputs.publish == 'true' || steps.merge.outputs.outcome == 'pending')
+          steps.gate.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENCODE_VERSION: ${{ steps.release.outputs.version || steps.merge.outputs.version }}
