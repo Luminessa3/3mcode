@@ -29,8 +29,6 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
-  # A merge can bring back upstream's workflow files; pushing it needs this.
-  workflows: write
 
 concurrency:
   group: 3mcode-sync
@@ -120,6 +118,9 @@ jobs:
               grep -v '^\.github/workflows/' unmerged.txt > conflicts.txt
               echo "outcome=conflict" >> "$GITHUB_OUTPUT"
               rm -f upstream-commits.txt unmerged.txt
+              # The branch must not carry upstream's workflows: GITHUB_TOKEN cannot push a change that creates
+              # or updates a workflow file, and they would run on the pull request anyway.
+              find .github/workflows -type f ! -name 3mcode-sync.yml -delete
               git add -A
               git reset -q -- conflicts.txt
               git commit -q -m "chore(sync): merge upstream with unresolved conflicts" || true
