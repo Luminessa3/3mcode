@@ -80,9 +80,22 @@ jobs:
           if [ "$count" = "0" ]; then
             published=$(npm view @sam03/3mcode version 2>/dev/null || echo none)
             if [ "$(cat VERSION)" != "$published" ]; then
+              # A dry run's pull request was merged: the release commit exists, only the publish is missing.
               echo "v$(cat VERSION) is committed but not on npm (latest there: $published); releasing it."
               echo "outcome=pending" >> "$GITHUB_OUTPUT"
+              echo "prepare=skip" >> "$GITHUB_OUTPUT"
               echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ -f UPSTREAM_SHA ] && [ "$base" != "$(cat UPSTREAM_SHA)" ]; then
+              # A conflict pull request was merged: upstream is in main but no release commit was made for it.
+              echo "upstream $base is merged but UPSTREAM_SHA is $(cat UPSTREAM_SHA); preparing its release."
+              echo "outcome=pending" >> "$GITHUB_OUTPUT"
+              echo "prepare=run" >> "$GITHUB_OUTPUT"
+              echo "count=$(git rev-list --count "$(cat UPSTREAM_SHA)..upstream/dev")" >> "$GITHUB_OUTPUT"
+              echo "upstream=$(git rev-parse --short upstream/dev)" >> "$GITHUB_OUTPUT"
+              echo "upstream-version=$(git show upstream/dev:packages/cli/package.json | jq -r .version)" >> "$GITHUB_OUTPUT"
+              git log --oneline "$(cat UPSTREAM_SHA)..upstream/dev" | head -n 80 > upstream-commits.txt
               exit 0
             fi
             echo "outcome=uptodate" >> "$GITHUB_OUTPUT"
@@ -104,7 +117,7 @@ jobs:
           echo "outcome=merged" >> "$GITHUB_OUTPUT"
 
       - name: Prepare the release commit
-        if: steps.merge.outputs.outcome == 'merged'
+        if: steps.merge.outputs.outcome == 'merged' || (steps.merge.outputs.outcome == 'pending' && steps.merge.outputs.prepare == 'run')
         id: release
         run: |
           IFS=. read -r major minor patch < VERSION || true
@@ -127,6 +140,7 @@ jobs:
           } > CHANGELOG.next.md
           mv CHANGELOG.next.md CHANGELOG.md
           echo "$next" > VERSION
+          git rev-parse upstream/dev > UPSTREAM_SHA
           rm -f upstream-commits.txt
           # Upstream's own workflows need its release secrets; only this file runs here.
           find .github/workflows -type f ! -name 3mcode-sync.yml -delete
@@ -267,4 +281,5 @@ jobs:
               echo "A publish step that fails on a 403 usually means the NPM_TOKEN secret expired. Fix on this branch (or renew the secret and re-run), merge it, and the next run releases."
             fi
           } > pr.md
+          gh label create upstream-sync --color D93F0B --description "Upstream OpenCode was merged but 3mcode needs a person before the release" 2>/dev/null || true
           gh pr create --title "Upstream sync ${{ steps.merge.outputs.upstream || 'pending' }} needs attention" --body-file pr.md --label upstream-sync --base "${{ github.ref_name }}" --head "$branch"
