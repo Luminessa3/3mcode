@@ -1,3 +1,34 @@
+## v1.1.4 — 2026-12-31
+
+Automated sync with OpenCode `2.7.0` (7daf7e7199): 22 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- 7daf7e7199 fix(desktop): keep draft in its custom sidebar section on promote (#77645)
+- 535af3c945 fix(cli-rs): finish sign-in without waiting for usage limits (#77595)
+- 574af75376 fix(cli-rs): bound the account label lookup after login (#77594)
+- 6ab29f4f23 test(cli-rs): hold fake server during Go upsell clock jumps (#77548)
+- 173795e06d fix(desktop): auto-route remote preview URLs and retry pairing check (#77643)
+- fc212e6c7c fix(core): stop Code Mode snapshot cleanup from stalling the server (#77607)
+- 736689f250 fix(desktop): skip panel fade-in void under reduced motion (#77638)
+- 73a6feb37c fix(desktop): scroll active tab into view on keyboard tab switch (#77637)
+- 15163018fd fix(desktop): request gzip for SSH-tunneled loopback servers (#77633)
+- 30ea4c770f fix(desktop): match ETag cache entry cap to server limit (#77632)
+- a1316180c7 fix(desktop): toggle side panel on click when layout tray is enabled (#77615)
+- c19c431ad2 refactor(core): always enable durable execute and restart recovery (#77625)
+- 6a8fcbc26a fix(core): repair aliased direct tool calls against their direct schema (#77621)
+- 3c423004fe fix(desktop): silence alert sounds for visible focused session (#77617)
+- 6208e25094 fix(core): stop prompting for scoped ask rules when creating code automations (#76521)
+- cd109ac116 chore(ci): skip bot-scope runner on non-bot branches (#77627)
+- d57ba078fe feat(core): always enable full Code Mode runtime in code automations (#77616)
+- 617008e3cd fix(core): stop treating MCP probe 408 and 429 as legacy (#77612)
+- 04c669ee0b refactor(core): always register built-in tool Code Mode metadata (#77613)
+- bec040a43d fix(desktop): close in-app browse tool and preview gaps (#77605)
+- 51dfd193dc refactor(core): drop redundant mode.full guard on repaired shell background (#77609)
+- e0738d7050 fix(core): handle transient MCP negotiation failures and short probes (#77608)
+
+</details>
+
 ## v1.1.3 — 2026-12-31
 
 Automated sync with OpenCode `2.7.0` (a3e3b9a3b5): 2 upstream commits merged. 3mcode's own changes are in the entries below.
