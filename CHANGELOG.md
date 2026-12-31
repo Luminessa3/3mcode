@@ -1,3 +1,14 @@
+## v1.1.3 — 2026-12-31
+
+Automated sync with OpenCode `2.7.0` (a3e3b9a3b5): 2 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- a3e3b9a3b5 refactor(desktop): always use full Code Mode timeline layout (#77603)
+- c7d6d0e915 fix(core): read config cold in Automation.list without booting locations (#76523)
+
+</details>
+
 ## v1.1.2 — 2026-12-31
 
 Automated sync with OpenCode `2.7.0` (2b34d46772): 160 upstream commits merged. 3mcode's own changes are in the entries below.
