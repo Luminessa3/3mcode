@@ -60,7 +60,8 @@ jobs:
         run: |
           # `inputs` is empty on a schedule, and GitHub's loose comparison makes "" == false, so decide here once.
           echo "publish=${{ github.event_name != 'workflow_dispatch' || inputs.publish }}" >> "$GITHUB_OUTPUT"
-          open=$(gh pr list --label upstream-sync --state open --json number --jq length)
+          # gh resolves a repository from the remotes and would pick `upstream`; name ours every time.
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --label upstream-sync --state open --json number --jq length)
           if [ "$open" != "0" ]; then
             echo "An upstream-sync pull request is already open; resolve it first. Nothing to do."
             echo "outcome=waiting" >> "$GITHUB_OUTPUT"
@@ -247,7 +248,7 @@ jobs:
           git push origin "HEAD:${{ github.ref_name }}"
           git tag "v$v"
           git push origin "v$v"
-          gh release create "v$v" --title "3mcode v$v" --generate-notes
+          gh release create "v$v" --repo "$GITHUB_REPOSITORY" --title "3mcode v$v" --generate-notes
 
       - name: Open a pull request for whatever needs a person
         if: |
@@ -284,5 +285,5 @@ jobs:
               echo "A publish step that fails on a 403 usually means the NPM_TOKEN secret expired. Fix on this branch (or renew the secret and re-run), merge it, and the next run releases."
             fi
           } > pr.md
-          gh label create upstream-sync --color D93F0B --description "Upstream OpenCode was merged but 3mcode needs a person before the release" 2>/dev/null || true
-          gh pr create --title "Upstream sync ${{ steps.merge.outputs.upstream || 'pending' }} needs attention" --body-file pr.md --label upstream-sync --base "${{ github.ref_name }}" --head "$branch"
+          gh label create upstream-sync --repo "$GITHUB_REPOSITORY" --color D93F0B --description "Upstream OpenCode was merged but 3mcode needs a person before the release" 2>/dev/null || true
+          gh pr create --repo "$GITHUB_REPOSITORY" --title "Upstream sync ${{ steps.merge.outputs.upstream || 'pending' }} needs attention" --body-file pr.md --label upstream-sync --base "${{ github.ref_name }}" --head "$branch"
