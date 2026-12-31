@@ -1,7 +1,12 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
+<<<<<<< HEAD
   "name": "3mcode",
   "version": "1.0.0",
+=======
+  "name": "@opencode/cli",
+  "version": "2.7.0",
+>>>>>>> upstream/dev
   "type": "module",
   "license": "MIT",
   "bin": {
@@ -49,7 +54,7 @@
     "picocolors": "1.1.1",
     "solid-js": "catalog:",
     "web-tree-sitter": "0.25.10",
-    "ws": "8.21.0"
+    "ws": "8.23.0"
   },
   "devDependencies": {
     "@opencode/script": "workspace:*",
