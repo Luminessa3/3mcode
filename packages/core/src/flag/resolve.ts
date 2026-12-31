@@ -62,11 +62,7 @@ export function resolve(input: {
         ? [override, "env"]
         : configured !== undefined
           ? [configured, "config"]
-<<<<<<< HEAD
-          : [ConfigFlag.alwaysOn.has(key) || (!optInOnly && onByDefault(input.channel)), "default"]
-=======
           : [!optInOnly && (ConfigFlag.defaultOn.has(key) || onByDefault(input.channel)), "default"]
->>>>>>> upstream/dev
     return { enabled, source }
   })
 }

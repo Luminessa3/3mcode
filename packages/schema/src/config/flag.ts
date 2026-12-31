@@ -5,13 +5,8 @@ export const wildcard = "all"
 
 /**
  * Flags default to on in local and dev builds and off in releases, except for `optInOnly` flags, which must be
-<<<<<<< HEAD
- * named explicitly in `experimental.<key>` or `OPENCODE_FLAGS`, and `alwaysOn` flags, which 3mcode turns on for
- * every channel. Read a flag with Core's `Flag.enabled("<key>")`.
-=======
  * named explicitly in `experimental.<key>` or `OPENCODE_FLAGS`, and `defaultOn` flags, which are on in every build.
  * Read a flag with Core's `Flag.enabled("<key>")`.
->>>>>>> upstream/dev
  */
 export const registry = {
   todo: "The todowrite tool, which keeps a task list the user can follow. On by default in 3mcode; turn it off with OPENCODE_FLAGS=-todo or experimental.todo: false.",
@@ -25,8 +20,7 @@ export const registry = {
     "Send a model's promotion from models.dev with it (free, or a share off its price until a day), for the model picker to show what's on offer.",
   model_speeds:
     "Offer a model's faster and slower service tiers (fast, flex…) as speeds of that model: one entry in the model picker with a speed selector, instead of a separate entry per tier such as gpt-5.5-fast.",
-  full_codemode:
-    "Run built-in file, shell, and websearch tools through Code Mode's execute tool. Defaults to on for every model in local and dev builds and only for supported model families in releases. Set true for all models, false to disable, or a map of model or family glob patterns to booleans; models the map doesn't match keep the default.",
+  full_codemode: "Enable the full Code Mode work in progress.",
   codemode_repl:
     "Keep Code Mode top-level declarations alive across execute calls within a session, persisted to SQLite with lazy unloading of cold bindings. Requires full_codemode.",
   codemode_agents:
@@ -64,17 +58,10 @@ export const ui: readonly Key[] = [
   "remote_gui_plugins",
 ]
 
-<<<<<<< HEAD
-export const optInOnly: ReadonlySet<Key> = new Set(["model_speeds"])
+/** Flags that default to on in every build, including releases. 3mcode keeps the todowrite tool among them. */
+export const defaultOn: ReadonlySet<Key> = new Set(["full_codemode", "todo"])
 
-/** Flags 3mcode keeps on in every channel unless a user turns them off; OpenCode leaves these to `optInOnly`. */
-export const alwaysOn: ReadonlySet<Key> = new Set(["todo"])
-=======
-/** Flags that default to on in every build, including releases. */
-export const defaultOn: ReadonlySet<Key> = new Set(["full_codemode"])
-
-export const optInOnly: ReadonlySet<Key> = new Set(["todo", "model_speeds", "remote_gui_plugins"])
->>>>>>> upstream/dev
+export const optInOnly: ReadonlySet<Key> = new Set(["model_speeds", "remote_gui_plugins"])
 
 /** Flags that stay off outside local and dev builds, whatever `OPENCODE_FLAGS` or config say. */
 export const localOnly: ReadonlySet<Key> = new Set()

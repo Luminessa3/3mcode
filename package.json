@@ -1,14 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-<<<<<<< HEAD
   "name": "3mcode",
   "description": "3M OIcoder (3mcode): an OpenCode-based AI coding agent for the terminal",
-  "version": "1.0.0",
-=======
-  "name": "opencode",
-  "description": "AI-powered development tool",
-  "version": "2.7.0",
->>>>>>> upstream/dev
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.4",

@@ -291,24 +291,10 @@ const make = Effect.gen(function* () {
     const url = `${REGISTRY}/${encodeURIComponent(PACKAGE).replace("%40", "@")}/latest`
     const response = yield* Effect.tryPromise({
       try: (signal) =>
-<<<<<<< HEAD
         fetch(url, {
           signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
           headers: { accept: "application/vnd.npm.install-v1+json" },
         }),
-=======
-        fetch(
-          core
-            ? "https://formulae.brew.sh/api/formula/opencode.json"
-            : `https://opencode.ai/update/api/${encodeURIComponent(channel)}/${encodeURIComponent(OPENCODE_ARTIFACT)}/${distribution}?current=${encodeURIComponent(OPENCODE_VERSION)}`,
-          {
-            ...(core
-              ? {}
-              : { headers: { "User-Agent": `opencode/${channel}/${OPENCODE_VERSION}/${OPENCODE_ARTIFACT}` } }),
-            signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
-          },
-        ),
->>>>>>> upstream/dev
       catch: (cause) =>
         new UpgradeError(
           {
