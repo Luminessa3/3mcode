@@ -243,7 +243,7 @@ jobs:
           OPENCODE_VERSION: ${{ steps.release.outputs.version || steps.merge.outputs.version }}
         run: |
           v=${OPENCODE_VERSION:-the next version}
-          branch="sync/$(date -u +%Y%m%d)-${{ steps.merge.outputs.upstream || pending }}"
+          branch="sync/$(date -u +%Y%m%d)-${{ steps.merge.outputs.upstream || 'pending' }}"
           git checkout -q -b "$branch"
           git push -q origin "$branch"
           {
