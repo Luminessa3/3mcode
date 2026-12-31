@@ -1,3 +1,4 @@
+/// <reference path="../assets.d.ts" />
 // Embedded assets for the built-in trae-deploy MCP bundle. `script/build.ts` replaces this module per target:
 // the Windows CLI is only embedded in the win32-x64 build, because NativeArch.verify rejects a binary that carries
 // code for another architecture and the file is useless elsewhere anyway. From source every path is the real file.
