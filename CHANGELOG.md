@@ -2,7 +2,75 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
-## Unreleased
+## v1.1.8 — 2027-01-01
+
+Automated sync with OpenCode `2.7.0` (2e80555b91): 60 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- 2e80555b91 refactor(core): add missing session_v2 indexes and temp_store PRAGMA (#77885)
+- 5c05d4ee4f feat(ai): export speech and transcription provider entrypoints (#77886)
+- 6c70263c23 fix(core): fix automation update race, subagent 403, and empty patch (#77863)
+- 7d7b9bc225 refactor(server): avoid redundant prompt base64 work and set Vary header (#77884)
+- 9bed28d86b refactor(core): remove empty shell output directories during cleanup (#77880)
+- 22c18968ae refactor(server): check plugin GUI bundle ETag before packing tar (#77882)
+- f6901375e5 refactor(core): skip hydrating discarded rows and reuse subtree CTE in SessionStore (#77881)
+- 888da2c757 docs: add automations documentation (#77854)
+- 1e61fb23e1 feat(desktop): add native blood-p2p client crate and opencode-kit transport (#77877)
+- bfe9bf0cbe feat(worker): add desktop handoff CLI, multi-server reload, and installer (#77872)
+- 506dbc0de4 feat(server): support dual-key device capabilities and worker self-registration (#77871)
+- fd15be1030 fix(desktop): bump rune to 5f6a44bebf for CPU scroll performance (#77537)
+- e5dcffd381 feat(desktop): add per-server Settings > Devices page (#77840)
+- 626a8958ac refactor(ai-blood): simplify decoders and remove redundant helpers (#77864)
+- 359b66df23 feat(core): record automation outcome timestamp and delivery session (#77862)
+- b0e42cdb33 feat(httpapi-codegen): emit deprecated JSDoc for deprecated endpoints (#77861)
+- 13456427a3 feat(ai-blood): move blood-ai in-tree as packages/ai-blood (#77860)
+- 6e08d4f18c docs(site): jev 1.16 list price from 2027-01-01 (#77725)
+- a915475129 fix(core): re-home automations stranded under an old project (#77857)
+- 00dd95491f docs(site): gemini flash list price from 2027-01-01 (#77061)
+- 36b2aab1dc fix(desktop): forward non-extension Page CDP events when extensions are active (#77855)
+- f1d877b859 fix(core): record skip reason for coalesced timer prompt automations (#77852)
+- 2eca2352dc fix(desktop): default agent browse to in-app and map stale CDP errors (#77849)
+- 5181fa01c9 feat(ai): add Alibaba async video-synthesis protocol (#77841)
+- 02aa145a5c feat(core): include prior output when a held subagent is interrupted or fails (#77838)
+- 1c2a7a4394 refactor(core): coordinate held subagent report rechecks with Effect (#77836)
+- 1829035c25 refactor(core): harden shell notice delivery and startup cancel cleanup (#77835)
+- 1857b5ba44 feat(site): add Firefox add-on button to Browse page (#77834)
+- 7a415bfafe refactor(ai-rs): enforce exhaustive and unwrap clippy lints and add constructors (#77832)
+- f879b42e47 fix(desktop): backfill stripped tool-result image bytes on history merge (#77831)
+- 01ee7cf710 refactor(ai-rs): unify HTTP request building, media clients, and shared helpers (#77825)
+- cd25128a38 feat(core): close pairing connections cleanly and harden p2p binding loading (#77826)
+- c5e80ee481 fix(core): revert removing awaitActivation in worktree load (#77824)
+- 4b7c2b0249 refactor(ai-rs): reuse typed native options and simplify wrapper protocols (#77822)
+- bce8581199 refactor(ai-rs): mark growing public types non_exhaustive (#77820)
+- 055d666644 refactor(ai-rs): share one stream driver across protocols (#77819)
+- 9b6c85f482 refactor(ai-rs): collapse NativeOptions boilerplate with a table macro (#77816)
+- 4c94cd887e refactor(core): stop awaiting plugin activation in worktree load (#68674)
+- 7e15324604 fix(core): refresh cached Locations on project identity change (#77811)
+- 8c8b669821 feat(core): allow disabling inherited MCP servers with { disabled: true } (#77796)
+- 872879a0ff fix(desktop): stop animating layout on settled subagent and shell rows (#77808)
+- a90d7121ba feat(cli): extract embedded blood-p2p native library in compiled builds (#77797)
+- 7e97fc21be feat: unify device pairing and move pure-Blood worker in-tree (#77787)
+- 96eac593fb fix(desktop): keep dragged project groups aligned while scrolling (#77792)
+- 29507fd1ca fix(core): invalidate AI SDK cache when plugin hooks change (#77778)
+- 66853b86ac fix(core): send video attachments to AI SDK models (#77517)
+- c10ae7d62e fix(core): record the cost an AI SDK model reports (#77565)
+- 3b5588a79f fix(ai): stop starting tools after the loop's signal aborts (#77628)
+- 89dabb2182 fix(core): scan file() global for automation permissions (#77623)
+- 6bdb63ed93 fix(core): keep background shell calls running when their step is interrupted (#77631)
+- 8fcafc4091 fix(desktop): close restored tabs for sessions archived while closed (#77762)
+- c1a65afcf8 fix(desktop): align Settings search highlight on shortcut rows (#77751)
+- 5e49333a8d fix(desktop): allow unhiding plugin servers in Settings (#77748)
+- 6fb3e249f9 fix: skip leading @input heredocs in execute script preview (#77646)
+- 5e57df8701 fix(desktop): show the model ID when a provider's models share a name (#77734)
+- 46edf436f7 docs: document the opencode_api permission (#77733)
+- 6ae1f48ad4 fix(desktop): open mailto links whose body has percent-encoded line breaks (#77025)
+- 50c886a41f fix(cli): capitalize auth command descriptions in help (#76934)
+- 7057ce32e2 fix(core): ignore dirty submodule worktrees in snapshot captures (#76698)
+- 8610528310 fix(core): list symlinks by target type in FileSystem.list (#77465)
+
+</details>
+
 
 
 - **新增 Plan 与 Security 两个 agent**：`Plan` 只读，先调研代码、把只有你能决定的问题用 `question` 问清，再给出分步计划（改哪些文件、风险、每步怎么验证），批准前不动手；`Security` 只做安全审查，只报真正可利用的问题（注入、越权、密钥泄露、SSRF、依赖漏洞），每条带利用路径和修法。两者都能用 `Tab` 切换或 `@plan` / `@security` 调用。`Deploy` 和 `Commit` 现在也能用 `@deploy` / `@commit` 在别的 agent 里调用，与手册描述一致。
