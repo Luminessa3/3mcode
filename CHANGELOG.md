@@ -2,7 +2,19 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
-## Unreleased
+## v1.1.13 — 2027-01-01
+
+Automated sync with OpenCode `2.7.0` (192bcd8269): 4 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- 192bcd8269 fix(desktop): sync model visibility and preferences across windows (#77947)
+- 581e12159c fix(worker): preserve existing file mode on atomic writes (#77944)
+- 1ef0f63788 chore: update nix hashes (#77582)
+- 537c2ba986 chore(ai): refresh models.dev catalogs (#77697)
+
+</details>
+
 
 - **`3mcode ssh` 自动填入 Bitvise .tlp 里保存的密码。** 之前读 `.tlp` 只能知道“有密码”，连接时仍要手输。现在对 Bitvise 默认的静态密钥加密直接解密：用 nonce 与内置静态口令做 HMAC-SHA512 派生 AES-256-CTR 密钥，再由 tag 派生计数块并校验完整性；密码只经本机回环 askpass 通道交给 ssh，不出现在命令行参数或日志里。遇到暂不支持的加密方式或校验失败时仍照常提示输入。`packages/cli/src/services/bitvise.ts` 新增解密，`packages/cli/src/ssh-askpass.ts` 增加回环监听和辅助程序包装，测试覆盖解密向量、监听和真实 ssh 认证。
 
