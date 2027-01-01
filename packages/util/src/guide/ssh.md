@@ -1,0 +1,40 @@
+# 远程开发（SSH）
+
+想在另一台机器（服务器、工作站、WSL）上让 agent 干活，但终端还在本机：`3mcode ssh` 一条命令搞定。
+
+## 怎么用
+
+```bash
+3mcode ssh user@host                       # 在远端的 home 目录工作
+3mcode ssh user@host --dir ~/projects/app  # 指定远端目录
+3mcode ssh                                 # 不写主机：从最近连过的主机里选，或输入新的
+3mcode ssh -p 2222 -i ~/.ssh/id_ed25519 user@host   # 端口、密钥、跳板（-J）照 ssh 的写法传
+3mcode ssh user@host -- run "git status"   # -- 后面的参数给附着的 3mcode，比如不进 TUI 跑一条命令
+```
+
+TUI 在本机显示；agent 的文件读写、shell、会话都发生在远端。退出 TUI，远端的服务随即退出。
+
+## 它做了什么
+
+一条 SSH 连接完成三件事：
+
+1. 把本机的一个回环端口转发到远端的 `127.0.0.1:<随机端口>`；
+2. 在远端执行 `3mcode serve --stdio --hostname 127.0.0.1`，只监听远端的回环地址，所以只能通过隧道访问；
+3. 服务端密码随机生成，经 SSH 的 stdin 送到远端，不进远端的进程列表；SSH 会话断开，服务自动退出。
+
+本机的 TUI 以 `--server http://127.0.0.1:<本机端口>` 附着上去，和 `3mcode --server` 走同一条路径。
+
+## 远端需要什么
+
+- 能 ssh 登录，默认 shell 是 POSIX 风格（bash / zsh / sh；Linux、macOS、WSL 都可以）。Windows 作远端时要装 Git Bash 并把 OpenSSH 的默认 shell 设成 bash。
+- 本机的 ssh 程序默认取 PATH 上的 `ssh`；要指定别的 OpenSSH 兼容程序，设 `OPENCODE_SSH=<路径>`。
+- 装了 `3mcode`（`npm install -g @sam03/3mcode`）或 `opencode`。ssh 登录拿到的 PATH 往往和交互登录时不一样，nvm / fnm 这类装在 shell 配置文件里的常常找不到——`3mcode ssh` 会再用登录 shell 找一遍，还不行就用 `--command` 指定路径，例如 `--command ~/.bun/bin/3mcode`。
+- 远端和本机的 3mcode 版本不同时只提示一句，不会阻止。
+
+## 小提示
+
+- 主机别名直接用 `~/.ssh/config` 里的（`Host gpu`），端口、密钥、跳板都在那边配好，`3mcode ssh gpu` 就行。
+- 要输密码或两步验证，照常弹出来；`-o BatchMode=yes` 可以禁止交互。
+- 最近连过的主机记在 `~/.local/share/3mcode/ssh-hosts.json`，最多 20 个。
+- 远端目录以 `--dir` 为准；本机的工作目录在远端不存在时，TUI 自动落到它。
+- 和 `3mcode pair`、`service set remote true` 的区别：那两个是把本机的服务暴露给别的设备；`3mcode ssh` 反过来——在本机操作远端。

@@ -121,6 +121,37 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         ),
       },
     }),
+    Spec.make("ssh", {
+      description: "Work on a remote machine over SSH: start the agent there and attach this terminal to it",
+      params: {
+        target: Argument.String("target").pipe(
+          Argument.withDescription("[user@]host; omit to pick a recent host"),
+          Argument.optional,
+        ),
+        port: Flag.Int("port").pipe(Flag.withAlias("p"), Flag.withDescription("SSH port"), Flag.optional),
+        dir: Flag.String("dir").pipe(
+          Flag.withAlias("d"),
+          Flag.withDescription("Directory on the remote host to work in (default: the SSH home directory)"),
+          Flag.optional,
+        ),
+        identity: Flag.String("identity").pipe(Flag.withAlias("i"), Flag.withDescription("SSH identity file"), Flag.optional),
+        jump: Flag.String("jump").pipe(Flag.withAlias("J"), Flag.withDescription("Connect through this jump host"), Flag.optional),
+        option: Flag.KeyValuePair("option").pipe(
+          Flag.withAlias("o"),
+          Flag.withDescription("Extra -o option for ssh, as key=value"),
+          Flag.optional,
+        ),
+        command: Flag.String("command").pipe(
+          Flag.withDescription("3mcode command on the remote host, when it is not on the PATH ssh sessions get"),
+          Flag.optional,
+        ),
+        timeout: Flag.Int("timeout").pipe(Flag.withDescription("Seconds to wait for the remote server"), Flag.withDefault(60)),
+        args: Argument.String("args").pipe(
+          Argument.withDescription('Arguments for the attached 3mcode after --, such as run "git status"'),
+          Argument.variadic({ min: 0 }),
+        ),
+      },
+    }),
     Spec.make("acp", {
       description: "Start an Agent Client Protocol server",
       params: {
@@ -161,7 +192,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       },
     }),
     Spec.make("guide", {
-      description: "Read the built-in 3mcode guide (start, config, mcp, trae-deploy, agents, commands, themes, faq)",
+      description: "Read the built-in 3mcode guide (start, config, mcp, trae-deploy, agents, commands, themes, ssh, faq)",
       params: {
         topic: Argument.String("topic").pipe(
           Argument.withDescription("Topic id, title or keyword such as 部署; omit to list every topic"),

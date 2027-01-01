@@ -70,6 +70,7 @@ Buraya yeni mi geldiniz? `3mcode guide start` yerleşik kılavuzu okur; bir anah
 | `agents` | Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI nasıl kullanılır |
 | `commands` | CLI komutları, TUI eğik çizgi komutları ve yapıştırmaya hazır yapılandırma parçacıkları |
 | `themes` | Dört yerleşik tema, koyu/açık modlar ve özel temalar |
+| `ssh` | SSH üzerinden uzak bir makinede çalışma: `3mcode ssh user@host --dir ~/app`, TUI burada, ajan orada |
 | `faq` | Bağlantı noktası çakışmaları, güncelleme, npm yayın penceresi, kaldırma |
 
 ## OpenCode'dan farkları
@@ -84,6 +85,7 @@ Buraya yeni mi geldiniz? `3mcode guide start` yerleşik kılavuzu okur; bir anah
 | Temalar | OpenCode kataloğu | Kataloğun üzerine dört 3mcode vurgu teması (varsayılan amber) |
 | Sağlayıcı kurulumu | — | `3mcode setup`, Çin'de kullanışlı sağlayıcıları (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow) tek adımda yapılandırır |
 | Oturum dışa aktarma | Yalnızca JSON | JSON **ve** Markdown (`3mcode session export --format markdown`) |
+| Uzaktan çalışma | Diğer makinede `serve`, elle `ssh -L` ve `OPENCODE_PASSWORD` iletme | `3mcode ssh user@host` tek komutla tüneli açar, uzak sunucuyu başlatır ve TUI'yi bağlar |
 
 Her iki araç yan yana kurulabilir: 3mcode kendi veritabanını, hizmet kaydını, kimlik bilgilerini ve yapılandırmasını tutar ve çalışan bir OpenCode hizmetiyle asla konuşmaz.
 
@@ -144,6 +146,7 @@ TUI içinde aynı liste `Ctrl+P` → **Theme** altındadır. Özel temalar hâl�
 3mcode setup [provider]      Connect a provider and pick a default model
 3mcode doctor                Check the environment: paths, config, service, providers, network
 3mcode guide [topic]         Read the built-in manual
+3mcode ssh [user@host]       Work on a remote machine over SSH: the TUI stays here, the agent runs there
 3mcode theme <name>          Switch theme; 3mcode theme list shows every theme
 3mcode trae context          Capture the TRAE deployment context (Windows)
 3mcode session export --format markdown <session>

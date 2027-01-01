@@ -70,6 +70,7 @@ Ny her? `3mcode guide start` læser den indbyggede manual; et nøgleord finder e
 | `agents` | Sådan bruger du Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | CLI-kommandoer, TUI-skråstrekskommandoer og konfigurationsuddrag, der er klar til at indsætte |
 | `themes` | De fire indbyggede temaer, mørk/lys tilstand og tilpassede temaer |
+| `ssh` | Arbejde på en fjernmaskine via SSH: `3mcode ssh user@host --dir ~/app`, med TUI'en her og agenten der |
 | `faq` | Portkonflikter, opdatering, npms staging-vindue, afinstallation |
 
 ## Hvad der er anderledes end OpenCode
@@ -84,6 +85,7 @@ Ny her? `3mcode guide start` læser den indbyggede manual; et nøgleord finder e
 | Temaer | OpenCodes katalog | Fire 3mcode-accenttemaer (amber som standard) oven på kataloget |
 | Udbyderopsætning | — | `3mcode setup` konfigurerer Kina-venlige udbydere (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow) i ét trin |
 | Sessionseksport | Kun JSON | JSON **og** Markdown (`3mcode session export --format markdown`) |
+| Fjernarbejde | `serve` på den anden maskine, en manuel `ssh -L` og `OPENCODE_PASSWORD` overført i hånden | `3mcode ssh user@host` åbner tunnelen, starter fjernserveren og tilslutter TUI'en i én kommando |
 
 Begge værktøjer kan installeres side om side: 3mcode holder sin egen database, serviceregistrering, legitimationsoplysninger og konfiguration og taler aldrig med en kørende OpenCode-service.
 
@@ -144,6 +146,7 @@ I TUI'en findes den samme liste under `Ctrl+P` → **Theme**. Tilpassede temaer 
 3mcode setup [provider]       Tilslut en udbyder og vælg en standardmodel
 3mcode doctor                 Kontrollér miljøet: stier, konfiguration, service, udbydere, netværk
 3mcode guide [topic]          Læs den indbyggede manual
+3mcode ssh [user@host]        Arbejd på en fjernmaskine via SSH: TUI'en bliver her, agenten kører der
 3mcode theme <name>           Skift tema; 3mcode theme list viser alle temaer
 3mcode trae context           Indsaml TRAE-udrulningskonteksten (Windows)
 3mcode session export --format markdown <session>

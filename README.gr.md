@@ -70,6 +70,7 @@ npm install -g @sam03/3mcode
 | `agents` | Πώς να χρησιμοποιείτε Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | Εντολές CLI, εντολές κάθετου στο TUI και έτοιμα αποσπάσματα ρυθμίσεων για επικόλληση |
 | `themes` | Τα τέσσερα ενσωματωμένα θέματα, σκοτεινή/φωτεινή λειτουργία και προσαρμοσμένα θέματα |
+| `ssh` | Εργασία σε απομακρυσμένη μηχανή μέσω SSH: `3mcode ssh user@host --dir ~/app`, με το TUI εδώ και τον πράκτορα εκεί |
 | `faq` | Συγκρούσεις θυρών, ενημέρωση, παράθυρο staging του npm, απεγκατάσταση |
 
 ## Τι διαφέρει από το OpenCode
@@ -84,6 +85,7 @@ npm install -g @sam03/3mcode
 | Θέματα | Ο κατάλογος του OpenCode | Τέσσερα θέματα τονισμού 3mcode (προεπιλογή amber) πάνω από τον κατάλογο |
 | Ρύθμιση παρόχων | — | Το `3mcode setup` ρυθμίζει παρόχους φιλικούς προς την Κίνα (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow) σε ένα βήμα |
 | Εξαγωγή συνεδρίας | Μόνο JSON | JSON **και** Markdown (`3mcode session export --format markdown`) |
+| Εργασία από απόσταση | `serve` στην άλλη μηχανή, χειροκίνητο `ssh -L` και `OPENCODE_PASSWORD` στο χέρι | `3mcode ssh user@host` ανοίγει το τούνελ, ξεκινά τον απομακρυσμένο διακομιστή και συνδέει το TUI με μία εντολή |
 
 Και τα δύο εργαλεία μπορούν να εγκατασταθούν δίπλα-δίπλα: το 3mcode διατηρεί τη δική του βάση δεδομένων, καταχώριση υπηρεσίας, διαπιστευτήρια και ρυθμίσεις και δεν επικοινωνεί ποτέ με μια εκτελούμενη υπηρεσία OpenCode.
 
@@ -144,6 +146,7 @@ npm install -g @sam03/3mcode
 3mcode setup [provider]       Σύνδεση παρόχου και επιλογή προεπιλεγμένου μοντέλου
 3mcode doctor                 Έλεγχος περιβάλλοντος: διαδρομές, ρυθμίσεις, υπηρεσία, πάροχοι, δίκτυο
 3mcode guide [topic]          Ανάγνωση του ενσωματωμένου εγχειριδίου
+3mcode ssh [user@host]        Εργασία σε απομακρυσμένη μηχανή μέσω SSH: το TUI μένει εδώ, ο πράκτορας τρέχει εκεί
 3mcode theme <name>           Αλλαγή θέματος· το 3mcode theme list δείχνει όλα τα θέματα
 3mcode trae context           Καταγραφή του TRAE deployment context (Windows)
 3mcode session export --format markdown <session>

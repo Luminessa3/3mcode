@@ -31,7 +31,7 @@ export const Plugin = define({
     yield* ctx.command.transform((editor) => {
       editor.add({
         name: "guide",
-        description: "3mcode 使用说明 [start|config|mcp|trae-deploy|agents|commands|themes|faq]，也可以直接问问题",
+        description: "3mcode 使用说明 [start|config|mcp|trae-deploy|agents|commands|themes|ssh|faq]，也可以直接问问题",
         execute: (input) =>
           ctx.session
             .prompt({

@@ -70,6 +70,7 @@ npm install -g @sam03/3mcode
 | `agents` | วิธีใช้ Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | คำสั่ง CLI, คำสั่ง slash ใน TUI และตัวอย่างการกำหนดค่าที่พร้อมวาง |
 | `themes` | สี่ธีมในตัว โหมดมืด/สว่าง และธีมกำหนดเอง |
+| `ssh` | ทำงานบนเครื่องระยะไกลผ่าน SSH: `3mcode ssh user@host --dir ~/app` โดยมี TUI ที่นี่และเอเจนต์ที่นั่น |
 | `faq` | ความขัดแย้งของพอร์ต การอัปเดต ช่วงรอของ npm และการถอนการติดตั้ง |
 
 ## สิ่งที่ต่างจาก OpenCode
@@ -84,6 +85,7 @@ npm install -g @sam03/3mcode
 | ธีม | แคตตาล็อกของ OpenCode | สี่ธีมสีเน้นของ 3mcode (ค่าเริ่มต้นคืออำพัน) เพิ่มจากแคตตาล็อก |
 | การตั้งค่าผู้ให้บริการ | — | `3mcode setup` ตั้งค่าผู้ให้บริการที่เป็นมิตรกับจีน (智谱, DeepSeek, Kimi, 千问, MiniMax, 火山方舟, SiliconFlow) ในขั้นตอนเดียว |
 | การส่งออกเซสชัน | JSON เท่านั้น | JSON **และ** Markdown (`3mcode session export --format markdown`) |
+| การทำงานระยะไกล | `serve` บนเครื่องปลายทาง `ssh -L` ด้วยตัวเอง และต้องส่ง `OPENCODE_PASSWORD` เอง | `3mcode ssh user@host` เปิดทันเนล เริ่มเซิร์ฟเวอร์ปลายทาง และเชื่อมต่อ TUI ในคำสั่งเดียว |
 
 ทั้งสองเครื่องมือติดตั้งคู่กันได้: 3mcode เก็บฐานข้อมูล การลงทะเบียนบริการ ข้อมูลรับรอง และการกำหนดค่าของตัวเอง และไม่สื่อสารกับบริการ OpenCode ที่กำลังทำงานอยู่
 
@@ -144,6 +146,7 @@ npm install -g @sam03/3mcode
 3mcode setup [provider]       เชื่อมต่อผู้ให้บริการและเลือกโมเดลเริ่มต้น
 3mcode doctor                 ตรวจสภาพแวดล้อม: พาธ การกำหนดค่า บริการ ผู้ให้บริการ เครือข่าย
 3mcode guide [topic]          อ่านคู่มือในตัว
+3mcode ssh [user@host]        ทำงานบนเครื่องระยะไกลผ่าน SSH: TUI อยู่ที่เครื่องนี้ เอเจนต์ทำงานบนเครื่องปลายทาง
 3mcode theme <name>           สลับธีม; 3mcode theme list แสดงทุกธีม
 3mcode trae context           เก็บ TRAE deployment context (Windows)
 3mcode session export --format markdown <session>

@@ -70,6 +70,7 @@ npm install -g @sam03/3mcode
 | `agents` | Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI কীভাবে ব্যবহার করবেন |
 | `commands` | CLI কমান্ড, TUI স্ল্যাশ কমান্ড এবং পেস্ট করার জন্য প্রস্তুত কনফিগ স্নিপেট |
 | `themes` | চারটি অন্তর্নির্মিত থিম, ডার্ক/লাইট মোড এবং কাস্টম থিম |
+| `ssh` | SSH-এর মাধ্যমে রিমোট মেশিনে কাজ: `3mcode ssh user@host --dir ~/app`, TUI এখানে থাকে, এজেন্ট ওখানে থাকে |
 | `faq` | পোর্ট কনফ্লিক্ট, আপডেট, npm স্টেজিং উইন্ডো, আনইনস্টল |
 
 ## OpenCode থেকে কী আলাদা
@@ -84,6 +85,7 @@ npm install -g @sam03/3mcode
 | থিম | OpenCode-এর ক্যাটালগ | ক্যাটালগের উপরে চারটি 3mcode অ্যাকসেন্ট থিম (ডিফল্ট অ্যাম্বার) |
 | প্রোভাইডার সেটআপ | — | `3mcode setup` চীন-বান্ধব প্রোভাইডার (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow) এক ধাপে কনফিগার করে |
 | সেশন এক্সপোর্ট | শুধু JSON | JSON **এবং** Markdown (`3mcode session export --format markdown`) |
+| রিমোট কাজ | অন্য মেশিনে `serve`, ম্যানুয়াল `ssh -L` এবং `OPENCODE_PASSWORD` হাতে পাঠাতে হয় | `3mcode ssh user@host` এক কমান্ডে টানেল খোলে, রিমোট সার্ভার চালু করে এবং TUI সংযুক্ত করে |
 
 দুটি টুলই পাশাপাশি ইনস্টল করা যায়: 3mcode নিজস্ব ডেটাবেস, সার্ভিস রেজিস্ট্রেশন, ক্রেডেনশিয়াল ও কনফিগারেশন রাখে এবং চলমান কোনো OpenCode সার্ভিসের সাথে কখনও কথা বলে না।
 
@@ -144,6 +146,7 @@ TUI-র ভিতরে একই তালিকা `Ctrl+P` → **Theme**-এ�
 3mcode setup [provider]       প্রোভাইডার সংযুক্ত করুন ও ডিফল্ট মডেল বাছুন
 3mcode doctor                 পরিবেশ পরীক্ষা করুন: পাথ, কনফিগ, সার্ভিস, প্রোভাইডার, নেটওয়ার্ক
 3mcode guide [topic]          অন্তর্নির্মিত ম্যানুয়াল পড়ুন
+3mcode ssh [user@host]        SSH-এর মাধ্যমে রিমোট মেশিনে কাজ: TUI এখানেই থাকে, এজেন্ট ওখানে চলে
 3mcode theme <name>           থিম বদলান; 3mcode theme list সব থিম দেখায়
 3mcode trae context           TRAE ডিপ্লয় কনটেক্সট ক্যাপচার করুন (Windows)
 3mcode session export --format markdown <session>

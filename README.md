@@ -70,6 +70,7 @@ New here? `3mcode guide start` reads the built-in manual; a keyword finds a topi
 | `agents` | How to use Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | CLI commands, TUI slash commands and ready-to-paste config snippets |
 | `themes` | The four built-in themes, dark/light modes and custom themes |
+| `ssh` | Work on a remote machine over SSH: `3mcode ssh user@host --dir ~/app`, with the TUI here and the agent there |
 | `faq` | Port conflicts, updating, the npm staging window, uninstalling |
 
 ## What is different from OpenCode
@@ -84,6 +85,7 @@ New here? `3mcode guide start` reads the built-in manual; a keyword finds a topi
 | Themes | OpenCode's catalogue | Four 3mcode accent themes (amber default) on top of the catalogue |
 | Provider setup | — | `3mcode setup` configures China-friendly providers (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow) in one step |
 | Session export | JSON only | JSON **and** Markdown (`3mcode session export --format markdown`) |
+| Remote work | `serve` on the other machine, a manual `ssh -L` and `OPENCODE_PASSWORD` by hand | `3mcode ssh user@host` opens the tunnel, starts the remote server and attaches the TUI in one command |
 
 Both tools can be installed side by side: 3mcode keeps its own database, service registration, credentials and configuration, and never talks to a running OpenCode service.
 
@@ -144,6 +146,7 @@ Inside the TUI the same list is under `Ctrl+P` → **Theme**. Custom themes stil
 3mcode setup [provider]      Connect a provider and pick a default model
 3mcode doctor                Check the environment: paths, config, service, providers, network
 3mcode guide [topic]         Read the built-in manual
+3mcode ssh [user@host]       Work on a remote machine over SSH: the TUI stays here, the agent runs there
 3mcode theme <name>          Switch theme; 3mcode theme list shows every theme
 3mcode trae context          Capture the TRAE deployment context (Windows)
 3mcode session export --format markdown <session>

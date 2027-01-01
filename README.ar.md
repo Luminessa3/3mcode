@@ -70,6 +70,7 @@ npm install -g @sam03/3mcode
 | `agents` | كيفية استخدام Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | أوامر CLI، وأوامر الشرطة المائلة في TUI، ومقاطع الإعداد الجاهزة للصق |
 | `themes` | السمات الأربع المدمجة، والوضعان الداكن/الفاتح، والسمات المخصصة |
+| `ssh` | العمل على جهاز بعيد عبر SSH: `3mcode ssh user@host --dir ~/app`، وواجهة TUI هنا والوكيل هناك |
 | `faq` | تعارض المنافذ، والتحديث، ونافذة نشر npm، وإلغاء التثبيت |
 
 ## ما يختلف عن OpenCode
@@ -84,6 +85,7 @@ npm install -g @sam03/3mcode
 | السمات | كتالوج OpenCode | أربع سمات مميزة لـ 3mcode (الافتراضية amber) فوق الكتالوج |
 | إعداد المزوّدين | — | يعدّ `3mcode setup` المزوّدين المناسبين للصين (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow) في خطوة واحدة |
 | تصدير الجلسات | JSON فقط | JSON **و** Markdown (`3mcode session export --format markdown`) |
+| العمل عن بُعد | `serve` على الجهاز الآخر، و`ssh -L` يدويًا، وتمرير `OPENCODE_PASSWORD` يدويًا | يفتح `3mcode ssh user@host` النفق ويشغّل الخادم البعيد ويُلحق واجهة TUI بأمر واحد |
 
 يمكن تثبيت الأداتين جنبًا إلى جنب: يحتفظ 3mcode بقاعدة بياناته وتسجيل خدمته وبيانات اعتماده وإعداده الخاصة به، ولا يتواصل أبدًا مع خدمة OpenCode قيد التشغيل.
 
@@ -144,6 +146,7 @@ npm install -g @sam03/3mcode
 3mcode setup [provider]      Connect a provider and pick a default model
 3mcode doctor                Check the environment: paths, config, service, providers, network
 3mcode guide [topic]         Read the built-in manual
+3mcode ssh [user@host]       Work on a remote machine over SSH: the TUI stays here, the agent runs there
 3mcode theme <name>          Switch theme; 3mcode theme list shows every theme
 3mcode trae context          Capture the TRAE deployment context (Windows)
 3mcode session export --format markdown <session>

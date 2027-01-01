@@ -70,6 +70,7 @@ Lần đầu sử dụng? `3mcode guide start` sẽ đọc sổ tay tích hợp;
 | `agents` | Cách dùng Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | Lệnh CLI, lệnh gạch chéo trong TUI và các đoạn cấu hình sẵn sàng dán |
 | `themes` | Bốn chủ đề tích hợp, chế độ tối/sáng và chủ đề tùy chỉnh |
+| `ssh` | Làm việc trên máy từ xa qua SSH: `3mcode ssh user@host --dir ~/app`, TUI ở đây còn tác nhân ở phía kia |
 | `faq` | Xung đột cổng, cập nhật, giai đoạn chờ trên npm, gỡ cài đặt |
 
 ## Khác biệt so với OpenCode
@@ -84,6 +85,7 @@ Lần đầu sử dụng? `3mcode guide start` sẽ đọc sổ tay tích hợp;
 | Chủ đề | Danh mục của OpenCode | Bốn chủ đề màu nhấn 3mcode (mặc định là hổ phách) bên cạnh danh mục |
 | Thiết lập nhà cung cấp | — | `3mcode setup` cấu hình các nhà cung cấp thân thiện với Trung Quốc (智谱, DeepSeek, Kimi, 千问, MiniMax, 火山方舟, SiliconFlow) trong một bước |
 | Xuất phiên | Chỉ JSON | JSON **và** Markdown (`3mcode session export --format markdown`) |
+| Làm việc từ xa | `serve` trên máy kia, `ssh -L` thủ công và `OPENCODE_PASSWORD` phải truyền bằng tay | `3mcode ssh user@host` mở đường hầm, khởi động máy chủ từ xa và kết nối TUI trong một lệnh duy nhất |
 
 Hai công cụ có thể cài song song: 3mcode giữ cơ sở dữ liệu, đăng ký dịch vụ, thông tin xác thực và cấu hình riêng, và không bao giờ nói chuyện với dịch vụ OpenCode đang chạy.
 
@@ -144,6 +146,7 @@ Trong TUI, cùng danh sách nằm dưới `Ctrl+P` → **Theme**. Chủ đề t�
 3mcode setup [provider]       Kết nối nhà cung cấp và chọn mô hình mặc định
 3mcode doctor                 Kiểm tra môi trường: đường dẫn, cấu hình, dịch vụ, nhà cung cấp, mạng
 3mcode guide [topic]          Đọc sổ tay tích hợp
+3mcode ssh [user@host]        Làm việc trên máy từ xa qua SSH: TUI vẫn ở đây, tác nhân chạy ở phía kia
 3mcode theme <name>           Chuyển chủ đề; 3mcode theme list hiển thị mọi chủ đề
 3mcode trae context           Thu thập ngữ cảnh triển khai TRAE (Windows)
 3mcode session export --format markdown <session>

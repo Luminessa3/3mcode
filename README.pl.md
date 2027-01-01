@@ -70,6 +70,7 @@ Pierwszy raz tutaj? `3mcode guide start` czyta wbudowany podręcznik; słowo klu
 | `agents` | Jak używać Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | Polecenia CLI, polecenia ukośnikowe TUI i gotowe fragmenty konfiguracji do wklejenia |
 | `themes` | Cztery wbudowane motywy, tryby ciemny/jasny i własne motywy |
+| `ssh` | Praca na zdalnej maszynie przez SSH: `3mcode ssh user@host --dir ~/app`, TUI tutaj, agent tam |
 | `faq` | Konflikty portów, aktualizacje, okno publikacji w npm, odinstalowanie |
 
 ## Czym różni się od OpenCode
@@ -84,6 +85,7 @@ Pierwszy raz tutaj? `3mcode guide start` czyta wbudowany podręcznik; słowo klu
 | Motywy | Katalog OpenCode | Cztery motywy akcentowe 3mcode (domyślnie amber) na katalogu |
 | Konfiguracja dostawców | — | `3mcode setup` konfiguruje dostawców przyjaznych Chinom (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow) w jednym kroku |
 | Eksport sesji | Tylko JSON | JSON **i** Markdown (`3mcode session export --format markdown`) |
+| Praca zdalna | `serve` na drugiej maszynie, ręczny `ssh -L` i `OPENCODE_PASSWORD` przekazywany ręcznie | `3mcode ssh user@host` otwiera tunel, uruchamia zdalny serwer i podłącza TUI jednym poleceniem |
 
 Oba narzędzia można zainstalować obok siebie: 3mcode utrzymuje własną bazę danych, rejestrację usługi, dane uwierzytelniające i konfigurację i nigdy nie komunikuje się z działającą usługą OpenCode.
 
@@ -144,6 +146,7 @@ W TUI ta sama lista znajduje się pod `Ctrl+P` → **Theme**. Własne motywy nad
 3mcode setup [provider]      Connect a provider and pick a default model
 3mcode doctor                Check the environment: paths, config, service, providers, network
 3mcode guide [topic]         Read the built-in manual
+3mcode ssh [user@host]       Work on a remote machine over SSH: the TUI stays here, the agent runs there
 3mcode theme <name>          Switch theme; 3mcode theme list shows every theme
 3mcode trae context          Capture the TRAE deployment context (Windows)
 3mcode session export --format markdown <session>

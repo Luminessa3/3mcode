@@ -70,6 +70,7 @@ Ny her? `3mcode guide start` leser den innebygde manualen; et nøkkelord finner 
 | `agents` | Hvordan du bruker Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | CLI-kommandoer, TUI-kommandobetegn og ferdige konfigurasjonsutdrag å lime inn |
 | `themes` | De fire innebygde temaene, mørk/lys modus og egendefinerte temaer |
+| `ssh` | Jobb på en ekstern maskin via SSH: `3mcode ssh user@host --dir ~/app`, med TUI-en her og agenten der |
 | `faq` | Portkonflikter, oppdatering, npms staging-vindu, avinstallering |
 
 ## Hva som er annerledes enn OpenCode
@@ -84,6 +85,7 @@ Ny her? `3mcode guide start` leser den innebygde manualen; et nøkkelord finner 
 | Temaer | OpenCodes katalog | Fire 3mcode-aksenttemaer (amber som standard) oppå katalogen |
 | Leverandørsoppsett | — | `3mcode setup` konfigurerer Kina-vennlige leverandører (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow) i ett trinn |
 | Sesjonseksport | Bare JSON | JSON **og** Markdown (`3mcode session export --format markdown`) |
+| Fjernarbeid | `serve` på den andre maskinen, en manuell `ssh -L` og `OPENCODE_PASSWORD` for hånd | `3mcode ssh user@host` åpner tunnelen, starter fjernserveren og kobler til TUI-en med én kommando |
 
 Begge verktøyene kan installeres side om side: 3mcode holder sin egen database, tjenesteregistrering, legitimasjon og konfigurasjon, og snakker aldri med en kjørende OpenCode-tjeneste.
 
@@ -144,6 +146,7 @@ I TUI-en ligger den samme listen under `Ctrl+P` → **Theme**. Egendefinerte tem
 3mcode setup [provider]       Koble til en leverandør og velg en standardmodell
 3mcode doctor                 Sjekk miljøet: stier, konfig, tjeneste, leverandører, nettverk
 3mcode guide [topic]          Les den innebygde manualen
+3mcode ssh [user@host]        Jobb på en ekstern maskin via SSH: TUI-en blir her, agenten kjører der
 3mcode theme <name>           Bytt tema; 3mcode theme list viser alle temaer
 3mcode trae context           Hent TRAE-distribusjonskonteksten (Windows)
 3mcode session export --format markdown <session>

@@ -70,6 +70,7 @@ Paquetes de plataforma: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, 
 | `agents` | Cómo usar Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | Comandos de CLI, comandos con barra de la TUI y fragmentos de configuración listos para pegar |
 | `themes` | Los cuatro temas integrados, modos claro/oscuro y temas personalizados |
+| `ssh` | Trabaja en una máquina remota por SSH: `3mcode ssh user@host --dir ~/app`, con la TUI aquí y el agente allí |
 | `faq` | Conflictos de puertos, actualización, la ventana de staging de npm, desinstalación |
 
 ## Qué se diferencia de OpenCode
@@ -84,6 +85,7 @@ Paquetes de plataforma: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, 
 | Temas | El catálogo de OpenCode | Cuatro temas de acento de 3mcode (ámbar por defecto) además del catálogo |
 | Configuración de proveedores | — | `3mcode setup` configura en un paso proveedores adaptados a China (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow) |
 | Exportación de sesión | solo JSON | JSON **y** Markdown (`3mcode session export --format markdown`) |
+| Trabajo remoto | `serve` en la otra máquina, un `ssh -L` manual y `OPENCODE_PASSWORD` a mano | `3mcode ssh user@host` abre el túnel, arranca el servidor remoto y conecta la TUI en un solo comando |
 
 Ambas herramientas pueden instalarse en paralelo: 3mcode mantiene su propia base de datos, registro de servicio, credenciales y configuración, y nunca se comunica con un servicio OpenCode en ejecución.
 
@@ -144,6 +146,7 @@ Dentro de la TUI, la misma lista está en `Ctrl+P` → **Theme**. Los temas pers
 3mcode setup [provider]      Conecta un proveedor y elige un modelo predeterminado
 3mcode doctor                Comprueba el entorno: rutas, configuración, servicio, proveedores, red
 3mcode guide [topic]         Lee el manual integrado
+3mcode ssh [user@host]       Trabaja en una máquina remota por SSH: la TUI se queda aquí, el agente se ejecuta allí
 3mcode theme <name>          Cambia de tema; 3mcode theme list muestra todos los temas
 3mcode trae context          Captura el contexto de despliegue de TRAE (Windows)
 3mcode session export --format markdown <session>

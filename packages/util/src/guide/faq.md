@@ -30,5 +30,8 @@ npm 刚发布后的几分钟里平台包还在同步。等几分钟重试就好�
 **AI 给的命令是 `opencode xxx`、配置路径是 `~/.config/opencode`**
 那是上游 OpenCode 的叫法。在 3mcode 里命令是 `3mcode`，全局配置目录是 `~/.config/3mcode`；让 AI 参考 `/guide` 里的内容即可。
 
+**想在服务器或另一台电脑上让 agent 干活**
+`3mcode ssh user@host --dir 目录`：在本机的 TUI 里工作，文件和命令都在远端执行，退出即清理。详见 `/guide ssh`。
+
 **怎么彻底卸载**
 `3mcode uninstall` 删除缓存并停止服务，然后用包管理器卸载（`npm uninstall -g @sam03/3mcode`）。配置、会话和凭据会保留在 `~/.config/3mcode` 和 `~/.local/share/3mcode`，想清干净手动删这两个目录。

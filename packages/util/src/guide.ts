@@ -7,6 +7,7 @@ import mcp from "./guide/mcp.md" with { type: "text" }
 import agents from "./guide/agents-guide.md" with { type: "text" }
 import commands from "./guide/commands.md" with { type: "text" }
 import start from "./guide/start.md" with { type: "text" }
+import ssh from "./guide/ssh.md" with { type: "text" }
 import traeDeploy from "./guide/trae-deploy.md" with { type: "text" }
 import themes from "./guide/themes.md" with { type: "text" }
 
@@ -29,6 +30,7 @@ export const topics: ReadonlyArray<Topic> = [
   { id: "agents", title: "Agent 用法", description: "Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI 怎么用", content: agents },
   { id: "commands", title: "命令速查", description: "CLI 命令、TUI 斜杠命令、常用配置片段", content: commands },
   { id: "themes", title: "主题配色", description: "四套内置主题、切换深浅模式、自定义", content: themes },
+  { id: "ssh", title: "远程开发（SSH）", description: "ssh 到远程机器（remote server）上工作：TUI 留在本机，agent 在远端", content: ssh },
   { id: "faq", title: "常见问题", description: "端口占用、更新、npm 同步窗口、卸载", content: faq },
 ]
 

@@ -70,6 +70,7 @@ npm install -g @sam03/3mcode
 | `agents` | 如何使用 Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | CLI 指令、TUI 斜線指令與可直接貼上的設定片段 |
 | `themes` | 四款內建主題、深色／淺色模式與自訂主題 |
+| `ssh` | 透過 SSH 在遠端機器上工作：`3mcode ssh user@host --dir ~/app`，TUI 在本機，agent 在遠端 |
 | `faq` | 連接埠衝突、更新、npm 發佈空窗期、解除安裝 |
 
 ## 與 OpenCode 的差異
@@ -84,6 +85,7 @@ npm install -g @sam03/3mcode
 | 主題 | OpenCode 的主題目錄 | 在目錄之上提供四款 3mcode 強調色主題（預設為琥珀色） |
 | 供應商設定 | — | `3mcode setup` 一步設定中國友善的供應商（智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow） |
 | 工作階段匯出 | 僅 JSON | JSON **與** Markdown（`3mcode session export --format markdown`） |
+| 遠端開發 | 在對方機器上 `serve`，手動 `ssh -L`，再手動傳 `OPENCODE_PASSWORD` | `3mcode ssh user@host` 一條指令建隧道、啟動遠端服務、附著 TUI |
 
 兩者可以並存安裝：3mcode 保有自己的資料庫、服務註冊、憑證與設定，且絕不會與執行中的 OpenCode 服務通訊。
 
@@ -144,6 +146,7 @@ npm install -g @sam03/3mcode
 3mcode setup [provider]       連接供應商並選擇預設模型
 3mcode doctor                 檢查環境：路徑、設定、服務、供應商、網路
 3mcode guide [topic]          閱讀內建手冊
+3mcode ssh [user@host]        透過 SSH 在遠端機器上工作：TUI 留在本機，agent 在遠端執行
 3mcode theme <name>           切換主題；3mcode theme list 顯示所有主題
 3mcode trae context           擷取 TRAE 部署環境脈絡（Windows）
 3mcode session export --format markdown <session>

@@ -70,6 +70,7 @@ npm install -g @sam03/3mcode
 | `agents` | Як користуватися Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | Команди CLI, слеш-команди TUI та готові фрагменти конфігурації |
 | `themes` | Чотири вбудовані теми, темний/світлий режими та власні теми |
+| `ssh` | Робота на віддаленій машині через SSH: `3mcode ssh user@host --dir ~/app`, TUI тут, агент там |
 | `faq` | Конфлікти портів, оновлення, вікно публікації в npm, видалення |
 
 ## Чим відрізняється від OpenCode
@@ -84,6 +85,7 @@ npm install -g @sam03/3mcode
 | Теми | Каталог OpenCode | Чотири акцентні теми 3mcode (типово amber) поверх каталогу |
 | Налаштування провайдерів | — | `3mcode setup` налаштовує провайдерів, зручних у Китаї (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow), за один крок |
 | Експорт сесій | Лише JSON | JSON **і** Markdown (`3mcode session export --format markdown`) |
+| Віддалена робота | `serve` на іншій машині, ручний `ssh -L` і `OPENCODE_PASSWORD`, переданий вручну | `3mcode ssh user@host` відкриває тунель, запускає віддалений сервер і підключає TUI однією командою |
 
 Обидва інструменти можна встановити поруч: 3mcode зберігає власну базу даних, реєстрацію служби, облікові дані та конфігурацію й ніколи не звертається до запущеної служби OpenCode.
 
@@ -144,6 +146,7 @@ MCP-сервер `trae-deploy` вбудовано (25 інструментів).
 3mcode setup [provider]      Connect a provider and pick a default model
 3mcode doctor                Check the environment: paths, config, service, providers, network
 3mcode guide [topic]         Read the built-in manual
+3mcode ssh [user@host]       Work on a remote machine over SSH: the TUI stays here, the agent runs there
 3mcode theme <name>          Switch theme; 3mcode theme list shows every theme
 3mcode trae context          Capture the TRAE deployment context (Windows)
 3mcode session export --format markdown <session>

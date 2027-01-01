@@ -70,6 +70,7 @@ Novi ste ovdje? `3mcode guide start` čita ugrađeni priručnik; ključna riječ
 | `agents` | Kako koristiti Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | CLI komande, TUI komande s kosom crtom i gotovi isječci konfiguracije za lijepljenje |
 | `themes` | Četiri ugrađene teme, tamni/svijetli načini i prilagođene teme |
+| `ssh` | Rad na udaljenoj mašini preko SSH-a: `3mcode ssh user@host --dir ~/app`, TUI ovdje, agent tamo |
 | `faq` | Konflikti portova, ažuriranje, npm staging prozor, deinstaliranje |
 
 ## Šta je drugačije od OpenCode
@@ -84,6 +85,7 @@ Novi ste ovdje? `3mcode guide start` čita ugrađeni priručnik; ključna riječ
 | Teme | OpenCode katalog | Četiri 3mcode accent teme (amber zadana) povrh kataloga |
 | Postavljanje provajdera | — | `3mcode setup` konfiguriše provajdere prilagođene Kini (智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow) u jednom koraku |
 | Izvoz sesije | Samo JSON | JSON **i** Markdown (`3mcode session export --format markdown`) |
+| Rad na daljinu | `serve` na drugoj mašini, ručni `ssh -L` i `OPENCODE_PASSWORD` prenesen ručno | `3mcode ssh user@host` otvara tunel, pokreće udaljeni server i povezuje TUI jednom komandom |
 
 Oba alata mogu se instalirati jedan pored drugog: 3mcode čuva svoju bazu podataka, registraciju servisa, kredencijale i konfiguraciju i nikada ne komunicira s pokrenutim OpenCode servisom.
 
@@ -144,6 +146,7 @@ Unutar TUI-ja ista lista je pod `Ctrl+P` → **Theme**. Prilagođene teme se i d
 3mcode setup [provider]       Poveži provajdera i izaberi zadani model
 3mcode doctor                 Provjeri okruženje: putanje, konfiguraciju, servis, provajdere, mrežu
 3mcode guide [topic]          Pročitaj ugrađeni priručnik
+3mcode ssh [user@host]        Radi na udaljenoj mašini preko SSH-a: TUI ostaje ovdje, agent se izvršava tamo
 3mcode theme <name>           Promijeni temu; 3mcode theme list prikazuje sve teme
 3mcode trae context           Snimi TRAE deploy kontekst (Windows)
 3mcode session export --format markdown <session>

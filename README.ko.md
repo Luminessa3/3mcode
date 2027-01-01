@@ -70,6 +70,7 @@ npm install -g @sam03/3mcode
 | `agents` | Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI 사용법 |
 | `commands` | CLI 명령, TUI 슬래시 명령 및 바로 붙여넣을 수 있는 설정 스니펫 |
 | `themes` | 네 가지 기본 테마, 다크/라이트 모드 및 사용자 지정 테마 |
+| `ssh` | SSH로 원격 머신에서 작업: `3mcode ssh user@host --dir ~/app`, TUI는 여기에, 에이전트는 원격에 |
 | `faq` | 포트 충돌, 업데이트, npm 스테이징 기간, 제거 |
 
 ## OpenCode와 다른 점
@@ -84,6 +85,7 @@ npm install -g @sam03/3mcode
 | 테마 | OpenCode의 카탈로그 | 카탈로그 위에 네 가지 3mcode 강조 테마(기본값 앰버) |
 | 공급자 설정 | — | `3mcode setup`이 중국 친화적 공급자(智谱, DeepSeek, Kimi, 千问, MiniMax, 火山方舟, SiliconFlow)를 한 번에 설정 |
 | 세션 내보내기 | JSON만 | JSON **및** Markdown (`3mcode session export --format markdown`) |
+| 원격 작업 | 다른 머신에서 `serve` 실행, 수동 `ssh -L` 및 `OPENCODE_PASSWORD` 직접 전달 | `3mcode ssh user@host` 한 명령으로 터널을 열고 원격 서버를 시작해 TUI를 연결 |
 
 두 도구는 나란히 설치할 수 있습니다: 3mcode는 자체 데이터베이스, 서비스 등록, 자격 증명, 설정을 유지하며 실행 중인 OpenCode 서비스와는 통신하지 않습니다.
 
@@ -144,6 +146,7 @@ TUI 안에서는 같은 목록이 `Ctrl+P` → **Theme** 아래에 있습니다.
 3mcode setup [provider]       공급자 연결 및 기본 모델 선택
 3mcode doctor                 환경 검사: 경로, 설정, 서비스, 공급자, 네트워크
 3mcode guide [topic]          내장 설명서 읽기
+3mcode ssh [user@host]        SSH로 원격 머신에서 작업: TUI는 여기 그대로, 에이전트는 원격에서 실행
 3mcode theme <name>           테마 전환; 3mcode theme list로 모든 테마 표시
 3mcode trae context           TRAE 배포 컨텍스트 캡처 (Windows)
 3mcode session export --format markdown <session>
