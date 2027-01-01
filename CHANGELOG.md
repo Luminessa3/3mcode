@@ -2,7 +2,44 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
-## Unreleased
+## v1.1.15 — 2027-01-01
+
+Automated sync with OpenCode `2.7.0` (ef21470304): 29 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- ef21470304 feat(core): calibrate token estimation by script and model family (#78080)
+- 9e070f8592 feat(desktop): stop displaying read tool images in timeline (#78068)
+- 02b2f38ce0 docs(site): clarify Blood tls dep and http.Client.Reactor services (#78053)
+- df6c3ad415 docs(site): unify AI package docs with language selector and Blood (#77903)
+- 46f7fb1a70 refactor(ai-blood): hide internal codecs and add minimal ai.codec (#78044)
+- 82eb0068d1 docs: credit issue authors with Co-authored-by trailer (#78050)
+- 486ea72137 feat(ai-blood): add http.Client media, embedding, decision, and extraction APIs (#78038)
+- 3db07df1e5 fix(ai-rs): fail with Authentication on empty Bedrock and Vertex api_key (#78047)
+- 13bb9af2db feat(ai-blood): upgrade to Blood 0.0.30 and add http.Client text API (#78032)
+- 2b4ea78721 refactor(ai-blood): move CI check steps into scripts/ci.sh (#78018)
+- b6804b404b feat(util): respect standard OTEL exporter environment variables (#78034)
+- 94decdac07 fix(cli-rs): align device and pair behavior with TypeScript (#77848)
+- 3b084f35ea fix(cli-rs): offer model selection when Go is active without an eligible model (#77593)
+- 60e02b41e0 fix(core): strip inherited OTEL_* env vars from child processes (#78028)
+- b31b0ab048 fix(cli-rs): keep sidebar preference when closing narrow overlay (#78015)
+- 66eac82408 fix(cli-rs): keep CLI commands alive on SIGUSR2 (#78014)
+- 13d664e032 fix(core): settle resumed execute calls before resuming sessions (#78039)
+- d397bea269 feat(desktop): render generate and classify tools natively (#78031)
+- df103b047f fix(core): swap idle REPL tool tables in place (#78035)
+- 3d07215ad0 fix(util): decode OTLP headers and strip trailing endpoint slash (#78020)
+- 297acd6a5e fix(core): give each REPL cell its own tool set (#70211)
+- 611adcff1a fix(core): avoid error spans when persistent PTY daemon is absent (#78021)
+- 99776426d0 fix(core): skip tracing idle video-generation KV poll (#78019)
+- 08f1ce4332 fix(desktop): apply verified web sign-in to signed-out page server (#77998)
+- 29067cba0f fix(desktop): show error and retry when loading an integration fails (#77995)
+- 2d1bd21124 fix(core): honor moved repository URL for push watches (#72177)
+- 2ecef5d18e fix(server): tighten artifact view site check and skip cold location boot (#77976)
+- 1a22971a45 fix(tui): keep the sidebar preference when closing the narrow overlay (#77803)
+- c2a7035b68 fix(cli): keep serve and run alive on SIGUSR2 (#77893)
+
+</details>
+
 
 - **`3mcode ssh` 的保存密码只交给目标机，重连后照常再填。** v1.1.13 起会自动填入 Bitvise .tlp 里保存的密码，但有两处疏漏：用 `-J` 经跳板机连接时，跳板机的密码提示先到，保存的密码被发给了跳板机；连接被服务器断开或端口冲突而重试时，新起的 ssh 进程不再拿到保存的密码（终端里要手输，非终端下直接 `Permission denied`）。现在保存的密码只回答 ssh 中写明「用户@主机」的那条密码提示，每个 ssh 进程至多自动填一次，密码错了就回到手动输入，不会连错三次被服务器封地址；有跳板机时，不写明账号的提示（如键盘交互验证码）一律手动输入。源码方式在 Windows 上运行时，辅助程序一次只能传一行提示，首次确认主机指纹的提示只剩第一行，界面会注明指纹未显示；npm 安装的编译版提示完整，不受影响。新增 `packages/cli/test/ssh.test.ts`，已纳入 CI。
 
