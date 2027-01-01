@@ -56,14 +56,14 @@ export const executable = Effect.fn("cli.ssh.executable")(function* () {
 
 export const connect = Effect.fn("cli.ssh.connect")(function* (target: Target) {
   const ssh = yield* executable()
-  const saved = target.password
-  const askpass = saved === undefined ? undefined : yield* Effect.promise(() => askpassFor(saved))
+  const askpass = yield* Effect.promise(() => askpassFor(target))
   const attempts = Effect.gen(function* () {
     let detail: string | undefined
     for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
       const remotePort = randomPort()
       const localPort = yield* freePort
       const password = randomBytes(32).toString("base64url")
+      askpass?.arm()
       const proc = Bun.spawn([...argv(ssh, target, localPort, remotePort)], {
         // The session's stdin is a pipe so the terminal stays free for the client that attaches later.
         stdin: "pipe",
@@ -105,23 +105,20 @@ export const connect = Effect.fn("cli.ssh.connect")(function* (target: Target) {
 
 type Askpass = {
   readonly env: Record<string, string>
+  /** Hands the saved password to the next ssh process to start; each one asks for it again. */
+  readonly arm: () => void
   readonly close: () => Promise<void>
 }
 
-// Only enabled when a profile carries a password, so plain hosts keep ssh's own terminal prompts. The saved password
-// answers the first password prompt; anything else still goes to the terminal as it would without a helper.
-async function askpassFor(saved: string): Promise<Askpass | undefined> {
+// Only a target with a saved password gets a helper, so plain hosts keep ssh's own terminal prompts.
+async function askpassFor(target: Target): Promise<Askpass | undefined> {
+  const password = target.password
+  if (password === undefined) return undefined
+  const saved = savedPassword(target)
   let helper: Awaited<ReturnType<typeof askpassHelper>> | undefined
   try {
     helper = await askpassHelper()
-    let used = false
-    const listener = await listenAskpass(async (prompt) => {
-      if (!used && !prompt.confirm && /password/i.test(prompt.text)) {
-        used = true
-        return saved
-      }
-      return terminal(prompt)
-    })
+    const listener = await listenAskpass((prompt) => (saved.answers(prompt) ? password : terminal(prompt)))
     return {
       env: {
         SSH_ASKPASS: helper.path,
@@ -131,6 +128,7 @@ async function askpassFor(saved: string): Promise<Askpass | undefined> {
         OPENCODE_SSH_ASKPASS_PORT: String(listener.port),
         OPENCODE_SSH_ASKPASS_TOKEN: listener.token,
       },
+      arm: saved.arm,
       close: async () => {
         await listener.close().catch(() => {})
         await helper?.cleanup().catch(() => {})
@@ -142,11 +140,43 @@ async function askpassFor(saved: string): Promise<Askpass | undefined> {
   }
 }
 
+/**
+ * Whether the saved password of `target` answers a prompt, as the askpass helper delivers it. ssh names the account
+ * it asks for, and a jump host is reached by a second ssh process sharing the helper that asks for the jump account
+ * first, so the password only goes to a prompt naming this one. A prompt that names no account, such as a
+ * keyboard-interactive one, qualifies only while there is no jump host to mistake it for. Each ssh process gets the
+ * password once: a wrong one is then retyped by hand instead of being sent until the server locks this address out.
+ */
+export function savedPassword(target: Target) {
+  const account = /^([^@]+)@(.+)$/.exec(target.host)
+  const own = account === null ? undefined : `${account[1]}@${account[2]}'s password: `
+  let armed = true
+  return {
+    answers: (prompt: Prompt) => {
+      const named = own !== undefined && prompt.text.startsWith(own)
+      if (armed && !prompt.confirm && (named || (target.jump === undefined && /password/i.test(prompt.text)))) {
+        armed = false
+        return true
+      }
+      return false
+    },
+    arm: () => {
+      armed = true
+    },
+  }
+}
+
+// Asks at the terminal, as ssh itself would without a helper.
 async function terminal(prompt: Prompt): Promise<string | null> {
   const message = prompt.text.trim()
   if (!message || !process.stdin.isTTY || !process.stdout.isTTY) return null
-  const yesNo = prompt.confirm || /\(yes\/no|type ['"]?yes['"]?,\s*['"]?no/i.test(message)
-  const answer = yesNo ? await text({ message }) : await askPassword({ message })
+  const hostKey = /authenticity of host/i.test(message)
+  const yesNo = prompt.confirm || /\(yes\/no|type ['"]?yes['"]?,\s*['"]?no/i.test(message) || hostKey
+  // The helper of a source checkout on Windows carries a single line of each prompt, and ssh's host key question
+  // spans four; its fingerprint is in the lines that do not arrive.
+  const asked =
+    hostKey && !/\(yes\/no/i.test(message) ? `${message} (yes/no; the key fingerprint did not reach this prompt)` : message
+  const answer = yesNo ? await text({ message: asked }) : await askPassword({ message })
   if (isCancel(answer)) return null
   return typeof answer === "string" ? answer : null
 }

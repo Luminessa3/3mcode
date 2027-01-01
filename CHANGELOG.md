@@ -2,6 +2,10 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## Unreleased
+
+- **`3mcode ssh` 的保存密码只交给目标机，重连后照常再填。** v1.1.13 起会自动填入 Bitvise .tlp 里保存的密码，但有两处疏漏：用 `-J` 经跳板机连接时，跳板机的密码提示先到，保存的密码被发给了跳板机；连接被服务器断开或端口冲突而重试时，新起的 ssh 进程不再拿到保存的密码（终端里要手输，非终端下直接 `Permission denied`）。现在保存的密码只回答 ssh 中写明「用户@主机」的那条密码提示，每个 ssh 进程至多自动填一次，密码错了就回到手动输入，不会连错三次被服务器封地址；有跳板机时，不写明账号的提示（如键盘交互验证码）一律手动输入。源码方式在 Windows 上运行时，辅助程序一次只能传一行提示，首次确认主机指纹的提示只剩第一行，界面会注明指纹未显示；npm 安装的编译版提示完整，不受影响。新增 `packages/cli/test/ssh.test.ts`，已纳入 CI。
+
 ## v1.1.14 — 2027-01-01
 
 Automated sync with OpenCode `2.7.0` (473cf45d58): 2 upstream commits merged. 3mcode's own changes are in the entries below.
