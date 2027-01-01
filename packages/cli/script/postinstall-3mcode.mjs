@@ -22,8 +22,12 @@ const arch =
   platform === "windows" && nodeArch === "x64" && process.env.PROCESSOR_IDENTIFIER?.startsWith("ARM")
     ? "arm64"
     : nodeArch
-// Windows cannot spawn npm's .cmd shim directly, so reuse the npm CLI that runs this script.
-const npm = process.env.npm_execpath?.endsWith("npm-cli.js") ? [process.execPath, process.env.npm_execpath] : ["npm"]
+// Windows cannot spawn npm's .cmd shim directly, so reuse the npm CLI that runs this script. Under pnpm, yarn or
+// bun that is their own CLI, so fall back to the npm CLI installed next to the runtime before the bare command.
+const npmCli = process.env.npm_execpath?.endsWith("npm-cli.js")
+  ? process.env.npm_execpath
+  : path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js")
+const npm = process.env.npm_execpath?.endsWith("npm-cli.js") || fs.existsSync(npmCli) ? [process.execPath, npmCli] : ["npm"]
 const sourceBinary = platform === "windows" ? `${command}.exe` : command
 // The launcher (bin/3mcode.cjs) runs this copy first so the Node hop is skipped once the link exists.
 const targetBinary = path.resolve(directory, "bin", sourceBinary)

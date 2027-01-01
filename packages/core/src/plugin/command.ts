@@ -8,6 +8,7 @@ import { Guide } from "@opencode/util/guide"
 import { Location } from "../location.js"
 import { Mcp } from "../mcp/index.js"
 import PROMPT_INITIALIZE from "./command/initialize.txt"
+import PROMPT_PLAN from "./command/plan.txt"
 import PROMPT_REVIEW from "./command/review.txt"
 
 export const Plugin = define({
@@ -30,7 +31,7 @@ export const Plugin = define({
     yield* ctx.command.transform((editor) => {
       editor.add({
         name: "guide",
-        description: "3mcode 使用说明 [start|trae-deploy|agents|commands|themes|faq]",
+        description: "3mcode 使用说明 [start|config|mcp|trae-deploy|agents|commands|themes|faq]，也可以直接问问题",
         execute: (input) =>
           ctx.session
             .prompt({
@@ -43,6 +44,7 @@ export const Plugin = define({
       })
       for (const [name, description, template] of [
         ["init", "guided AGENTS.md setup", PROMPT_INITIALIZE],
+        ["plan", "先出方案再动手：调研、列出步骤/风险/验证方式，等你确认 [需求]", PROMPT_PLAN],
         ["review", "review changes [commit|branch|pr], defaults to uncommitted", PROMPT_REVIEW],
       ] as const) {
         editor.add({

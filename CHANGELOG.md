@@ -2,6 +2,18 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## Unreleased
+
+
+- **新增 Plan 与 Security 两个 agent**：`Plan` 只读，先调研代码、把只有你能决定的问题用 `question` 问清，再给出分步计划（改哪些文件、风险、每步怎么验证），批准前不动手；`Security` 只做安全审查，只报真正可利用的问题（注入、越权、密钥泄露、SSRF、依赖漏洞），每条带利用路径和修法。两者都能用 `Tab` 切换或 `@plan` / `@security` 调用。`Deploy` 和 `Commit` 现在也能用 `@deploy` / `@commit` 在别的 agent 里调用，与手册描述一致。
+- **新命令 `/plan <需求>`**：不切 agent 也能先走一遍规划流程——调研、列步骤与风险、等你确认后再实施。内置 `opencode` skill 和 `report` skill 前置了一段 3mcode 说明：模型会按 `3mcode` 命令和 `~/.config/3mcode` 路径作答，并优先查阅内置中文手册，问题反馈指向 3mcode 仓库。
+- **内置手册扩充**：新增 `config`（`opencode.json` 在哪、谁覆盖谁、权限规则、用 Markdown 自定义 agent / 命令 / skill）和 `mcp`（怎么加、怎么传 key、连不上怎么排错）两个主题；`3mcode guide 部署`、`/guide 配置` 这类关键词现在能直接命中主题，找不到时给出「你可能想找」；`/guide <问题>` 不匹配主题时会把问题原样交给 agent，而不是只回一个目录。`commands` 补全了全部斜杠命令和 PowerShell 下导出会话的注意事项，`faq` 补充了端口按平台不同、权限免确认等条目。
+- **`3mcode theme <名字> --mode <模式>` 不再崩溃**：之前两次 `modify()` 合并进同一次 `applyEdits()`，在 `{}`、旧版字符串或 CRLF 配置上抛出 `Overlapping edit`，在空文件上还会写出损坏的 JSON 导致整个全局配置被丢弃；现在逐步应用，三种情况实测都写出合法配置。
+- **`3mcode setup --key` 不再写入日志**：启动日志的脱敏列表补上 `--key`，日志里只保留 `<redacted>`。
+- **`3mcode doctor` 修正**：Git Bash 的查找路径少算了一层目录（默认安装下会误报「只找到 WSL bash」），现在按 Git for Windows 的各种布局查找，并识别 Store 版的 WSL shim；带 UTF-8 BOM 的配置文件会直接提示「另存为 UTF-8 无 BOM」而不是晦涩的 `parse error 1 at offset 0`。
+- **品牌残留清理（53 处）**：用户会照抄的坏命令全部改为 `3mcode`——更新成功提示、`service set port/env` 用法错误、`pair` 的全部输出、`models` 错误提示、`stats` 标题、ACP 的登录命令与 agent 名称；权限对话框占位符、OAuth 回调页、崩溃页（问题上报指向 Luminessa3/3mcode）、`/init` 提示词等不再显示 OpenCode。mini TUI 未配置主题时回退到 `3mcode-amber` 而不是 `opencode`。
+- **其它修复**：`guide/agents.md` 改名为 `agents-guide.md`，避免在大小写不敏感的文件系统上被当作 `AGENTS.md` 注入为项目指令；`guide.ts` 补上 `.md` 的类型声明，`packages/cli` 的 typecheck 不再报 6 个 TS2307；SIGHUP 测试改用 `3M OIcoder` 标题，`app-lifecycle.test.tsx` 在 Windows 上 48/48 通过；Markdown 导出不再把流式工具输入二次转义，内容里的 ``` 也不会提前关闭代码块；`trae context` 保留 `ReadProcessMemory` 部分读取到的字节；postinstall 在 pnpm / yarn 下回退到 Node 自带的 npm CLI；`packages/cli/test/service.test.ts` 里十几处仍指向 `opencode` 数据 / 配置 / 日志目录的路径改为 `3mcode`，该文件此前有 12 个用例在等待注册文件时超时，现在 31/31 通过。
+
 ## v1.1.6 — 2026-12-31
 
 

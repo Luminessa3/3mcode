@@ -54,7 +54,7 @@ npm install -g @sam03/3mcode
 
 플랫폼 패키지: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. 래퍼가 내 컴퓨터에 맞는 것을 선택합니다. `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode`, `yarn global add @sam03/3mcode`도 작동합니다. 이 패키지에 스코프가 붙은 것은 npm 이름 심사에서 스코프 없는 `3mcode`가 `code`와 너무 비슷하다며 거부했기 때문이며, 실제로 입력하는 명령은 여전히 `3mcode`입니다. npm 11과 pnpm 10은 바이너리를 연결하는 postinstall을 실행하기 전에 먼저 묻습니다 — 어느 쪽이든 명령은 작동하며, 연결은 Node 시작을 한 번 줄여 줄 뿐입니다.
 
-처음이신가요? `3mcode guide start`가 내장 설명서를 읽어 줍니다. TUI에서는 `/guide <topic>`으로 에이전트가 주제별로 안내해 줍니다.
+처음이신가요? `3mcode guide start`가 내장 설명서를 읽어 주고 키워드로도 주제를 찾아 주며(`3mcode guide 部署`), TUI에서는 `/guide <topic>`으로 에이전트가 주제별로 안내해 주고 `/guide <question>`은 사용법 질문에 바로 답해 줍니다.
 
 ```bash
 3mcode guide                 # 모든 주제 나열
@@ -64,8 +64,10 @@ npm install -g @sam03/3mcode
 | 주제 | 다루는 내용 |
 | --- | --- |
 | `start` | 설치, 모델 선택, 기본 탐색 및 일반 명령 |
+| `config` | `opencode.json`: 파일 위치와 우선순위, 권한 규칙, Markdown으로 작성하는 사용자 지정 에이전트와 명령 |
+| `mcp` | MCP 서버 추가, `{env:VAR}`로 키 전달, 문제 해결 |
 | `trae-deploy` | TRAE 원클릭 배포: 런타임 컨텍스트 캡처, 배포, 흔한 오류 |
-| `agents` | Build / Deploy / Commit / Review / Debug / Test / Docs / OI 사용법 |
+| `agents` | Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI 사용법 |
 | `commands` | CLI 명령, TUI 슬래시 명령 및 바로 붙여넣을 수 있는 설정 스니펫 |
 | `themes` | 네 가지 기본 테마, 다크/라이트 모드 및 사용자 지정 테마 |
 | `faq` | 포트 충돌, 업데이트, npm 스테이징 기간, 제거 |
@@ -87,14 +89,16 @@ npm install -g @sam03/3mcode
 
 ## 에이전트
 
-Tab 키로 기본 에이전트를 전환하며, `@name`으로 어느 에이전트든 서브에이전트로 호출할 수 있습니다.
+Tab 키로 기본 에이전트를 전환하며, `@name`으로 어느 에이전트든 서브에이전트로 호출할 수 있고, `/plan <request>`는 현재 에이전트에서 계획 흐름을 실행해 사용자가 승인한 뒤에만 구현합니다.
 
 | 에이전트 | 역할 |
 | --- | --- |
 | **Build** | 기본값. 사용자의 권한 아래에서 도구를 실행합니다. |
+| **Plan** | 읽기 전용. 코드를 탐색하고 사용자만 결정할 수 있는 것을 물은 뒤, 변경 전에 단계, 파일, 위험 요소와 각 단계를 검증하는 방법을 나열합니다. |
 | **Deploy** | 내장 `trae-deploy` MCP를 통해 TRAE 원클릭 호스팅에 배포하고, 처음 사용하는 사용자를 설정 과정으로 안내합니다. |
 | **Commit** | 논리적 변경 하나당 커밋 하나, 커밋 메시지는 저장소 자체 스타일을 따릅니다. 절대 푸시하지 않습니다. |
 | **Review** | diff, 파일 또는 PR에 대한 읽기 전용 리뷰: `file:line`과 수정안이 포함된 우선순위별 발견 사항. |
+| **Security** | 읽기 전용 보안 리뷰: 실제로 악용 가능한 문제(인젝션, 인가, 비밀값 노출, SSRF, 의존성)만 다루며, 각 항목에 공격 경로와 수정안을 제시합니다. |
 | **Debug** | 버그를 재현하고, 가설을 검증하고, 원인을 고치고, 수정을 입증합니다. |
 | **Test** | 저장소의 테스트 러너와 관례에 맞춰 테스트를 작성하며, 깨진 테스트를 숨기지 않고 복구합니다. |
 | **Docs** | 코드와 저장소 언어에 맞는 README, JSDoc, CHANGELOG 내용. |

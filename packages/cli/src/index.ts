@@ -45,12 +45,12 @@ if (process.env.OPENCODE_SSH_ASKPASS_PORT) {
 let terminated = false
 
 // `service set <key> <value>` and `service set env <name> <value>` carry secrets such as the password or a provider
-// key, and so do the values of `--answer`, `--header`, `--env` and `--data`; keep values out of the logged
-// arguments. Flags and their values may come first, so find the pair anywhere. URLs keep only their scheme, host and path.
+// key, and so do the values of `--answer`, `--header`, `--env`, `--data` and `setup --key`; keep values out of the
+// logged arguments. Flags and their values may come first, so find the pair anywhere. URLs keep only their scheme, host and path.
 const args = process.argv.slice(2)
 const set = args.findIndex((arg, index) => arg === "service" && args[index + 1] === "set")
 const kept = set === -1 ? args.length : set + (args[set + 2] === "env" ? 4 : 3)
-const secret = ["--answer", "--header", "--env", "--data", "-H", "-d", "--H", "--d"]
+const secret = ["--answer", "--header", "--env", "--data", "--key", "-H", "-d", "--H", "--d"]
 const urls = ["--url", "--server"]
 const loggedUrl = (url: string) => url.replace(/\?.*$/s, "?<redacted>").replace(/^((?:[^/?]*:\/\/)?)[^/?]*@/, "$1")
 const loggedArgs = args.map((arg, index) => {

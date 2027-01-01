@@ -54,7 +54,7 @@ npm install -g @sam03/3mcode
 
 Platformski paketi: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. Omotač bira onaj koji odgovara vašoj mašini; `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode` i `yarn global add @sam03/3mcode` također rade. Paket ima scope jer je npm-ova provjera imena odbila unscoped `3mcode` kao previše blizak `code`; komanda koju kucate je i dalje `3mcode`. npm 11 i pnpm 10 pitaju prije pokretanja postinstall koji povezuje binarni fajl — komanda radi u svakom slučaju, veza samo štedi jedno Node pokretanje.
 
-Novi ste ovdje? `3mcode guide start` čita ugrađeni priručnik; u TUI-ju, `/guide <tema>` pušta agenta da vas provede kroz temu.
+Novi ste ovdje? `3mcode guide start` čita ugrađeni priručnik; ključna riječ pronalazi temu (`3mcode guide 部署`); u TUI-ju, `/guide <tema>` pušta agenta da vas provede kroz temu, a `/guide <pitanje>` direktno odgovara na pitanje "kako da…".
 
 ```bash
 3mcode guide                 # navedi sve teme
@@ -64,8 +64,10 @@ Novi ste ovdje? `3mcode guide start` čita ugrađeni priručnik; u TUI-ju, `/gui
 | Tema | Šta pokriva |
 | --- | --- |
 | `start` | Instaliranje, izbor modela, osnovna navigacija i uobičajene komande |
+| `config` | `opencode.json`: gdje se nalaze datoteke i koja pobjeđuje, pravila dozvola, prilagođeni agenti i komande u Markdownu |
+| `mcp` | Dodavanje MCP servera, prosljeđivanje ključeva putem `{env:VAR}`, otklanjanje problema |
 | `trae-deploy` | TRAE deploy jednim klikom: hvatanje runtime konteksta, deploy, česte greške |
-| `agents` | Kako koristiti Build / Deploy / Commit / Review / Debug / Test / Docs / OI |
+| `agents` | Kako koristiti Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | CLI komande, TUI komande s kosom crtom i gotovi isječci konfiguracije za lijepljenje |
 | `themes` | Četiri ugrađene teme, tamni/svijetli načini i prilagođene teme |
 | `faq` | Konflikti portova, ažuriranje, npm staging prozor, deinstaliranje |
@@ -87,14 +89,16 @@ Oba alata mogu se instalirati jedan pored drugog: 3mcode čuva svoju bazu podata
 
 ## Agenti
 
-Tab mijenja između primarnih agenata; `@ime` poziva bilo kojeg od njih kao podagenta.
+Tab mijenja između primarnih agenata; `@ime` poziva bilo kojeg od njih kao podagenta; `/plan <zahtjev>` pokreće proces planiranja u trenutnom agentu i implementira tek nakon vašeg odobrenja.
 
 | Agent | Šta radi |
 | --- | --- |
 | **Build** | Zadani. Izvršava alate u okviru vaših dozvola. |
+| **Plan** | Samo za čitanje. Istražuje kod, pita ono što samo vi možete odlučiti i navodi korake, datoteke, rizike i način provjere svakog koraka prije nego što se išta promijeni. |
 | **Deploy** | Deployuje na TRAE hosting jednim klikom kroz ugrađeni `trae-deploy` MCP i vodi korisnika koji prvi put koristi kroz postavljanje. |
 | **Commit** | Jedan commit po logičkoj promjeni, poruka u stilu samog repozitorija. Nikada ne pushuje. |
 | **Review** | Pregled diffa, fajlova ili PR-a samo za čitanje: rangirani nalazi s `file:line` i popravkom. |
+| **Security** | Sigurnosni pregled samo za čitanje: samo iskoristivi nalazi (injekcija, autorizacija, tajne, SSRF, zavisnosti), svaki sa putanjom napada i popravkom. |
 | **Debug** | Reprodukuje bug, testira hipoteze, popravlja uzrok, dokazuje popravku. |
 | **Test** | Piše testove prema runneru i konvencijama repozitorija; popravlja pokvarene bez njihovog skrivanja. |
 | **Docs** | Sadržaj README-a, JSDoc-a i CHANGELOG-a koji odgovara kodu i jeziku repozitorija. |

@@ -54,7 +54,7 @@ npm install -g @sam03/3mcode
 
 Paquetes de plataforma: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. El wrapper elige el que coincide con tu máquina; `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode` y `yarn global add @sam03/3mcode` también funcionan. El paquete tiene scope porque la revisión de nombres de npm rechazó un `3mcode` sin scope por ser demasiado parecido a `code`; el comando que escribes sigue siendo `3mcode`. npm 11 y pnpm 10 preguntan antes de ejecutar el postinstall que enlaza el binario — el comando funciona de ambos modos, el enlace solo ahorra un arranque de Node.
 
-¿Nuevo por aquí? `3mcode guide start` lee el manual integrado; en la TUI, `/guide <topic>` hace que el agente te guíe por un tema.
+¿Nuevo por aquí? `3mcode guide start` lee el manual integrado; una palabra clave encuentra un tema (`3mcode guide 部署`); en la TUI, `/guide <topic>` hace que el agente te guíe por un tema, y `/guide <question>` responde directamente a una pregunta de cómo hacer algo.
 
 ```bash
 3mcode guide                 # listar todos los temas
@@ -64,8 +64,10 @@ Paquetes de plataforma: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, 
 | Tema | Contenido |
 | --- | --- |
 | `start` | Instalación, elección de modelo, navegación básica y comandos habituales |
+| `config` | `opencode.json`: dónde viven los archivos y cuál gana, reglas de permisos, agentes y comandos personalizados en Markdown |
+| `mcp` | Añadir servidores MCP, pasar claves con `{env:VAR}`, resolución de problemas |
 | `trae-deploy` | Despliegue en un clic de TRAE: captura del contexto de ejecución, despliegue, errores comunes |
-| `agents` | Cómo usar Build / Deploy / Commit / Review / Debug / Test / Docs / OI |
+| `agents` | Cómo usar Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | Comandos de CLI, comandos con barra de la TUI y fragmentos de configuración listos para pegar |
 | `themes` | Los cuatro temas integrados, modos claro/oscuro y temas personalizados |
 | `faq` | Conflictos de puertos, actualización, la ventana de staging de npm, desinstalación |
@@ -87,14 +89,16 @@ Ambas herramientas pueden instalarse en paralelo: 3mcode mantiene su propia base
 
 ## Agentes
 
-Tab alterna entre los agentes principales; `@name` invoca a cualquiera de ellos como subagente.
+Tab alterna entre los agentes principales; `@name` invoca a cualquiera de ellos como subagente; `/plan <request>` ejecuta el flujo de planificación en el agente actual y solo implementa después de que lo apruebes.
 
 | Agente | Qué hace |
 | --- | --- |
 | **Build** | Predeterminado. Ejecuta herramientas según tus permisos. |
+| **Plan** | Solo lectura. Explora el código, pregunta lo que solo tú puedes decidir y enumera pasos, archivos, riesgos y cómo verificar cada paso antes de que cambie nada. |
 | **Deploy** | Despliega en el hosting en un clic de TRAE mediante el MCP `trae-deploy` integrado y guía a un usuario primerizo en la configuración. |
 | **Commit** | Un commit por cambio lógico, con un mensaje en el estilo propio del repositorio. Nunca hace push. |
 | **Review** | Revisión de solo lectura de un diff, archivos o una PR: hallazgos ordenados por prioridad con `file:line` y una corrección. |
+| **Security** | Revisión de seguridad de solo lectura: solo hallazgos explotables (inyección, autorización, secretos, SSRF, dependencias), cada uno con la ruta de ataque y una corrección. |
 | **Debug** | Reproduce un error, prueba hipótesis, corrige la causa y demuestra la corrección. |
 | **Test** | Escribe pruebas con el runner y las convenciones del repositorio; repara pruebas rotas sin ocultarlas. |
 | **Docs** | Contenido de README, JSDoc y CHANGELOG que coincide con el código y el idioma del repositorio. |

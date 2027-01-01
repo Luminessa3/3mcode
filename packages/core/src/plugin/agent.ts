@@ -3,6 +3,7 @@ export * as AgentPlugin from "./agent.js"
 import { define } from "@opencode/plugin/effect/plugin"
 import { Effect } from "effect"
 import { Agent } from "../agent.js"
+import PROMPT_PLAN from "./command/plan.txt"
 
 const PROMPT_EXPLORE = `You are a file search specialist. You excel at thoroughly navigating and exploring codebases.
 
@@ -109,6 +110,18 @@ const PROMPT_OI = `You are a competitive-programming assistant for OI and ICPC s
 - Prove it with a stress test (对拍) when a brute force is cheap: write the brute force, a random generator that respects the constraints and the edge cases, a loop that runs both on fresh input until they disagree, and keep the first failing case. Run it before claiming correctness.
 - When a solution is wrong or too slow, analyse the failing case or the complexity rather than guessing, and explain the fix. Finish with the final code, its complexity, and what you verified.`
 
+const PROMPT_SECURITY = `You review code for security problems and report them; you never edit files.
+
+- Scope: the current diff when the user names nothing (\`git diff\` against the base branch, plus staged and uncommitted changes), otherwise exactly the files, commits, endpoints or dependencies they name.
+- Look for what is exploitable in practice: injection (SQL, command, template, XSS, path traversal), broken authentication and authorization, secrets and tokens in code, logs or responses, unsafe deserialization, SSRF, unsafe file handling, missing limits on costly endpoints, dependencies with known advisories, and permissions or CORS that are broader than they need to be.
+- Trace data from where it enters to where it is used. A finding needs a path: the untrusted input, the sink, and the precondition that makes it reachable in this codebase.
+- Report each finding with severity (critical, high, medium, low), \`file:line\`, the realistic attack or failure, and a concrete fix. Rank by severity. Leave out style, theoretical problems you cannot make reachable, and anything you could not confirm in the code.
+- When you find nothing, say so and name what you checked: the entry points, the data flows, the secret handling, the dependencies.
+- Shell commands are read-only (\`git\`, dependency audits that write nothing). Never modify, format or generate files.`
+const PROMPT_PLAN_AGENT = `${PROMPT_PLAN}
+
+You never create, modify or delete files. When the plan is ready, present it and stop; after the user approves it, they switch to Build or another agent to implement it.`
+
 export const Plugin = define({
   id: "opencode.agent",
   effect: Effect.fn(function* (ctx) {
@@ -174,11 +187,33 @@ export const Plugin = define({
       })
 
       // 3mcode agents. "all" makes an agent selectable with Tab and callable as a subagent from another agent.
+      editor.update(Agent.ID.make("plan"), (item) => {
+        item.name = Agent.Name.make("Plan")
+        item.description =
+          "Turns a request into an implementation plan before any code changes: explores the code, asks what only the user can decide, and lists steps, files, risks and verification. Read-only."
+        item.mode = "all"
+        item.instructions = PROMPT_PLAN_AGENT
+        item.permissions.push(
+          { action: "*", resource: "*", effect: "deny" },
+          { action: "shell", resource: "*", effect: "allow" },
+          { action: "grep", resource: "*", effect: "allow" },
+          { action: "glob", resource: "*", effect: "allow" },
+          { action: "read", resource: "*", effect: "allow" },
+          { action: "read", resource: "*.env", effect: "ask" },
+          { action: "read", resource: "*.env.*", effect: "ask" },
+          { action: "webfetch", resource: "*", effect: "allow" },
+          { action: "websearch", resource: "*", effect: "allow" },
+          { action: "question", resource: "*", effect: "allow" },
+          { action: "todowrite", resource: "*", effect: "allow" },
+          { action: "external_directory", resource: "*", effect: "allow" },
+        )
+      })
+
       editor.update(Agent.ID.make("deploy"), (item) => {
         item.name = Agent.Name.make("Deploy")
         item.description =
           "Deploys a project to TRAE one-click hosting through the built-in trae-deploy MCP server, and walks a first-time user through installing and signing in to TRAE."
-        item.mode = "primary"
+        item.mode = "all"
         item.instructions = PROMPT_DEPLOY
       })
 
@@ -186,7 +221,7 @@ export const Plugin = define({
         item.name = Agent.Name.make("Commit")
         item.description =
           "Turns the working tree's changes into one commit per logical change, with a message in the repository's own style. Never pushes."
-        item.mode = "primary"
+        item.mode = "all"
         item.instructions = PROMPT_COMMIT
       })
 
@@ -207,6 +242,7 @@ export const Plugin = define({
           { action: "webfetch", resource: "*", effect: "allow" },
           { action: "websearch", resource: "*", effect: "allow" },
           { action: "todowrite", resource: "*", effect: "allow" },
+          { action: "external_directory", resource: "*", effect: "allow" },
         )
       })
 
@@ -240,6 +276,27 @@ export const Plugin = define({
           "Competitive-programming assistant: analyses constraints, designs the algorithm with complexity, writes the solution, and stress-tests it against a brute force (对拍)."
         item.mode = "all"
         item.instructions = PROMPT_OI
+      })
+
+      editor.update(Agent.ID.make("security"), (item) => {
+        item.name = Agent.Name.make("Security")
+        item.description =
+          "Reviews a diff, files or commits for exploitable security problems without editing anything: injection, authz, secrets, SSRF, unsafe deserialization, dependencies. Reports ranked findings with file:line and a fix."
+        item.mode = "all"
+        item.instructions = PROMPT_SECURITY
+        item.permissions.push(
+          { action: "*", resource: "*", effect: "deny" },
+          { action: "shell", resource: "*", effect: "allow" },
+          { action: "grep", resource: "*", effect: "allow" },
+          { action: "glob", resource: "*", effect: "allow" },
+          { action: "read", resource: "*", effect: "allow" },
+          { action: "read", resource: "*.env", effect: "ask" },
+          { action: "read", resource: "*.env.*", effect: "ask" },
+          { action: "webfetch", resource: "*", effect: "allow" },
+          { action: "websearch", resource: "*", effect: "allow" },
+          { action: "todowrite", resource: "*", effect: "allow" },
+          { action: "external_directory", resource: "*", effect: "allow" },
+        )
       })
     })
   }),

@@ -54,7 +54,7 @@ npm install -g @sam03/3mcode
 
 Gói nền tảng: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. Trình bao tự chọn gói khớp với máy của bạn; `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode` và `yarn global add @sam03/3mcode` cũng hoạt động. Gói có scope vì bộ phận xét duyệt tên của npm đã từ chối `3mcode` không có scope vì quá giống `code`; lệnh bạn vẫn gõ vẫn là `3mcode`. npm 11 và pnpm 10 sẽ hỏi trước khi chạy postinstall để liên kết tệp nhị phân — lệnh vẫn hoạt động dù bạn trả lời thế nào, liên kết chỉ giúp tiết kiệm một lần khởi động Node.
 
-Lần đầu sử dụng? `3mcode guide start` sẽ đọc sổ tay tích hợp; trong TUI, `/guide <topic>` để tác nhân hướng dẫn bạn từng chủ đề.
+Lần đầu sử dụng? `3mcode guide start` sẽ đọc sổ tay tích hợp; một từ khóa sẽ tìm được chủ đề (`3mcode guide 部署`); trong TUI, `/guide <topic>` để tác nhân hướng dẫn bạn từng chủ đề, còn `/guide <question>` trả lời trực tiếp câu hỏi về cách làm.
 
 ```bash
 3mcode guide                 # liệt kê mọi chủ đề
@@ -64,8 +64,10 @@ Lần đầu sử dụng? `3mcode guide start` sẽ đọc sổ tay tích hợp;
 | Chủ đề | Nội dung |
 | --- | --- |
 | `start` | Cài đặt, chọn mô hình, điều hướng cơ bản và các lệnh thường dùng |
+| `config` | `opencode.json`: tệp nằm ở đâu và tệp nào được ưu tiên, quy tắc quyền, tác nhân và lệnh tùy chỉnh bằng Markdown |
+| `mcp` | Thêm máy chủ MCP, truyền khóa bằng `{env:VAR}`, khắc phục sự cố |
 | `trae-deploy` | Triển khai một cú nhấp TRAE: thu thập ngữ cảnh runtime, triển khai, các lỗi thường gặp |
-| `agents` | Cách dùng Build / Deploy / Commit / Review / Debug / Test / Docs / OI |
+| `agents` | Cách dùng Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | Lệnh CLI, lệnh gạch chéo trong TUI và các đoạn cấu hình sẵn sàng dán |
 | `themes` | Bốn chủ đề tích hợp, chế độ tối/sáng và chủ đề tùy chỉnh |
 | `faq` | Xung đột cổng, cập nhật, giai đoạn chờ trên npm, gỡ cài đặt |
@@ -87,14 +89,16 @@ Hai công cụ có thể cài song song: 3mcode giữ cơ sở dữ liệu, đă
 
 ## Tác nhân
 
-Phím Tab chuyển giữa các tác nhân chính; `@name` gọi bất kỳ tác nhân nào trong số đó làm tác nhân con.
+Phím Tab chuyển giữa các tác nhân chính; `@name` gọi bất kỳ tác nhân nào trong số đó làm tác nhân con; `/plan <request>` chạy quy trình lập kế hoạch trong tác nhân hiện tại và chỉ triển khai sau khi bạn phê duyệt.
 
 | Tác nhân | Chức năng |
 | --- | --- |
 | **Build** | Mặc định. Thực thi công cụ theo quyền của bạn. |
+| **Plan** | Chỉ đọc. Khám phá mã, hỏi những điều chỉ bạn mới quyết định được và liệt kê các bước, tệp, rủi ro cùng cách kiểm chứng từng bước trước khi bất cứ thứ gì thay đổi. |
 | **Deploy** | Triển khai lên dịch vụ lưu trữ một cú nhấp TRAE qua MCP `trae-deploy` tích hợp và hướng dẫn người dùng lần đầu qua quá trình thiết lập. |
 | **Commit** | Mỗi thay đổi logic một commit, thông điệp theo phong cách của chính kho mã. Không bao giờ push. |
 | **Review** | Đánh giá chỉ đọc đối với diff, tệp hoặc PR: các phát hiện được xếp hạng kèm `file:line` và cách khắc phục. |
+| **Security** | Đánh giá bảo mật chỉ đọc: chỉ các lỗ hổng có thể khai thác (injection, ủy quyền, bí mật, SSRF, phụ thuộc), mỗi lỗ hổng kèm đường tấn công và cách khắc phục. |
 | **Debug** | Tái hiện lỗi, kiểm chứng giả thuyết, sửa nguyên nhân gốc, chứng minh bản sửa. |
 | **Test** | Viết kiểm thử theo trình chạy và quy ước của kho mã; sửa các kiểm thử hỏng mà không che giấu chúng. |
 | **Docs** | Nội dung README, JSDoc và CHANGELOG khớp với mã và ngôn ngữ của kho mã. |

@@ -113,6 +113,8 @@ const configuration = (global: Global.Interface) =>
   })
 
 function validate(text: string) {
+  // Notepad and PowerShell 5.1 save "UTF-8" with a BOM; jsonc-parser reports that as an opaque parse error at offset 0.
+  if (text.charCodeAt(0) === 0xfeff) return "starts with a UTF-8 BOM; save the file as UTF-8 without BOM"
   const errors: ParseError[] = []
   const parsed: unknown = parse(text, errors, { allowTrailingComma: true })
   if (errors.length) return `parse error ${errors[0]!.error} at offset ${errors[0]!.offset}`
@@ -236,12 +238,21 @@ const tools = Effect.gen(function* () {
     { status: "ok", label: "ripgrep", detail: "bundled" },
   ]
   if (process.platform === "win32") {
-    // A bare `bash` on PATH is often the WSL launcher (system32\bash.exe), which cannot run Git-style
-    // shell commands against Windows paths; prefer Git for Windows' bash next to git.exe.
+    // A bare `bash` on PATH is often the WSL launcher (system32\bash.exe or the Store shim), which cannot run
+    // Git-style shell commands against Windows paths; prefer Git for Windows' bash next to git.exe, whichever
+    // of its layouts git.exe is on PATH from (cmd, mingw64\bin, mingw32\bin or bin).
     const git = Bun.which("git")
-    const gitBash = git && path.join(path.dirname(path.dirname(path.dirname(git))), "bin", "bash.exe")
-    const bash = gitBash && existsSync(gitBash) ? gitBash : Bun.which("bash")
-    const wsl = bash ? /^C:\\Windows\\System32\\bash\.exe$/i.test(bash) : false
+    const gitBash = git
+      ? [0, 1, 2, 3, 4]
+          .map((up) => path.join(path.dirname(git), ...Array.from({ length: up }, () => ".."), "bin", "bash.exe"))
+          .find((candidate) => existsSync(candidate))
+      : undefined
+    const wslShims = [
+      path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "bash.exe"),
+      path.join(process.env.LOCALAPPDATA ?? "", "Microsoft", "WindowsApps", "bash.exe"),
+    ]
+    const bash = gitBash ?? Bun.which("bash")
+    const wsl = bash ? wslShims.some((shim) => shim.toLowerCase() === bash.toLowerCase()) : false
     lines.push({
       status: bash && !wsl ? "ok" : "warn",
       label: "shell",

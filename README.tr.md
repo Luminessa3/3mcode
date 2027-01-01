@@ -54,7 +54,7 @@ npm install -g @sam03/3mcode
 
 Platform paketleri: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. Sarmalayıcı makinenize uyanı seçer; `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode` ve `yarn global add @sam03/3mcode` da çalışır. Paket kapsamlıdır (scoped) çünkü npm'in ad incelemesi kapsamsız `3mcode` adını `code` adına fazla yakın bularak reddetti; yine de yazdığınız komut `3mcode` olarak kalır. npm 11 ve pnpm 10, ikili dosyayı bağlayan postinstall'ı çalıştırmadan önce sorar — komut her iki durumda da çalışır, bağlantı yalnızca bir Node başlatmasını tasarruf ettirir.
 
-Buraya yeni mi geldiniz? `3mcode guide start` yerleşik kılavuzu okur; TUI'de `/guide <topic>` ajanın sizi bir konu boyunca yönlendirmesini sağlar.
+Buraya yeni mi geldiniz? `3mcode guide start` yerleşik kılavuzu okur; bir anahtar kelime konu bulur (`3mcode guide 部署`); TUI'de `/guide <topic>` ajanın sizi bir konu boyunca yönlendirmesini sağlar, `/guide <question>` ise bir "nasıl yapılır" sorusuna doğrudan yanıt verir.
 
 ```bash
 3mcode guide                 # tüm konuları listele
@@ -64,8 +64,10 @@ Buraya yeni mi geldiniz? `3mcode guide start` yerleşik kılavuzu okur; TUI'de `
 | Konu | Neyi kapsar |
 | --- | --- |
 | `start` | Kurulum, model seçimi, temel gezinme ve yaygın komutlar |
+| `config` | `opencode.json`: dosyaların nerede bulunduğu ve hangisinin geçerli olduğu, izin kuralları, Markdown ile özel ajanlar ve komutlar |
+| `mcp` | MCP sunucuları ekleme, anahtarları `{env:VAR}` ile iletme, sorun giderme |
 | `trae-deploy` | TRAE tek tıkla dağıtım: çalışma zamanı bağlamını yakalama, dağıtma, yaygın hatalar |
-| `agents` | Build / Deploy / Commit / Review / Debug / Test / Docs / OI nasıl kullanılır |
+| `agents` | Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI nasıl kullanılır |
 | `commands` | CLI komutları, TUI eğik çizgi komutları ve yapıştırmaya hazır yapılandırma parçacıkları |
 | `themes` | Dört yerleşik tema, koyu/açık modlar ve özel temalar |
 | `faq` | Bağlantı noktası çakışmaları, güncelleme, npm yayın penceresi, kaldırma |
@@ -87,14 +89,16 @@ Her iki araç yan yana kurulabilir: 3mcode kendi veritabanını, hizmet kaydın�
 
 ## Ajanlar
 
-`Tab` birincil ajanlar arasında geçiş yapar; `@name` herhangi birini alt ajan olarak çağırır.
+`Tab` birincil ajanlar arasında geçiş yapar; `@name` herhangi birini alt ajan olarak çağırır; `/plan <request>` mevcut ajan içinde planlama akışını çalıştırır ve yalnızca siz onayladıktan sonra uygulamaya geçer.
 
 | Ajan | Ne yapar |
 | --- | --- |
 | **Build** | Varsayılan. Araçları izinleriniz dahilinde çalıştırır. |
+| **Plan** | Salt okunur. Kodu keşfeder, yalnızca sizin karar verebileceğiniz şeyleri sorar ve herhangi bir şey değişmeden önce adımları, dosyaları, riskleri ve her adımın nasıl doğrulanacağını listeler. |
 | **Deploy** | Yerleşik `trae-deploy` MCP'si üzerinden TRAE tek tıkla barındırmaya dağıtır ve ilk kez kullanan bir kullanıcıyı kurulum boyunca yönlendirir. |
 | **Commit** | Mantıksal değişiklik başına bir commit, ileti deponun kendi üslubunda. Asla push etmez. |
 | **Review** | Diff, dosya veya PR'ın salt okunur incelemesi: `file:line` ve düzeltme içeren, önem sırasına göre bulgular. |
+| **Security** | Salt okunur güvenlik incelemesi: yalnızca istismar edilebilir bulgular (enjeksiyon, yetkilendirme, sırlar, SSRF, bağımlılıklar), her biri saldırı yolu ve düzeltmesiyle birlikte. |
 | **Debug** | Hatayı yeniden üretir, hipotezleri test eder, nedeni düzeltir ve düzeltmenin işe yaradığını kanıtlar. |
 | **Test** | Testleri deponun çalıştırıcısına ve geleneklerine uygun yazar; bozuk testleri gizlemeden onarır. |
 | **Docs** | Kodla ve deponun diliyle uyumlu README, JSDoc ve CHANGELOG içeriği. |

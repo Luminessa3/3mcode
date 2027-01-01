@@ -23,6 +23,20 @@ export const OpencodeContent = opencodeContent
 export const ReportContent = reportContent
 export const TraeDeployContent = traeDeployContent
 
+// The bundled OpenCode manual and the report guide describe upstream. This note goes in front of both so the model
+// translates them for this fork instead of handing users `opencode` commands and `~/.config/opencode` paths.
+const FORK_NOTE = [
+  "## 3mcode first",
+  "",
+  "This harness is 3M OIcoder (`3mcode`), a fork of OpenCode. Everything below describes upstream OpenCode; apply these substitutions:",
+  "- The command is `3mcode`, not `opencode`: `3mcode run`, `3mcode mcp add`, `3mcode service status`, and so on.",
+  "- The global config directory is `~/.config/3mcode` (CLI preferences in `~/.config/3mcode/cli.json`, server config in `~/.config/3mcode/opencode.json`) and logs are under `~/.local/share/3mcode/log/`. Project-level `opencode.json` and `.opencode/` are unchanged.",
+  "- The default theme is `3mcode-amber` and the terminal title prefix is `3MC |`.",
+  "- Built-in extras: Chinese providers through `3mcode setup`, the TRAE one-click deploy MCP server and its `trae-deploy` skill, and the agents Build, Plan, Deploy, Commit, Review, Security, Debug, Test, Docs and OI.",
+  "- The authoritative manual is built in and written in Chinese: run `3mcode guide <topic>` (topics: start, config, mcp, trae-deploy, agents, commands, themes, faq) and answer from it, in the user's language, before falling back to the upstream pages below.",
+  "- Report 3mcode problems at https://github.com/Luminessa3/3mcode/issues with the output of `3mcode --version`; file upstream only when the problem reproduces with stock OpenCode.",
+  "",
+].join("\n")
 export const OpencodeDescription =
   "Use this skill for any question about OpenCode itself, including how OpenCode works, using or configuring it, migrating from V1 to V2, troubleshooting it, developing plugins or integrations, using the OpenCode SDK, clients, server, or API, and contributing to the OpenCode codebase. Also use it for OpenCode agents, commands, skills, tools, permissions, MCP servers, providers, models, themes, keybinds, formatters, the CLI, TUI, desktop app, and web app."
 const REPORT_DESCRIPTION =
@@ -57,7 +71,7 @@ export const Plugin = define({
           name: Skill.Name.make("OpenCode"),
           description: OpencodeDescription,
           path: AbsolutePath.make("skill://opencode/SKILL.md"),
-          content: api ? OpencodeContent.replace("## [Client]", `${apiContent}\n## [Client]`) : OpencodeContent,
+          content: FORK_NOTE + (api ? OpencodeContent.replace("## [Client]", `${apiContent}\n## [Client]`) : OpencodeContent),
         }),
         api ? files : undefined,
       )
@@ -91,13 +105,14 @@ const reportContentWithDiagnostics = Effect.fn("SkillPlugin.reportContentWithDia
   const emulated =
     process.platform === "win32" && os.arch() === "x64" && process.env.PROCESSOR_IDENTIFIER?.startsWith("ARM")
   return [
+    FORK_NOTE,
     ReportContent,
     "",
     "## Runtime Diagnostics Snapshot",
     "",
     "These values were captured when the built-in report skill was registered. Verify them before publishing.",
     "",
-    `- opencode version: ${app.version}`,
+    `- 3mcode version: ${app.version}`,
     `- install/channel: ${app.channel}`,
     `- OS: ${os.type()} ${os.release()} (${os.platform()} ${os.arch()}${emulated ? ", emulated on ARM64" : ""})`,
     `- Terminal: ${terminal()}`,

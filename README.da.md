@@ -54,7 +54,7 @@ npm install -g @sam03/3mcode
 
 Platformspakker: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. Wrapperen vælger den, der passer til din maskine; `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode` og `yarn global add @sam03/3mcode` virker også. Pakken har scope, fordi npms navnegodkendelse afviste et uscopet `3mcode` som for tæt på `code`; kommandoen, du skriver, er stadig `3mcode`. npm 11 og pnpm 10 spørger, før de kører postinstall, der linker binæren — kommandoen virker under alle omstændigheder, linket sparer blot én Node-opstart.
 
-Ny her? `3mcode guide start` læser den indbyggede manual; i TUI'en lader `/guide <emne>` agenten guide dig gennem et emne.
+Ny her? `3mcode guide start` læser den indbyggede manual; et nøgleord finder et emne (`3mcode guide 部署`); i TUI'en lader `/guide <emne>` agenten guide dig gennem et emne, og `/guide <spørgsmål>` besvarer direkte et spørgsmål om, hvordan noget gøres.
 
 ```bash
 3mcode guide                 # vis alle emner
@@ -64,8 +64,10 @@ Ny her? `3mcode guide start` læser den indbyggede manual; i TUI'en lader `/guid
 | Emne | Hvad den dækker |
 | --- | --- |
 | `start` | Installation, valg af model, grundlæggende navigation og almindelige kommandoer |
+| `config` | `opencode.json`: hvor filerne ligger, og hvilken der vinder, regler for tilladelser, egne agenter og kommandoer i Markdown |
+| `mcp` | Tilføj MCP-servere, send nøgler med `{env:VAR}`, fejlfinding |
 | `trae-deploy` | TRAE ét-kliks-udrulning: indsamling af runtime-konteksten, udrulning, almindelige fejl |
-| `agents` | Sådan bruger du Build / Deploy / Commit / Review / Debug / Test / Docs / OI |
+| `agents` | Sådan bruger du Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | CLI-kommandoer, TUI-skråstrekskommandoer og konfigurationsuddrag, der er klar til at indsætte |
 | `themes` | De fire indbyggede temaer, mørk/lys tilstand og tilpassede temaer |
 | `faq` | Portkonflikter, opdatering, npms staging-vindue, afinstallation |
@@ -87,14 +89,16 @@ Begge værktøjer kan installeres side om side: 3mcode holder sin egen database,
 
 ## Agenter
 
-Tab skifter mellem primæragenterne; `@navn` kalder enhver af dem som underagent.
+Tab skifter mellem primæragenterne; `@navn` kalder enhver af dem som underagent; `/plan <anmodning>` kører planlægningsflowet i den aktuelle agent og implementerer først, når du godkender.
 
 | Agent | Hvad den gør |
 | --- | --- |
 | **Build** | Standard. Udfører værktøjer inden for dine tilladelser. |
+| **Plan** | Skrivebeskyttet. Udforsker koden, spørger om det, kun du kan beslutte, og oplister trin, filer, risici og hvordan hvert trin verificeres, før noget ændres. |
 | **Deploy** | Udruller til TRAE ét-kliks-hosting via den indbyggede `trae-deploy` MCP og guider en førstegangsbruger gennem opsætningen. |
 | **Commit** | Én commit pr. logisk ændring, med besked i repositoryets egen stil. Pusher aldrig. |
 | **Review** | Skrivebeskyttet gennemgang af en diff, filer eller PR: rangerede fund med `file:line` og en rettelse. |
+| **Security** | Skrivebeskyttet sikkerhedsgennemgang: kun udnyttelige fund (injection, autorisering, hemmeligheder, SSRF, afhængigheder), hvert med angrebsstien og en rettelse. |
 | **Debug** | Reproducerer en fejl, tester hypoteser, retter årsagen, beviser rettelsen. |
 | **Test** | Skriver tests med repositoryets runner og konventioner; reparerer ødelagte tests uden at skjule dem. |
 | **Docs** | README-, JSDoc- og CHANGELOG-indhold, der matcher koden og repositoryets sprog. |

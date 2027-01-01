@@ -54,7 +54,7 @@ npm install -g @sam03/3mcode
 
 平台套件：`windows-x64`、`linux-x64`、`linux-arm64`、`macos-x64`、`macos-arm64`。包裝器會挑選與你電腦相符的版本；`pnpm add -g @sam03/3mcode`、`bun install -g @sam03/3mcode` 和 `yarn global add @sam03/3mcode` 也都能用。這個套件之所以加上作用域，是因為 npm 的名稱審查駁回了不帶作用域的 `3mcode`，認為它與 `code` 太接近；你實際輸入的指令仍然是 `3mcode`。npm 11 與 pnpm 10 在執行連結執行檔的 postinstall 前會先詢問——不論如何指令都能運作，該連結只是省下一次 Node 啟動。
 
-第一次使用？`3mcode guide start` 會帶你閱讀內建手冊；在 TUI 中，`/guide <topic>` 會讓代理逐步引導你了解某個主題。
+第一次使用？`3mcode guide start` 會帶你閱讀內建手冊，打關鍵字也能找到主題（`3mcode guide 部署`）；在 TUI 中，`/guide <topic>` 會讓代理逐步引導你了解某個主題，`/guide <question>` 則直接回答怎麼做的問題。
 
 ```bash
 3mcode guide                 # 列出所有主題
@@ -64,8 +64,10 @@ npm install -g @sam03/3mcode
 | 主題 | 涵蓋內容 |
 | --- | --- |
 | `start` | 安裝、選擇模型、基本操作與常用指令 |
+| `config` | `opencode.json`：檔案放在哪、哪個優先生效、權限規則、用 Markdown 自訂代理與指令 |
+| `mcp` | 新增 MCP 伺服器、用 `{env:VAR}` 傳遞金鑰、疑難排解 |
 | `trae-deploy` | TRAE 一鍵部署：擷取執行階段環境脈絡、部署、常見錯誤 |
-| `agents` | 如何使用 Build / Deploy / Commit / Review / Debug / Test / Docs / OI |
+| `agents` | 如何使用 Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | CLI 指令、TUI 斜線指令與可直接貼上的設定片段 |
 | `themes` | 四款內建主題、深色／淺色模式與自訂主題 |
 | `faq` | 連接埠衝突、更新、npm 發佈空窗期、解除安裝 |
@@ -87,14 +89,16 @@ npm install -g @sam03/3mcode
 
 ## 代理
 
-按 Tab 可在主要代理之間切換；`@name` 可將其中任一代理呼叫為子代理。
+按 Tab 可在主要代理之間切換；`@name` 可將其中任一代理呼叫為子代理；`/plan <request>` 會在目前的代理中執行規劃流程，等你核准後才會動手實作。
 
 | 代理 | 功能 |
 | --- | --- |
 | **Build** | 預設。依你的權限執行工具。 |
+| **Plan** | 唯讀。探索程式碼，問你只有你能決定的問題，並在變更任何東西之前列出步驟、檔案、風險以及每一步的驗證方式。 |
 | **Deploy** | 透過內建的 `trae-deploy` MCP 部署至 TRAE 一鍵託管，並引導初次使用的使用者完成設定。 |
 | **Commit** | 每個邏輯變更一個提交，訊息遵循儲存庫本身的風格。絕不推送。 |
 | **Review** | 唯讀審查 diff、檔案或 PR：依優先順序排列的發現，附上 `file:line` 與修正方式。 |
+| **Security** | 唯讀安全審查：只列出真正可利用的問題（注入、越權、金鑰外洩、SSRF、依賴漏洞），每一項都附上攻擊路徑與修正方式。 |
 | **Debug** | 重現錯誤、驗證假設、修正根本原因、證明修正有效。 |
 | **Test** | 依儲存庫的測試執行器與慣例撰寫測試；修復損壞的測試而不加以掩蓋。 |
 | **Docs** | 與程式碼及儲存庫語言一致的 README、JSDoc 與 CHANGELOG 內容。 |

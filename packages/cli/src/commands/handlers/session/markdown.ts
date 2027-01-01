@@ -105,14 +105,15 @@ function assistant(message: Extract<SessionMessageInfo, { type: "assistant" }>) 
 function tool(content: SessionMessageAssistantTool) {
   const state = content.state
   const lines = [`**Tool: \`${content.name}\` ${status(state)}**`]
-  const input = JSON.stringify(state.input)
-  if (input && input !== "{}") lines.push("", "```json", truncate(input, INPUT_LIMIT), "```")
+  // A streaming call's input is already the partial JSON text; stringifying it again would quote and escape it.
+  const input = typeof state.input === "string" ? state.input : JSON.stringify(state.input)
+  if (input && input !== "{}") lines.push("", ...fence(truncate(input, INPUT_LIMIT), "json"))
   if (state.status === "error") lines.push("", `Error: ${state.error.message}`)
   if (state.status === "completed") {
     const output = state.content
       .map((item) => (item.type === "text" ? item.text : `[${item.type}: ${item.name ?? item.uri}]`))
       .join("\n")
-    if (output) lines.push("", "```", truncate(output, OUTPUT_LIMIT), "```")
+    if (output) lines.push("", ...fence(truncate(output, OUTPUT_LIMIT)))
   }
   lines.push("")
   return lines
@@ -132,9 +133,9 @@ function status(state: SessionMessageAssistantTool["state"]) {
 }
 
 function shell(message: Extract<SessionMessageInfo, { type: "shell" }>) {
-  const lines = [`## Shell ${message.status}`.trimEnd(), "", "```sh", message.command, "```"]
+  const lines = [`## Shell ${message.status}`.trimEnd(), "", ...fence(message.command, "sh")]
   if (message.exit !== undefined) lines.push("", `_exit ${message.exit}_`)
-  if (message.output) lines.push("", "```", truncate(message.output.output, OUTPUT_LIMIT), "```")
+  if (message.output) lines.push("", ...fence(truncate(message.output.output, OUTPUT_LIMIT)))
   return lines
 }
 
@@ -147,6 +148,13 @@ function compaction(message: Extract<SessionMessageInfo, { type: "compaction" }>
     "",
     "</details>",
   ]
+}
+
+// A fence one backtick longer than any run in the content, so tool output containing ``` cannot close it early.
+function fence(content: string, lang = "") {
+  const longest = Math.max(3, ...(content.match(/`{3,}/g) ?? []).map((run) => run.length + 1))
+  const marker = "`".repeat(longest)
+  return [`${marker}${lang}`, content, marker]
 }
 
 function truncate(text: string, limit: number) {

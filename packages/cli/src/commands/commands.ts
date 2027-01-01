@@ -161,10 +161,10 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       },
     }),
     Spec.make("guide", {
-      description: "Read the built-in 3mcode guide (start, trae-deploy, agents, commands, themes, faq)",
+      description: "Read the built-in 3mcode guide (start, config, mcp, trae-deploy, agents, commands, themes, faq)",
       params: {
         topic: Argument.String("topic").pipe(
-          Argument.withDescription("Topic id or title; omit to list every topic"),
+          Argument.withDescription("Topic id, title or keyword such as 部署; omit to list every topic"),
           Argument.optional,
         ),
       },

@@ -74,9 +74,19 @@ function readPointer(lib: Native, handle: bigint, address: bigint): bigint | und
 
 /** Reads `buffer.length` bytes at `address`; true only when every byte arrived. */
 function read(lib: Native, handle: bigint, address: bigint, buffer: Buffer) {
+  return readCount(lib, handle, address, buffer) === buffer.length
+}
+
+/**
+ * How many bytes of `buffer` were read. A range that runs into an uncommitted page fails after a partial copy and
+ * reports what did arrive (page-sized, so always whole UTF-16 units); `count` stays zero when nothing did.
+ */
+function readCount(lib: Native, handle: bigint, address: bigint, buffer: Buffer) {
   const count = Buffer.alloc(8)
   const ok = lib.ReadProcessMemory(handle, address, buffer, BigInt(buffer.length), count)
-  return Boolean(ok) && count.readBigUInt64LE(0) === BigInt(buffer.length)
+  if (ok) return buffer.length
+  const got = Number(count.readBigUInt64LE(0))
+  return got > 0 && got <= buffer.length ? got : 0
 }
 
 // UTF-16 `NAME=value` entries separated by NUL, ended by an empty entry. Chunks are read until that shows up.
@@ -84,11 +94,14 @@ function readBlock(lib: Native, handle: bigint, address: bigint): Record<string,
   const bytes: Buffer[] = []
   for (let offset = 0n; offset < MAX_ENV_BYTES; offset += BigInt(CHUNK)) {
     const chunk = Buffer.alloc(CHUNK)
-    if (!read(lib, handle, address + offset, chunk)) break
-    bytes.push(chunk)
+    const got = readCount(lib, handle, address + offset, chunk)
+    // Keep a partial chunk: the environment may end where the process's committed memory does.
+    if (got === 0) break
+    bytes.push(chunk.subarray(0, got))
     const text = Buffer.concat(bytes).toString("utf16le")
     const end = text.indexOf("\0\0")
     if (end !== -1) return parse(text.slice(0, end))
+    if (got < CHUNK) break
   }
   return bytes.length ? parse(Buffer.concat(bytes).toString("utf16le")) : undefined
 }

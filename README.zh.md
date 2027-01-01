@@ -54,7 +54,7 @@ npm install -g @sam03/3mcode
 
 平台包覆盖 `windows-x64`、`linux-x64`、`linux-arm64`、`macos-x64`、`macos-arm64`，安装器会自动选择当前平台；`pnpm add -g @sam03/3mcode`、`bun install -g @sam03/3mcode`、`yarn global add @sam03/3mcode` 同样可用。包名带 `@sam03/` 是因为 npm 审核认为未加范围的 `3mcode` 与 `code` 过于接近；你要输入的命令仍然是 `3mcode`。npm 11 和 pnpm 10 会询问是否执行 postinstall 来链接二进制文件——不执行也能用，链接只是省去一次 Node 启动。
 
-新手？`3mcode guide start` 阅读内置手册；在 TUI 里用 `/guide <主题>` 让 agent 带你过一遍。
+新手？`3mcode guide start` 阅读内置手册，写关键词也能找到主题（`3mcode guide 部署`）；在 TUI 里用 `/guide <主题>` 让 agent 带你过一遍，`/guide <问题>` 则直接回答怎么用的问题。
 
 ```bash
 3mcode guide                 # 列出所有主题
@@ -64,8 +64,10 @@ npm install -g @sam03/3mcode
 | 主题 | 内容 |
 | --- | --- |
 | `start` | 安装、选择模型、基本操作与常用命令 |
+| `config` | `opencode.json`：文件在哪、谁覆盖谁、权限规则、用 Markdown 自定义 agent 和命令 |
+| `mcp` | 添加 MCP 服务器、用 `{env:VAR}` 传密钥、连不上怎么排错 |
 | `trae-deploy` | TRAE 一键部署：抓取运行时上下文、部署、常见报错 |
-| `agents` | Build / Deploy / Commit / Review / Debug / Test / Docs / OI 怎么用 |
+| `agents` | Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI 怎么用 |
 | `commands` | CLI 命令、TUI 斜杠命令、可直接复制的配置片段 |
 | `themes` | 四套内置主题、深浅模式、自定义主题 |
 | `faq` | 端口冲突、更新、npm 同步延迟、卸载 |
@@ -87,14 +89,16 @@ npm install -g @sam03/3mcode
 
 ## Agents
 
-`Tab` 在主 Agent 之间切换；`@名字` 可以把任意 Agent 当作子 Agent 调用。
+`Tab` 在主 Agent 之间切换；`@名字` 可以把任意 Agent 当作子 Agent 调用；`/plan <需求>` 在当前 agent 里先走一遍规划，你确认后才动手。
 
 | Agent | 作用 |
 | --- | --- |
 | **Build** | 默认。在你的权限范围内执行工具。 |
+| **Plan** | 只读。先调研代码、只把拿不准的问题留给你决定，再列出步骤、涉及的文件、风险和每一步的验证方式；批准前不改任何东西。 |
 | **Deploy** | 通过内置 `trae-deploy` MCP 部署到 TRAE 一键托管，并引导首次使用的用户完成配置。 |
 | **Commit** | 每个逻辑改动一次提交，提交信息遵循仓库风格。从不推送。 |
 | **Review** | 只读审查 diff、文件或 PR：按严重程度列出问题，给出 `file:line` 与修复方案。 |
+| **Security** | 只读安全审查：只报真正可利用的问题（注入、越权、密钥泄露、SSRF、依赖漏洞），每条带利用路径和修法。 |
 | **Debug** | 复现问题、验证假设、修复根因并证明修复有效。 |
 | **Test** | 按仓库的测试框架与惯例编写测试；修复坏测试而不是隐藏它们。 |
 | **Docs** | 让 README、JSDoc、CHANGELOG 与代码及仓库语言保持一致。 |

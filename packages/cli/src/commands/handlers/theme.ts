@@ -51,11 +51,12 @@ export default Runtime.handler(
     const base = current.legacy
       ? applyEdits(text, modify(text, ["theme"], current.name === undefined ? {} : { name: current.name }, formatting))
       : text
-    const edits = [
-      ...(requested ? modify(base, ["theme", "name"], requested, formatting) : []),
-      ...(mode ? modify(base, ["theme", "mode"], mode, formatting) : []),
-    ]
-    yield* Effect.promise(() => writeFile(configPath, applyEdits(base, edits)))
+    // Each edit applies to the previous result. Two `modify()` calls on the same text can produce overlapping
+    // edits (both replace a whole `{}` document, say), which `applyEdits` either rejects or writes twice.
+    let next = base
+    if (requested) next = applyEdits(next, modify(next, ["theme", "name"], requested, formatting))
+    if (mode) next = applyEdits(next, modify(next, ["theme", "mode"], mode, formatting))
+    yield* Effect.promise(() => writeFile(configPath, next))
     if (requested) process.stdout.write(`Theme set to ${requested}${LABELS[requested] ? ` — ${LABELS[requested]}` : ""}${EOL}`)
     if (mode) process.stdout.write(`Mode set to ${mode}${EOL}`)
     process.stdout.write(`Saved to ${configPath}. The TUI applies it on the next start or with /reload.${EOL}`)

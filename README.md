@@ -54,7 +54,7 @@ npm install -g @sam03/3mcode
 
 Platform packages: `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, `macos-arm64`. The wrapper picks the one matching your machine; `pnpm add -g @sam03/3mcode`, `bun install -g @sam03/3mcode` and `yarn global add @sam03/3mcode` work too. The package is scoped because npm's name review rejected an unscoped `3mcode` as too close to `code`; the command you type is still `3mcode`. npm 11 and pnpm 10 ask before running the postinstall that links the binary — the command works either way, the link only saves a Node start.
 
-New here? `3mcode guide start` reads the built-in manual; in the TUI, `/guide <topic>` has the agent walk you through a topic.
+New here? `3mcode guide start` reads the built-in manual; a keyword finds a topic (`3mcode guide 部署`); in the TUI, `/guide <topic>` has the agent walk you through it, and `/guide <question>` answers a how-to question directly.
 
 ```bash
 3mcode guide                 # list every topic
@@ -64,8 +64,10 @@ New here? `3mcode guide start` reads the built-in manual; in the TUI, `/guide <t
 | Topic | What it covers |
 | --- | --- |
 | `start` | Installing, choosing a model, basic navigation and common commands |
+| `config` | `opencode.json`: where files live and which wins, permission rules, custom agents and commands in Markdown |
+| `mcp` | Adding MCP servers, passing keys with `{env:VAR}`, troubleshooting |
 | `trae-deploy` | TRAE one-click deploy: capturing the runtime context, deploying, common errors |
-| `agents` | How to use Build / Deploy / Commit / Review / Debug / Test / Docs / OI |
+| `agents` | How to use Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | CLI commands, TUI slash commands and ready-to-paste config snippets |
 | `themes` | The four built-in themes, dark/light modes and custom themes |
 | `faq` | Port conflicts, updating, the npm staging window, uninstalling |
@@ -87,14 +89,16 @@ Both tools can be installed side by side: 3mcode keeps its own database, service
 
 ## Agents
 
-Tab switches between the primary agents; `@name` calls any of them as a subagent.
+Tab switches between the primary agents; `@name` calls any of them as a subagent; `/plan <request>` runs the planning flow in the current agent and implements only after you approve.
 
 | Agent | What it does |
 | --- | --- |
 | **Build** | Default. Executes tools under your permissions. |
+| **Plan** | Read-only. Explores the code, asks what only you can decide, and lists steps, files, risks and how to verify each step before anything changes. |
 | **Deploy** | Deploys to TRAE one-click hosting through the built-in `trae-deploy` MCP and walks a first-time user through setup. |
 | **Commit** | One commit per logical change, message in the repository's own style. Never pushes. |
 | **Review** | Read-only review of a diff, files or PR: ranked findings with `file:line` and a fix. |
+| **Security** | Read-only security review: only exploitable findings (injection, authz, secrets, SSRF, dependencies), each with the attack path and a fix. |
 | **Debug** | Reproduces a bug, tests hypotheses, fixes the cause, proves the fix. |
 | **Test** | Writes tests in the repository's runner and conventions; repairs broken tests without hiding them. |
 | **Docs** | README, JSDoc and CHANGELOG content that matches the code and the repo's language. |
