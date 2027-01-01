@@ -2,6 +2,17 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## v1.1.14 — 2027-01-01
+
+Automated sync with OpenCode `2.7.0` (473cf45d58): 2 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- 473cf45d58 feat(desktop): accept ui/message and ui/update-model-context from MCP Apps (#77948)
+- f55ebc34f6 fix(core): refresh Claude Agent models when Claude Code is upgraded while running (#77946)
+
+</details>
+
 ## v1.1.13 — 2027-01-01
 
 Automated sync with OpenCode `2.7.0` (192bcd8269): 4 upstream commits merged. 3mcode's own changes are in the entries below.
