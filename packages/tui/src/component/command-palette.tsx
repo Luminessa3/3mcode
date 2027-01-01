@@ -11,6 +11,7 @@ import { LocationContext } from "../context/location"
 import { RouteContext } from "../context/route"
 import { useTheme } from "../context/theme"
 import { Locale } from "../util/locale"
+import { HelpZh } from "../util/help-zh"
 import { projectName } from "../util/project"
 import { DialogConfig, settingID, settings } from "./dialog-config"
 
@@ -113,9 +114,9 @@ export function CommandPaletteDialog() {
   )
   const settingOptions = settings.map((setting) => ({
     title: setting.title,
-    category: setting.category,
+    category: HelpZh.bilingual(setting.category),
     searchText: setting.keywords?.join(" "),
-    searchFooter: `Settings · ${setting.category}`,
+    searchFooter: `Settings · ${HelpZh.bilingual(setting.category)}`,
     value: `setting:${settingID(setting)}`,
     onSelect: (dialog: DialogContext) => {
       dialog.replace(() => <DialogConfig current={settingID(setting)} />)
@@ -131,7 +132,7 @@ export function CommandPaletteDialog() {
         .map((option) => ({
           ...option,
           value: `suggested:${option.value}`,
-          category: "Suggested",
+          category: HelpZh.bilingual("Suggested"),
         })),
       ...options(),
     ]
@@ -140,9 +141,9 @@ export function CommandPaletteDialog() {
   return (
     <DialogSelect
       ref={(value) => (ref = value)}
-      title="Commands"
+      title={HelpZh.bilingual("Commands")}
       searchInTitle
-      titlePlaceholder="Search commands"
+      titlePlaceholder={HelpZh.bilingual("Search commands")}
       options={list()}
       onFilter={setFilter}
       noMatchView={

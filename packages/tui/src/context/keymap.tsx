@@ -28,6 +28,7 @@ import {
 import { useConfig } from "../config"
 import { TuiKeybind } from "../config/keybind"
 import { resolveInteractivity, useInteractivity } from "./interactivity"
+import { HelpZh } from "../util/help-zh"
 
 declare module "@opentui/keymap" {
   interface Command {
@@ -225,8 +226,12 @@ function createLayer(input: () => KeymapLayer) {
   const value = useValue()
   const enabled = useInteractivity()
   // The keymap rebuilds a re-registered layer when a command's `opencode` object is new,
-  // so each command keeps one object while its data is unchanged.
-  const stable = new Map<string, KeymapCommand & { readonly id: string }>()
+  // so each command keeps one object while its data is unchanged. That object carries bilingual labels for
+  // the palette and which-key; the untranslated command is kept beside it for the comparison.
+  const stable = new Map<
+    string,
+    { readonly raw: KeymapCommand & { readonly id: string }; readonly view: KeymapCommand & { readonly id: string } }
+  >()
   useBindings(() => {
     const layer = input()
     const { commands, bindings, mode, ...options } = layer
@@ -237,13 +242,13 @@ function createLayer(input: () => KeymapLayer) {
       ...(mode === "global" ? {} : { mode: mode ?? MODE.base }),
       commands: grouped.named.map((command) => {
         const previous = stable.get(command.id)
-        if (previous && sameData(previous, command))
+        if (previous && sameData(previous.raw, command))
           Object.assign(
-            previous,
+            previous.view,
             Object.fromEntries(Object.entries(command).filter(([, value]) => typeof value === "function")),
           )
-        else stable.set(command.id, command)
-        const kept = stable.get(command.id)!
+        else stable.set(command.id, { raw: command, view: HelpZh.labels(command) })
+        const kept = stable.get(command.id)!.view
         const { id, description, group, palette, bind, run, ...definition } = kept
         return {
           ...definition,
@@ -265,8 +270,8 @@ function createLayer(input: () => KeymapLayer) {
           },
           ...(command.title === undefined && command.description === undefined
             ? {}
-            : { desc: command.title ?? command.description }),
-          ...(command.group === undefined ? {} : { group: command.group }),
+            : { desc: HelpZh.bilingual(command.title ?? command.description) }),
+          ...(command.group === undefined ? {} : { group: HelpZh.bilingual(command.group) }),
         })),
         ...grouped.named.flatMap((command) => {
           if (command.bind === false) return []

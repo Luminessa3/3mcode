@@ -1,5 +1,6 @@
 import { Keymap } from "../context/keymap"
 import { useTheme } from "../context/theme"
+import { HelpZh } from "../util/help-zh"
 import { DialogHeader, DialogLayout, useDialog } from "./dialog"
 
 export function DialogHelp() {
@@ -17,7 +18,7 @@ export function DialogHelp() {
 
   return (
     <DialogLayout
-      header={<DialogHeader title="Help" closeLabel="esc/enter" />}
+      header={<DialogHeader title={HelpZh.bilingual("Help")} closeLabel="esc/enter" />}
       footer={{ actions: { primary: [{ title: "ok", key: "enter", onTrigger: () => dialog.clear() }] } }}
       legacyFooter={
         <box flexDirection="row" justifyContent="flex-end">
@@ -34,6 +35,7 @@ export function DialogHelp() {
     >
       <text fg={theme.text.muted}>
         Press {shortcuts.get("command.palette.show")} to see all available actions and commands in any context.
+        {"\n"}按 {shortcuts.get("command.palette.show")} 可随时查看当前所有可用的操作和命令。
       </text>
     </DialogLayout>
   )

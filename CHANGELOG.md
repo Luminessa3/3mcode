@@ -2,6 +2,10 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## Unreleased
+
+- **帮助全面中英双语。** `3mcode --help` 及所有子命令的 `--help`：每条命令、参数、选项说明都在英文后追加中文（如 `Continue the last session / 继续上一个会话`），栏目标题改为 `DESCRIPTION 说明`、`FLAGS 选项`、`SUBCOMMANDS 子命令` 等，`(optional)` 显示为 `(可选)`、`(choices: …)` 显示为 `(可选值: …)`；内置的 `--help/--version/--wizard/--completions/--log-level` 一并翻译。TUI 里命令面板的标题与分类、which-key 快捷键说明、`/` 斜杠命令补全说明、Help 对话框、diff 查看器快捷键帮助同样双语。实现上不改上游的说明文字：翻译表在 `packages/cli/src/framework/help-zh.ts` 与 `packages/tui/src/util/help-zh.ts`，渲染时查表追加，查不到的保持英文，上游新增的命令不会受影响；`packages/cli/test/help-zh.test.ts` 会列出漏翻或过期的词条（已纳入 CI Focused tests）。
+
 ## v1.1.9 — 2027-01-01
 
 Automated sync with OpenCode `2.7.0` (ad84315d58): 1 upstream commits merged. 3mcode's own changes are in the entries below.

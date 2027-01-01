@@ -25,6 +25,7 @@ import { SESSION_PANEL_SPLIT_MIN_WIDTH } from "../../ui/layout"
 import { FilePath } from "../../ui/file-path"
 import { getScrollAcceleration } from "../../util/scroll"
 import { createDebouncedSignal } from "../../util/signal"
+import { HelpZh } from "../../util/help-zh"
 import { type DiffSource, useConfig } from "../../config"
 import { locationKey } from "../../context/data"
 import { useTheme, useThemes } from "../../context/theme"
@@ -1265,7 +1266,11 @@ function DiffViewerHelpDialog(props: { context: Plugin.Context; single: boolean;
   return (
     <DialogLayout
       header={
-        <DialogHeader title="Diff shortcuts" closeLabel="esc close" onClose={() => props.context.ui.dialog.clear()} />
+        <DialogHeader
+          title={HelpZh.bilingual("Diff shortcuts")}
+          closeLabel="esc close"
+          onClose={() => props.context.ui.dialog.clear()}
+        />
       }
     >
       <scrollbox
@@ -1286,16 +1291,16 @@ function DiffViewerHelpDialog(props: { context: Plugin.Context; single: boolean;
             {(group) => (
               <box flexShrink={0}>
                 <text fg={theme.text.base} attributes={TextAttributes.BOLD}>
-                  {group.title}
+                  {HelpZh.bilingual(group.title)}
                 </text>
                 <For each={group.rows}>
                   {(row) => (
                     <box flexDirection="row" gap={2}>
                       <text fg={theme.text.base} width={17} flexShrink={0}>
-                        {row.shortcut() || "unbound"}
+                        {row.shortcut() || HelpZh.bilingual("unbound")}
                       </text>
                       <text fg={theme.text.muted} flexGrow={1} minWidth={0}>
-                        {row.label}
+                        {HelpZh.bilingual(row.label)}
                       </text>
                     </box>
                   )}
