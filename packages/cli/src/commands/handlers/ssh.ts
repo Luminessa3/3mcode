@@ -125,10 +125,9 @@ const profile = Effect.fn("cli.ssh.profile")(function* (file: string, options: O
   const parsed = yield* Bitvise.read(file.replace(/^~(?=$|[\\/])/, os.homedir()))
   const account = [parsed.username, parsed.host].filter(Boolean).join("@")
   process.stderr.write(`${file}\n  ${parsed.version}: ${account}${parsed.port ? ` port ${parsed.port}` : ""}\n`)
-  if (parsed.password)
-    process.stderr.write(
-      "  The saved password is encrypted by Bitvise and cannot be reused; ssh asks for it instead.\n",
-    )
+  if (parsed.secret) process.stderr.write("  Using the saved password.\n")
+  else if (parsed.password)
+    process.stderr.write("  The saved password uses an encryption this 3mcode cannot open; ssh asks for it instead.\n")
   if (parsed.unreadable)
     process.stderr.write(
       `  The profile's keypair ${parsed.unreadable} is not in OpenSSH format; export it and pass -i.\n`,
@@ -138,5 +137,6 @@ const profile = Effect.fn("cli.ssh.profile")(function* (file: string, options: O
     host: account,
     port: options.port ?? parsed.port,
     identity: options.identity ?? parsed.identity,
+    password: options.password ?? parsed.secret,
   } satisfies Target
 })

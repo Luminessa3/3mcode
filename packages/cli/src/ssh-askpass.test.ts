@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test"
-import { createServer } from "node:net"
+import { connect, createServer } from "node:net"
 import path from "node:path"
+import { listen } from "./ssh-askpass"
 
 test("the executable askpass branch returns only the response, without CLI output", async () => {
   const requests: string[] = []
@@ -34,6 +35,30 @@ test("the executable askpass branch returns only the response, without CLI outpu
     await new Promise<void>((resolve) => server.close(() => resolve()))
   }
 }, 30_000)
+
+test("the listener answers only requests carrying its token", async () => {
+  const prompts: string[] = []
+  const listener = await listen((prompt) => {
+    prompts.push(`${prompt.confirm}:${prompt.text}`)
+    return prompt.confirm ? null : "saved password"
+  })
+  const ask = (request: unknown) =>
+    new Promise<string>((resolve) => {
+      const socket = connect(listener.port, "127.0.0.1", () => socket.write(JSON.stringify(request) + "\n"))
+      let reply = ""
+      socket.setEncoding("utf8")
+      socket.on("data", (chunk) => (reply += chunk))
+      socket.on("end", () => resolve(reply))
+    })
+  try {
+    expect(await ask({ token: "wrong", text: "Password:", confirm: false })).toBe('{"value":null}')
+    expect(await ask({ token: listener.token, text: "Password:", confirm: false })).toBe('{"value":"saved password"}')
+    expect(await ask({ token: listener.token, text: "Continue?", confirm: true })).toBe('{"value":null}')
+    expect(prompts).toEqual(["false:Password:", "true:Continue?"])
+  } finally {
+    await listener.close()
+  }
+})
 
 test("a response split inside a multi-byte character is written intact", async () => {
   const response = Buffer.from(JSON.stringify({ value: "pässwörd" }))

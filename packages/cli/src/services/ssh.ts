@@ -1,8 +1,10 @@
+import { isCancel, password as askPassword, text } from "@clack/prompts"
 import { Global } from "@opencode/util/global"
 import { Effect } from "effect"
 import { randomBytes } from "node:crypto"
 import { createServer } from "node:net"
 import path from "node:path"
+import { helper as askpassHelper, listen as listenAskpass, type Prompt } from "../ssh-askpass"
 
 // Working on another machine through SSH. One ssh session does everything: it forwards a loopback port on this
 // machine to the remote server and runs `3mcode serve --stdio` on the remote host, bound to loopback there, so the
@@ -20,6 +22,8 @@ export type Target = {
   readonly options?: Readonly<Record<string, string>>
   /** The 3mcode command on the remote host, when `3mcode`/`opencode` are not on the PATH ssh sessions get. */
   readonly command?: string
+  /** A saved SSH login password, handed to ssh through an askpass helper instead of a terminal prompt. */
+  readonly password?: string
   /** Seconds to wait for the remote server to report readiness. */
   readonly timeout: number
 }
@@ -52,47 +56,100 @@ export const executable = Effect.fn("cli.ssh.executable")(function* () {
 
 export const connect = Effect.fn("cli.ssh.connect")(function* (target: Target) {
   const ssh = yield* executable()
-  let detail: string | undefined
-  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-    const remotePort = randomPort()
-    const localPort = yield* freePort
-    const password = randomBytes(32).toString("base64url")
-    const proc = Bun.spawn([...argv(ssh, target, localPort, remotePort)], {
-      // The session's stdin is a pipe so the terminal stays free for the client that attaches later.
-      stdin: "pipe",
-      stdout: "pipe",
-      stderr: "pipe",
-      env: { ...process.env },
-    })
-    proc.stdin.write(password + "\n")
-    proc.stdin.flush()
-    const result = yield* ready(proc, remotePort, target.timeout * 1000)
-    if (result.type === "ready")
-      return {
-        url: `http://127.0.0.1:${localPort}`,
-        password,
-        stop: () => finish(proc),
-      } satisfies Session
-    detail = result.detail
-    // Only trouble that goes away on its own is worth another try; everything else is the user's to fix.
-    if (result.type === "port-in-use") continue
-    if (result.type === "dropped" && attempt < ATTEMPTS) {
-      process.stderr.write(
-        "The server closed the connection, which it does when a prompt goes unanswered for too long; connecting again...\n",
-      )
-      continue
+  const saved = target.password
+  const askpass = saved === undefined ? undefined : yield* Effect.promise(() => askpassFor(saved))
+  const attempts = Effect.gen(function* () {
+    let detail: string | undefined
+    for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+      const remotePort = randomPort()
+      const localPort = yield* freePort
+      const password = randomBytes(32).toString("base64url")
+      const proc = Bun.spawn([...argv(ssh, target, localPort, remotePort)], {
+        // The session's stdin is a pipe so the terminal stays free for the client that attaches later.
+        stdin: "pipe",
+        stdout: "pipe",
+        stderr: "pipe",
+        env: { ...process.env, ...askpass?.env },
+      })
+      proc.stdin.write(password + "\n")
+      proc.stdin.flush()
+      const result = yield* ready(proc, remotePort, target.timeout * 1000)
+      if (result.type === "ready")
+        return {
+          url: `http://127.0.0.1:${localPort}`,
+          password,
+          stop: () => finish(proc),
+        } satisfies Session
+      detail = result.detail
+      // Only trouble that goes away on its own is worth another try; everything else is the user's to fix.
+      if (result.type === "port-in-use") continue
+      if (result.type === "dropped" && attempt < ATTEMPTS) {
+        process.stderr.write(
+          "The server closed the connection, which it does when a prompt goes unanswered for too long; connecting again...\n",
+        )
+        continue
+      }
+      if (result.type === "refused" && attempt < ATTEMPTS) {
+        process.stderr.write(
+          `The server is refusing connections from this address for a moment; retrying in ${PENALTY_WAIT / 1000}s...\n`,
+        )
+        yield* Effect.sleep(PENALTY_WAIT)
+        continue
+      }
+      break
     }
-    if (result.type === "refused" && attempt < ATTEMPTS) {
-      process.stderr.write(
-        `The server is refusing connections from this address for a moment; retrying in ${PENALTY_WAIT / 1000}s...\n`,
-      )
-      yield* Effect.sleep(PENALTY_WAIT)
-      continue
-    }
-    break
-  }
-  return yield* Effect.fail(new Error(detail ?? "The remote server did not start"))
+    return yield* Effect.fail(new Error(detail ?? "The remote server did not start"))
+  })
+  return yield* Effect.ensuring(attempts, Effect.promise(() => askpass?.close() ?? Promise.resolve()))
 })
+
+type Askpass = {
+  readonly env: Record<string, string>
+  readonly close: () => Promise<void>
+}
+
+// Only enabled when a profile carries a password, so plain hosts keep ssh's own terminal prompts. The saved password
+// answers the first password prompt; anything else still goes to the terminal as it would without a helper.
+async function askpassFor(saved: string): Promise<Askpass | undefined> {
+  let helper: Awaited<ReturnType<typeof askpassHelper>> | undefined
+  try {
+    helper = await askpassHelper()
+    let used = false
+    const listener = await listenAskpass(async (prompt) => {
+      if (!used && !prompt.confirm && /password/i.test(prompt.text)) {
+        used = true
+        return saved
+      }
+      return terminal(prompt)
+    })
+    return {
+      env: {
+        SSH_ASKPASS: helper.path,
+        SSH_ASKPASS_REQUIRE: "force",
+        // OpenSSH before 8.4 only uses askpass when a display is set; force covers the newer ones.
+        DISPLAY: process.env.DISPLAY || "3mcode",
+        OPENCODE_SSH_ASKPASS_PORT: String(listener.port),
+        OPENCODE_SSH_ASKPASS_TOKEN: listener.token,
+      },
+      close: async () => {
+        await listener.close().catch(() => {})
+        await helper?.cleanup().catch(() => {})
+      },
+    }
+  } catch {
+    await helper?.cleanup().catch(() => {})
+    return undefined
+  }
+}
+
+async function terminal(prompt: Prompt): Promise<string | null> {
+  const message = prompt.text.trim()
+  if (!message || !process.stdin.isTTY || !process.stdout.isTTY) return null
+  const yesNo = prompt.confirm || /\(yes\/no|type ['"]?yes['"]?,\s*['"]?no/i.test(message)
+  const answer = yesNo ? await text({ message }) : await askPassword({ message })
+  if (isCancel(answer)) return null
+  return typeof answer === "string" ? answer : null
+}
 
 function argv(ssh: string, target: Target, localPort: number, remotePort: number) {
   return [

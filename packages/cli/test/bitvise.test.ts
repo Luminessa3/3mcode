@@ -23,11 +23,13 @@ function profile(input: {
   readonly user?: string
   /** Length of the encrypted password; 0 leaves the password flag off. */
   readonly password?: number
+  /** An encrypted password blob to write instead of the filler bytes. */
+  readonly blob?: Buffer
   readonly version?: string
   readonly padding?: number
   readonly keys?: readonly string[]
 }) {
-  const blob = Buffer.alloc(input.password ?? 117, 0x5a)
+  const blob = input.blob ?? Buffer.alloc(input.password ?? 117, 0x5a)
   return new Uint8Array(
     Buffer.concat([
       s32(input.version ?? "Tunnelier 9.66"),
@@ -109,6 +111,35 @@ test("read picks the keypair file ssh can read and reports the one it cannot", a
   await expect(Effect.runPromise(Bitvise.read(path.join(dir, "missing.tlp")))).rejects.toThrow(
     `Bitvise profile not found: ${path.join(dir, "missing.tlp")}`,
   )
+})
+
+// A profile encrypted with Bitvise 9.69's static-key form for the password "s3cret pass".
+const ENCRYPTED_PASSWORD = Buffer.from(
+  "000000000000112233445566778899aabbccddeeff301af7fc05aaeada8c07f39465933af5a954a9cca51442a1f3b19cb79b1c43ef3e672a494951022d8314af779520f44b9f71c99d6a3f026f7678f6647e76645e20a43961710d8954265aa2ca711e439f3967931458d63b67d805f9c2f1b95648",
+  "hex",
+)
+
+test("decrypts a password saved in Bitvise's static-key encryption", () => {
+  const parsed = Bitvise.parse(
+    "server.tlp",
+    profile({ host: "198.51.100.7", port: 22, user: "root", password: ENCRYPTED_PASSWORD.length, blob: ENCRYPTED_PASSWORD }),
+  )
+  expect(parsed).toMatchObject({ username: "root", password: true, secret: "s3cret pass" })
+})
+
+test("leaves passwords it cannot verify or does not know undecrypted", () => {
+  const tampered = Buffer.from(ENCRYPTED_PASSWORD)
+  tampered[40] ^= 1
+  const bad = Bitvise.parse(
+    "bad.tlp",
+    profile({ host: "198.51.100.7", port: 22, user: "root", password: tampered.length, blob: tampered }),
+  )
+  expect(bad.password).toBe(true)
+  expect("secret" in bad).toBe(false)
+  // The filler blob in the other fixtures starts with 0x5a, not the static-key header.
+  const unknown = Bitvise.parse("unknown.tlp", profile({ host: "198.51.100.7", port: 22, user: "root" }))
+  expect(unknown.password).toBe(true)
+  expect("secret" in unknown).toBe(false)
 })
 
 test("isProfile recognizes Bitvise profile paths", () => {
