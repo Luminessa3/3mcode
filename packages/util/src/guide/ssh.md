@@ -10,6 +10,7 @@
 3mcode ssh                                 # 不写主机：从最近连过的主机里选，或输入新的
 3mcode ssh -p 2222 -i ~/.ssh/id_ed25519 user@host   # 端口、密钥、跳板（-J）照 ssh 的写法传
 3mcode ssh user@host -- run "git status"   # -- 后面的参数给附着的 3mcode，比如不进 TUI 跑一条命令
+3mcode ssh "D:\Bitvise\server.tlp"        # 直接用 Bitvise SSH Client 保存的 .tlp 配置文件
 ```
 
 TUI 在本机显示；agent 的文件读写、shell、会话都发生在远端。退出 TUI，远端的服务随即退出。
@@ -23,6 +24,12 @@ TUI 在本机显示；agent 的文件读写、shell、会话都发生在远端�
 3. 服务端密码随机生成，经 SSH 的 stdin 送到远端，不进远端的进程列表；SSH 会话断开，服务自动退出。
 
 本机的 TUI 以 `--server http://127.0.0.1:<本机端口>` 附着上去，和 `3mcode --server` 走同一条路径。
+
+## 用 Bitvise 的 .tlp 配置
+
+一直用 Bitvise SSH Client 的话，保存的每个连接都是一个 `.tlp` 文件，`3mcode ssh` 可以直接读：路径写在参数里，或者不带主机运行后在列表里选「Bitvise profile」再填路径。读出来的是服务器地址、端口、用户名，以及配置里指定的密钥文件（仅限 OpenSSH 格式）；命令行上的 `-p`、`-i`、`--dir` 等参数仍然有效，会覆盖配置里的值。
+
+配置里保存的密码是 Bitvise 自己的加密格式，别的程序解不开，所以连接时 ssh 会照常问一次密码；想免输，就在服务器上放好公钥，或者用 `~/.ssh/config` 起个别名。
 
 ## 远端需要什么
 

@@ -185,7 +185,8 @@ export const ZH: Record<string, string> = {
   "Write a heap snapshot of the running server and print its path": "为正在运行的服务器生成堆快照并打印其路径",
   "Write to the global config instead of the project config": "写入全局配置而不是项目配置",
   "Write to this file instead of stdout": "写入此文件而不是标准输出",
-  "[user@]host; omit to pick a recent host": "[user@]host；省略时从最近的主机中选择",
+  "[user@]host or a Bitvise profile (.tlp); omit to pick a recent host":
+    "[user@]host 或 Bitvise 配置文件（.tlp）；省略时从最近的主机中选择",
   "configured package specifier": "已配置的包说明符",
   "npm registry or Git package specifier": "npm registry 或 Git 包说明符",
   // Effect's built-in global flags.

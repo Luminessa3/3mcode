@@ -70,7 +70,7 @@ npm install -g @sam03/3mcode
 | `agents` | Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI 怎么用 |
 | `commands` | CLI 命令、TUI 斜杠命令、可直接复制的配置片段 |
 | `themes` | 四套内置主题、深浅模式、自定义主题 |
-| `ssh` | 通过 SSH 在远程机器上工作：`3mcode ssh user@host --dir ~/app`，TUI 在本机，agent 在远端 |
+| `ssh` | 通过 SSH 在远程机器上工作：`3mcode ssh user@host --dir ~/app`，TUI 在本机，agent 在远端；也可以直接给 Bitvise 的 `.tlp` 配置文件代替 `user@host` |
 | `faq` | 端口冲突、更新、npm 同步延迟、卸载 |
 
 ## 与 OpenCode 的区别
@@ -146,7 +146,7 @@ npm install -g @sam03/3mcode
 3mcode setup [模型商]        连接模型商并选择默认模型
 3mcode doctor                检查环境：路径、配置、服务、模型商、网络
 3mcode guide [主题]          阅读内置手册
-3mcode ssh [user@host]       通过 SSH 在远程机器上工作：TUI 留在本机，agent 在远端运行
+3mcode ssh [user@host|.tlp]  通过 SSH 在远程机器上工作（也可直接给 Bitvise 的 .tlp 配置文件）：TUI 留在本机，agent 在远端运行
 3mcode theme <名字>          切换主题；3mcode theme list 查看全部
 3mcode trae context          抓取 TRAE 部署上下文（Windows）
 3mcode session export --format markdown <会话>

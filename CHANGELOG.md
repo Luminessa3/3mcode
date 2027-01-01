@@ -5,6 +5,7 @@ Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 des
 ## Unreleased
 
 - **帮助全面中英双语。** `3mcode --help` 及所有子命令的 `--help`：每条命令、参数、选项说明都在英文后追加中文（如 `Continue the last session / 继续上一个会话`），栏目标题改为 `DESCRIPTION 说明`、`FLAGS 选项`、`SUBCOMMANDS 子命令` 等，`(optional)` 显示为 `(可选)`、`(choices: …)` 显示为 `(可选值: …)`；内置的 `--help/--version/--wizard/--completions/--log-level` 一并翻译。TUI 里命令面板的标题与分类、which-key 快捷键说明、`/` 斜杠命令补全说明、Help 对话框、diff 查看器快捷键帮助同样双语。实现上不改上游的说明文字：翻译表在 `packages/cli/src/framework/help-zh.ts` 与 `packages/tui/src/util/help-zh.ts`，渲染时查表追加，查不到的保持英文，上游新增的命令不会受影响；`packages/cli/test/help-zh.test.ts` 会列出漏翻或过期的词条（已纳入 CI Focused tests）。
+- **`3mcode ssh` 可以直接用 Bitvise 的 .tlp 配置文件。** `3mcode ssh "D:\Bitvise\server.tlp"` 读出 Bitvise SSH Client 保存的服务器地址、端口、用户名和密钥文件（OpenSSH 格式的才生效），命令行上的 `-p`、`-i`、`--dir` 等参数仍然优先；不带主机运行时也可以选「Bitvise profile」填路径。配置里保存的密码是 Bitvise 自己的加密格式，无法复用，连接时 ssh 照常询问。解析器在 `packages/cli/src/services/bitvise.ts`，测试 `packages/cli/test/bitvise.test.ts`。
 
 ## v1.1.9 — 2027-01-01
 

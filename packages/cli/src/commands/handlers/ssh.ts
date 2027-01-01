@@ -5,10 +5,12 @@ import os from "node:os"
 import path from "node:path"
 import { Commands } from "../../commands/commands"
 import { Runtime } from "../../framework/runtime"
+import { Bitvise } from "../../services/bitvise"
 import { Ssh, type Recent, type Target } from "../../services/ssh"
 import { selfCommand } from "../../util/process"
 
 type Input = Runtime.Input<typeof Commands.commands.ssh>
+type Options = Omit<Target, "host">
 
 export default Runtime.handler(
   Commands.commands.ssh,
@@ -46,7 +48,7 @@ export default Runtime.handler(
 
 const resolve = Effect.fn("cli.ssh.resolve")(function* (input: Input, attached: boolean) {
   const host = Option.getOrUndefined(input.target)?.trim()
-  const base = {
+  const options: Options = {
     port: Option.getOrUndefined(input.port),
     dir: Option.getOrUndefined(input.dir)?.trim() || undefined,
     identity: Option.getOrUndefined(input.identity),
@@ -55,13 +57,16 @@ const resolve = Effect.fn("cli.ssh.resolve")(function* (input: Input, attached: 
     command: Option.getOrUndefined(input.command)?.trim() || undefined,
     timeout: input.timeout,
   }
-  if (host) return { ...base, host } satisfies Target
+  if (host && Bitvise.isProfile(host)) return yield* profile(host, options)
+  if (host) return { ...options, host } satisfies Target
   // Without a host, pick one. That needs a terminal; a script must say which machine it means.
   if (!process.stdin.isTTY)
-    return yield* Effect.fail(new Error("Pass [user@]host, or run 3mcode ssh in a terminal to pick one"))
+    return yield* Effect.fail(
+      new Error("Pass [user@]host or a .tlp profile, or run 3mcode ssh in a terminal to pick one"),
+    )
   const recent = yield* Ssh.recent.list()
   const choice = yield* Effect.promise(() =>
-    select<Recent | "new">({
+    select<Recent | "new" | "profile">({
       message: "Where do you want to work?",
       options: [
         ...recent.map((item) => ({
@@ -69,13 +74,34 @@ const resolve = Effect.fn("cli.ssh.resolve")(function* (input: Input, attached: 
           label: item.dir ? `${item.host}  ${item.dir}` : item.host,
           hint: item.port ? `port ${item.port}` : "",
         })),
+        { value: "profile" satisfies "profile", label: "Bitvise profile", hint: "a .tlp file" },
         { value: "new" satisfies "new", label: "Another host", hint: "user@host" },
       ],
     }),
   )
   if (isCancel(choice)) return cancel("Cancelled")
+  if (choice === "profile") {
+    const entered = yield* Effect.promise(() =>
+      text({
+        message: "Bitvise profile",
+        placeholder: path.join(os.homedir(), "Documents", "server.tlp"),
+        validate: (value = "") => {
+          const file = value.trim()
+          if (!file) return "Enter the path to a .tlp profile"
+          return Bitvise.isProfile(file) ? undefined : "A Bitvise profile ends with .tlp"
+        },
+      }),
+    )
+    if (isCancel(entered)) return cancel("Cancelled")
+    return yield* profile(entered.trim(), options)
+  }
   if (choice !== "new")
-    return { ...base, host: choice.host, port: base.port ?? choice.port, dir: base.dir ?? choice.dir } satisfies Target
+    return {
+      ...options,
+      host: choice.host,
+      port: options.port ?? choice.port,
+      dir: options.dir ?? choice.dir,
+    } satisfies Target
   const entered = yield* Effect.promise(() =>
     text({
       message: "Host to work on",
@@ -85,11 +111,32 @@ const resolve = Effect.fn("cli.ssh.resolve")(function* (input: Input, attached: 
   )
   if (isCancel(entered)) return cancel("Cancelled")
   const directory =
-    base.dir ??
+    options.dir ??
     (yield* Effect.promise(() =>
       text({ message: "Directory on that host", placeholder: "empty = the SSH home directory" }),
     ))
   if (isCancel(directory)) return cancel("Cancelled")
   if (attached) process.stderr.write("Arguments after -- apply to the attached 3mcode, not to this prompt.\n")
-  return { ...base, host: entered.trim(), dir: directory.trim() || undefined } satisfies Target
+  return { ...options, host: entered.trim(), dir: directory.trim() || undefined } satisfies Target
+})
+
+// A Bitvise profile supplies the machine and account; flags given on the command line still win over it.
+const profile = Effect.fn("cli.ssh.profile")(function* (file: string, options: Options) {
+  const parsed = yield* Bitvise.read(file.replace(/^~(?=$|[\\/])/, os.homedir()))
+  const account = [parsed.username, parsed.host].filter(Boolean).join("@")
+  process.stderr.write(`${file}\n  ${parsed.version}: ${account}${parsed.port ? ` port ${parsed.port}` : ""}\n`)
+  if (parsed.password)
+    process.stderr.write(
+      "  The saved password is encrypted by Bitvise and cannot be reused; ssh asks for it instead.\n",
+    )
+  if (parsed.unreadable)
+    process.stderr.write(
+      `  The profile's keypair ${parsed.unreadable} is not in OpenSSH format; export it and pass -i.\n`,
+    )
+  return {
+    ...options,
+    host: account,
+    port: options.port ?? parsed.port,
+    identity: options.identity ?? parsed.identity,
+  } satisfies Target
 })

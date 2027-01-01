@@ -70,7 +70,7 @@ New here? `3mcode guide start` reads the built-in manual; a keyword finds a topi
 | `agents` | How to use Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI |
 | `commands` | CLI commands, TUI slash commands and ready-to-paste config snippets |
 | `themes` | The four built-in themes, dark/light modes and custom themes |
-| `ssh` | Work on a remote machine over SSH: `3mcode ssh user@host --dir ~/app`, with the TUI here and the agent there |
+| `ssh` | Work on a remote machine over SSH: `3mcode ssh user@host --dir ~/app`, with the TUI here and the agent there; a Bitvise `.tlp` profile works in place of `user@host` |
 | `faq` | Port conflicts, updating, the npm staging window, uninstalling |
 
 ## What is different from OpenCode
@@ -146,7 +146,7 @@ Inside the TUI the same list is under `Ctrl+P` → **Theme**. Custom themes stil
 3mcode setup [provider]      Connect a provider and pick a default model
 3mcode doctor                Check the environment: paths, config, service, providers, network
 3mcode guide [topic]         Read the built-in manual
-3mcode ssh [user@host]       Work on a remote machine over SSH: the TUI stays here, the agent runs there
+3mcode ssh [user@host|.tlp]  Work on a remote machine over SSH, or from a Bitvise .tlp profile: the TUI stays here, the agent runs there
 3mcode theme <name>          Switch theme; 3mcode theme list shows every theme
 3mcode trae context          Capture the TRAE deployment context (Windows)
 3mcode session export --format markdown <session>

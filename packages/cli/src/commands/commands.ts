@@ -125,7 +125,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       description: "Work on a remote machine over SSH: start the agent there and attach this terminal to it",
       params: {
         target: Argument.String("target").pipe(
-          Argument.withDescription("[user@]host; omit to pick a recent host"),
+          Argument.withDescription("[user@]host or a Bitvise profile (.tlp); omit to pick a recent host"),
           Argument.optional,
         ),
         port: Flag.Int("port").pipe(Flag.withAlias("p"), Flag.withDescription("SSH port"), Flag.optional),
