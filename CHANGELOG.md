@@ -2,7 +2,16 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
-## Unreleased
+## v1.1.9 — 2027-01-01
+
+Automated sync with OpenCode `2.7.0` (ad84315d58): 1 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- ad84315d58 fix(core): return true from file().exists() for directories (#77917)
+
+</details>
+
 
 
 - **新命令 `3mcode ssh`：一条 SSH 命令在远程机器上工作。** `3mcode ssh user@host --dir ~/app` 用一条 SSH 连接完成三件事：把本机回环端口转发到远端、在远端以 `serve --stdio --hostname 127.0.0.1` 启动服务（只监听远端回环地址，只能经隧道访问）、把随机生成的服务端密码经 SSH 的 stdin 送到远端（不进远端进程列表）；会话断开，远端服务自动退出。本机 TUI 以 `--server` 附着，agent 的文件、shell、会话都在远端。支持 `-p/-i/-J/-o` 等 ssh 参数、`--command` 指定远端路径（nvm 等装在 shell 配置里的会再用登录 shell 找一遍）、`--` 后透传参数（如 `-- run "git status"`）；不写主机时从最近连过的主机里选。内置手册新增 `ssh` 主题，`/guide ssh` 可查。
