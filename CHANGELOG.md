@@ -2,6 +2,10 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## Unreleased
+
+- **`3mcode ssh` 遇到服务器提前断开时自动重连。** 第一次连接要确认服务器指纹，而 sshd 的 `LoginGraceTime`（常见 30–120 秒）在提示期间照样计时，超时服务器直接断开，之前会报 `Connection closed by …` 退出。现在这种断开会自动重连，已确认的指纹不再询问；OpenSSH 9.8 及以上的服务器在超时后还会按「来源惩罚」拒连几十秒，这时等 25 秒再试一次。用 Bitvise 的 .tlp 配置或普通 `user@host` 都适用。
+
 ## v1.1.10 — 2027-01-01
 
 Automated sync with OpenCode `2.7.0` (d2ace48764): 4 upstream commits merged. 3mcode's own changes are in the entries below.

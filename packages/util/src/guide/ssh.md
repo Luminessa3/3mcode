@@ -42,6 +42,7 @@ TUI 在本机显示；agent 的文件读写、shell、会话都发生在远端�
 
 - 主机别名直接用 `~/.ssh/config` 里的（`Host gpu`），端口、密钥、跳板都在那边配好，`3mcode ssh gpu` 就行。
 - 要输密码或两步验证，照常弹出来；`-o BatchMode=yes` 可以禁止交互。
+- 第一次连接会问是否信任服务器的指纹，服务器一般只给 30–120 秒回答（`LoginGraceTime`），超时就被断开；`3mcode ssh` 会自动重连，已确认过的指纹不再询问。OpenSSH 9.8 及以上的服务器在这种超时后还会拒连几十秒，这时会等 25 秒再试。
 - 最近连过的主机记在 `~/.local/share/3mcode/ssh-hosts.json`，最多 20 个。
 - 远端目录以 `--dir` 为准；本机的工作目录在远端不存在时，TUI 自动落到它。
 - 和 `3mcode pair`、`service set remote true` 的区别：那两个是把本机的服务暴露给别的设备；`3mcode ssh` 反过来——在本机操作远端。

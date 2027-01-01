@@ -38,6 +38,8 @@ type Proc = Bun.Subprocess<"pipe", "pipe", "pipe">
 
 const ATTEMPTS = 3
 const REMOTE_PORT_RANGE: readonly [number, number] = [20000, 60000]
+// sshd's per-source penalty for a session that outlived its LoginGraceTime (OpenSSH 9.8+).
+const PENALTY_WAIT = 25_000
 
 export const executable = Effect.fn("cli.ssh.executable")(function* () {
   const found = Bun.which(process.env.OPENCODE_SSH ?? "ssh")
@@ -72,8 +74,22 @@ export const connect = Effect.fn("cli.ssh.connect")(function* (target: Target) {
         stop: () => finish(proc),
       } satisfies Session
     detail = result.detail
-    // Only a port either side could not bind is worth another try; everything else is the user's to fix.
-    if (result.type !== "port-in-use") break
+    // Only trouble that goes away on its own is worth another try; everything else is the user's to fix.
+    if (result.type === "port-in-use") continue
+    if (result.type === "dropped" && attempt < ATTEMPTS) {
+      process.stderr.write(
+        "The server closed the connection, which it does when a prompt goes unanswered for too long; connecting again...\n",
+      )
+      continue
+    }
+    if (result.type === "refused" && attempt < ATTEMPTS) {
+      process.stderr.write(
+        `The server is refusing connections from this address for a moment; retrying in ${PENALTY_WAIT / 1000}s...\n`,
+      )
+      yield* Effect.sleep(PENALTY_WAIT)
+      continue
+    }
+    break
   }
   return yield* Effect.fail(new Error(detail ?? "The remote server did not start"))
 })
@@ -117,7 +133,9 @@ function script(target: Target, remotePort: number) {
     "export OPENCODE_PASSWORD",
     "export OPENCODE_DISABLE_AUTOUPDATE=1",
     ...(target.dir
-      ? [`cd ${dq(target.dir)} || { ${fail(`3mcode ssh: directory ${target.dir} does not exist on the remote host`, 1)}; }`]
+      ? [
+          `cd ${dq(target.dir)} || { ${fail(`3mcode ssh: directory ${target.dir} does not exist on the remote host`, 1)}; }`,
+        ]
       : []),
     ...(target.command
       ? [`exec ${target.command} ${flags}`]
@@ -142,6 +160,11 @@ function dq(value: string) {
 type Ready =
   | { readonly type: "ready" }
   | { readonly type: "port-in-use"; readonly detail: string }
+  // The server closed the session before the remote server started, which sshd does when a prompt went unanswered
+  // past LoginGraceTime; a host key confirmed just before is trusted by then, so the next attempt does not stop to ask.
+  | { readonly type: "dropped"; readonly detail: string }
+  // OpenSSH 9.8+ refuses an address for a while after such a disconnect, closing it during the banner exchange.
+  | { readonly type: "refused"; readonly detail: string }
   | { readonly type: "failed"; readonly detail: string }
 
 // Waits for the server's ready line, echoing ssh's stderr so prompts and errors reach the user as they happen.
@@ -172,16 +195,29 @@ async function waitReady(proc: Proc, remotePort: number, timeout: number): Promi
     if (url) {
       // The forward only reaches the server when it bound the port this session asked for.
       if (new URL(url).port === String(remotePort)) return { type: "ready" } satisfies Ready
-      return { type: "failed", detail: `The remote server listened on ${url} instead of port ${remotePort}` } satisfies Ready
+      return {
+        type: "failed",
+        detail: `The remote server listened on ${url} instead of port ${remotePort}`,
+      } satisfies Ready
     }
     if (proc.exitCode !== null) {
       await Promise.allSettled(readers)
-      const inUse = /EADDRINUSE|already in use|cannot bind|bind\[\S+\]:/i.test(stderr)
-      return { type: inUse ? "port-in-use" : "failed", detail: lastLine().slice(0, 400) } satisfies Ready
+      const last = lastLine()
+      const type = /EADDRINUSE|already in use|cannot bind|bind\[\S+\]:/i.test(stderr)
+        ? "port-in-use"
+        : /^Connection closed by /.test(last)
+          ? "dropped"
+          : /^(?:kex_exchange_identification|banner exchange): /.test(last)
+            ? "refused"
+            : "failed"
+      return { type, detail: last.slice(0, 400) } satisfies Ready
     }
     if (Date.now() > deadline) {
       await finish(proc)
-      return { type: "failed", detail: `The remote server did not start within ${timeout / 1000}s. ${lastLine()}` } satisfies Ready
+      return {
+        type: "failed",
+        detail: `The remote server did not start within ${timeout / 1000}s. ${lastLine()}`,
+      } satisfies Ready
     }
     await Bun.sleep(50)
   }
