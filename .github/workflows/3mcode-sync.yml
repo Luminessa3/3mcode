@@ -205,7 +205,7 @@ jobs:
           status=0
           (cd packages/cli && set -o pipefail && bun test test/updater-install.test.ts test/retained-image.test.ts 2>&1 | tail -n 4) || status=1
           (cd packages/core && set -o pipefail && bun test test/flag.test.ts test/tool-todo.test.ts test/app.test.ts 2>&1 | tail -n 4) || status=1
-          (cd packages/tui && set -o pipefail && bun test --timeout 30000 test/theme 2>&1 | tail -n 4) || status=1
+          (cd packages/tui && set -o pipefail && bun test --timeout 30000 test/theme test/component/dialog-update.test.tsx 2>&1 | tail -n 4) || status=1
           exit $status
 
       - name: Build every platform
