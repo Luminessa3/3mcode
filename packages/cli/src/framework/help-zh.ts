@@ -176,6 +176,12 @@ export const ZH: Record<string, string> = {
   "Update every online worker device": "更新所有在线的工作设备",
   "Update package plugins": "更新插件包",
   "Upgrade 3mcode to the latest or a specific version": "将 3mcode 升级到最新或指定版本",
+  "Keep the server on the remote host after this terminal disconnects, so work in progress continues there":
+    "断开后让服务器留在远程主机上继续运行，进行中的任务不中断",
+  "Port the remote server listens on when it stays (default: chosen from the directory)":
+    "常驻远程服务器监听的端口（默认由目录推算）",
+  "Use the model and MCP configuration on the remote host instead of this machine's":
+    "使用远程主机上的模型和 MCP 配置，而不是本机的",
   "Version to upgrade to (with or without a leading v)": "要升级到的版本（带不带前导 v 均可）",
   "Wait until each worker reconnects on the new version": "等待每台工作设备以新版本重新连接",
   "Work on a remote machine over SSH: start the agent there and attach this terminal to it":

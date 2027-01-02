@@ -146,6 +146,20 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           Flag.optional,
         ),
         timeout: Flag.Int("timeout").pipe(Flag.withDescription("Seconds to wait for the remote server"), Flag.withDefault(60)),
+        detach: Flag.Boolean("detach").pipe(
+          Flag.withDescription(
+            "Keep the server on the remote host after this terminal disconnects, so work in progress continues there",
+          ),
+          Flag.withDefault(true),
+        ),
+        serverPort: Flag.Int("server-port").pipe(
+          Flag.withDescription("Port the remote server listens on when it stays (default: chosen from the directory)"),
+          Flag.optional,
+        ),
+        remoteConfig: Flag.Boolean("remote-config").pipe(
+          Flag.withDescription("Use the model and MCP configuration on the remote host instead of this machine's"),
+          Flag.withDefault(false),
+        ),
         args: Argument.String("args").pipe(
           Argument.withDescription('Arguments for the attached 3mcode after --, such as run "git status"'),
           Argument.variadic({ min: 0 }),

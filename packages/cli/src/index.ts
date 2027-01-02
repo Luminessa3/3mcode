@@ -42,6 +42,11 @@ process.on("SIGUSR2", () => {})
 
 ensurePluginRuntime()
 
+// Attached through `3mcode ssh`, the working directory is on another machine: commands name it wherever they would
+// otherwise name this process's own, which that machine does not have.
+const attachedDirectory = process.env.OPENCODE_DIRECTORY
+if (attachedDirectory) process.cwd = () => attachedDirectory
+
 if (process.env.OPENCODE_SSH_ASKPASS_PORT) {
   const { askpass } = await import("./ssh-askpass")
   process.exit(await Effect.runPromise(askpass.pipe(Effect.provide(NodeServices.layer))))

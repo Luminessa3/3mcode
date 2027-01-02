@@ -6,6 +6,7 @@ import path from "node:path"
 import { Commands } from "../../commands/commands"
 import { Runtime } from "../../framework/runtime"
 import { Bitvise } from "../../services/bitvise"
+import { Setup } from "../../services/setup"
 import { Ssh, type Recent, type Target } from "../../services/ssh"
 import { selfCommand } from "../../util/process"
 
@@ -20,14 +21,32 @@ export default Runtime.handler(
     const passthrough = dash === -1 ? [...input.args] : process.argv.slice(dash + 1)
     const target = yield* resolve(input, passthrough.length > 0)
     if (!target) return
+    // The agent works elsewhere but keeps this machine's models and MCP servers, unless told to use the remote host's own.
+    const setup = input.remoteConfig ? undefined : yield* Setup.local()
     process.stderr.write(`Connecting to ${target.host}${target.dir ? ` in ${target.dir}` : ""}...\n`)
-    const session = yield* Ssh.connect(target)
+    if (setup?.providers.length)
+      process.stderr.write(
+        `  Models come from this machine: ${setup.providers.join(", ")}${
+          setup.local.length ? ` (${setup.local.join(", ")} run here and are reached through the connection)` : ""
+        }.\n`,
+      )
+    if (setup?.mcp.length) process.stderr.write(`  MCP servers come from this machine: ${setup.mcp.join(", ")}.\n`)
+    if (input.detach)
+      process.stderr.write(
+        "  The server stays on the remote host when this terminal disconnects; the next 3mcode ssh attaches to it again.\n",
+      )
+    const session = yield* Ssh.connect({
+      ...target,
+      setup,
+      detach: input.detach,
+      serverPort: Option.getOrUndefined(input.serverPort),
+    })
     yield* Effect.addFinalizer(() => Effect.promise(() => session.stop()))
     yield* Ssh.recent.remember(target)
-    // The attached client starts in a directory the remote host does not have: the TUI first probes the server
-    // with its working directory and falls back to the server's own location, which is the remote directory the
-    // server started in. A compiled binary gets a scratch directory; a source checkout must keep the working
-    // directory, where the bunfig that loads the JSX preload is read from.
+    // The attached client works in the remote directory, which OPENCODE_DIRECTORY hands it; its own working
+    // directory only has to be somewhere it can start from. A compiled binary gets a scratch directory for that, so
+    // nothing it writes lands in the user's project; a source checkout must keep the working directory, where the
+    // bunfig that loads the JSX preload is read from.
     const self = selfCommand()
     const runtime = path.basename(self[0]!, path.extname(self[0]!)).toLowerCase()
     const scratch = ["bun", "node", "nodejs"].includes(runtime)
@@ -37,7 +56,12 @@ export default Runtime.handler(
       yield* Effect.addFinalizer(() => Effect.promise(() => rm(scratch, { recursive: true, force: true })))
     const child = Bun.spawn([...self, "--server", session.url, ...passthrough], {
       cwd: scratch,
-      env: { ...process.env, OPENCODE_PASSWORD: session.password },
+      env: {
+        ...process.env,
+        OPENCODE_PASSWORD: session.password,
+        // The server's directory is on another machine; a client that assumes its own would not find it there.
+        ...(session.directory ? { OPENCODE_DIRECTORY: session.directory } : {}),
+      },
       stdin: "inherit",
       stdout: "inherit",
       stderr: "inherit",
