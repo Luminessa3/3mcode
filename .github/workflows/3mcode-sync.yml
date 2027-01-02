@@ -10,6 +10,8 @@
 # A version in VERSION that npm does not have yet (after a dry run whose pull request was merged, say) is built
 # and published even when upstream has nothing new.
 #
+# FORK.json and script/fork.ts keep track of what 3mcode changes against upstream; see RELEASING.md.
+#
 # Secrets: NPM_TOKEN, a granular npm token with "Read and write" on the 3mcode packages and "Bypass 2FA" enabled.
 # Granular tokens expire (at most 90 days); a publish failure after expiry opens a pull request saying so.
 
@@ -184,6 +186,15 @@ jobs:
           git commit -q -m "chore(release): v$next (OpenCode $upstream_version)" || echo "release commit already present"
           echo "version=$next" >> "$GITHUB_OUTPUT"
 
+      - name: Check 3mcode's own parts
+        # FORK.json records every file 3mcode adds, changes or removes against upstream, and the lines it added to
+        # upstream's files. A merge that lost any of them, by itself or through a person resolving its conflicts, stops
+        # here. A file that differs from upstream but is not recorded means the fork changed without a new snapshot.
+        if: steps.merge.outputs.outcome == 'merged' || steps.merge.outputs.outcome == 'pending'
+        run: |
+          bun script/fork.ts check
+          bun script/fork.ts report "$(git log --merges --first-parent -1 --format=%H HEAD)" >> "$GITHUB_STEP_SUMMARY" || true
+
       - name: Install
         if: steps.merge.outputs.outcome == 'merged' || steps.merge.outputs.outcome == 'pending'
         run: bun install
@@ -351,6 +362,8 @@ jobs:
               echo
               echo "A publish step that fails on a 403 usually means the NPM_TOKEN secret expired. Fix on this branch (or renew the secret and re-run), merge it, and the next run releases."
             fi
+            echo
+            bun script/fork.ts report "$(git log --merges --first-parent -1 --format=%H HEAD)" >> pr.md || true
           } > pr.md
           gh label create upstream-sync --repo "$GITHUB_REPOSITORY" --color D93F0B --description "Upstream OpenCode was merged but 3mcode needs a person before the release" 2>/dev/null || true
           gh pr create --repo "$GITHUB_REPOSITORY" --title "Upstream sync ${{ steps.merge.outputs.upstream || 'pending' }} needs attention" --body-file pr.md --label upstream-sync --base "${{ github.ref_name }}" --head "$branch"

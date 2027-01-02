@@ -9,6 +9,18 @@ Maintainer notes for cutting a release. Everything runs from a Windows/Linux/mac
 - ripgrep for every target is downloaded from GitHub releases on first use; behind a firewall, pre-fetch the archives with the pinned hashes from `packages/core/src/ripgrep/release.ts` into `packages/cli/.cache/ripgrep/<version>-<platform>/`.
 - An npm granular access token with **Bypass 2FA** enabled and **Read and write → All packages**. Tokens without bypass get `403` on publish; bypass tokens cannot `unpublish`.
 
+## What 3mcode changes against upstream
+
+`FORK.json` is the record of everything 3mcode does differently from OpenCode: each path with `A` (a file only the fork has), `M` (an upstream file the fork changed) or `D` (an upstream file the fork removed), and for every `M` path the lines the fork added. The daily workflow runs `bun script/fork.ts check` right after merging upstream, so a merge that lost any of it — by itself, or through a person resolving conflicts by hand — stops the release and opens a pull request with `bun script/fork.ts report <merge>` in it, which lists each of those files the merge touched and what it lost. Upstream's workflows are left out of the record; the check only requires that none but `3mcode-sync.yml` is there.
+
+| Command | When |
+| --- | --- |
+| `bun script/fork.ts snapshot` | After changing 3mcode on purpose: adds, changes or removes against upstream. Rewrites `FORK.json` from `upstream/dev` (`--upstream=remote/branch` to compare with another). Commit the result with the change. |
+| `bun script/fork.ts check` | Before pushing, and in the workflow. Fails on a lost file or line, on a path that differs from upstream but is not recorded, and on an upstream workflow that came back. `--at REF` checks an older commit. |
+| `bun script/fork.ts report MERGE` | After resolving a difficult merge: what the merge did to those parts, as Markdown. |
+
+Limits worth knowing: the record keeps lines, not meaning. A merge that keeps every line but breaks how they work together is caught only by the type checks and focused tests that follow, so a change to one of the `M` files deserves a test.
+
 ## Names
 
 | What | Value |
