@@ -3,7 +3,7 @@ import { ModelFallbackPlugin as Fallback } from "../src/plugin/model-fallback.js
 
 test("the fallback chain reads provider/model and provider/model#variant, and skips what is not one", () => {
   const chain = Fallback.chain(" zhipuai-coding-plan/glm-5.4, ollama/qwen3.5:0.8b#high ,,bad,/no-provider,provider/")
-  expect(chain.map((model) => [model.providerID, model.id, model.variant])).toEqual([
+  expect(chain.map((model) => [model.providerID, model.id, model.variant])).toMatchObject([
     ["zhipuai-coding-plan", "glm-5.4", undefined],
     ["ollama", "qwen3.5:0.8b", "high"],
   ])

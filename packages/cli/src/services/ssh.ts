@@ -528,7 +528,7 @@ function randomPort() {
 }
 
 function isRecent(value: unknown): value is Recent {
-  return typeof value === "object" && value !== null && typeof Reflect.get(value, "host") === "string"
+  return typeof value === "object" && value !== null && "host" in value && typeof value.host === "string"
 }
 
 /** Recent targets, newest first, for `3mcode ssh` without a host. */
