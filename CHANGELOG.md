@@ -2,6 +2,16 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## v1.1.21 — 2027-01-02
+
+Automated sync with OpenCode `2.7.0` (10a24bf71f): 1 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- 10a24bf71f refactor(device): store client and worker as separate device rows (#78156)
+
+</details>
+
 ## v1.1.20 — 2027-01-02
 
 Automated sync with OpenCode `2.7.0` (1a3afc92f6): 15 upstream commits merged. 3mcode's own changes are in the entries below.
