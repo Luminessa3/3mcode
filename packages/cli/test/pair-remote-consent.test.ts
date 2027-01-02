@@ -113,9 +113,9 @@ test("link --remote (and pair alias) without a terminal fails before enabling an
   ])
 
   const expected = [
-    "This will expose your OpenCode server to the internet.",
+    "This will expose your 3mcode server to the internet.",
     "Traffic is end-to-end encrypted, and access is limited to paired devices and your server password.",
-    "To pair without enabling remote access, run `opencode link` without the --remote flag.",
+    "To pair locally instead, run `3mcode link` without the --remote flag.",
     "Run interactively or pass --yes to continue.",
     "",
   ].join(os.EOL)

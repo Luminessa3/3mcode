@@ -209,11 +209,7 @@ export default Runtime.handler(
 export const remoteWarning = [
   "This will expose your 3mcode server to the internet.",
   "Traffic is end-to-end encrypted, and access is limited to paired devices and your server password.",
-<<<<<<< HEAD
   "To pair locally instead, run `3mcode link` without the --remote flag.",
-=======
-  "To pair without enabling remote access, run `opencode link` without the --remote flag.",
->>>>>>> upstream/dev
 ].join(EOL)
 
 export interface RemoteConsentPrompt {
@@ -243,20 +239,12 @@ export const remoteConsent = Effect.fn("cli.pair.remote-consent")(function* (
   if (!input.yes) {
     const accepted = yield* Effect.promise(terminal.confirm)
     if (isCancel(accepted)) {
-<<<<<<< HEAD
       cancel("Remote access was not enabled. To pair locally, run `3mcode link`.")
-=======
-      cancel("Remote access was not enabled. Run `opencode link` to pair without it.")
->>>>>>> upstream/dev
       process.exitCode = 130
       return false
     }
     if (accepted !== true) {
-<<<<<<< HEAD
       log.info("Remote access was not enabled. To pair locally, run `3mcode link`.")
-=======
-      log.info("Remote access was not enabled. Run `opencode link` to pair without it.")
->>>>>>> upstream/dev
       return false
     }
   }
