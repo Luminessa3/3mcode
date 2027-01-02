@@ -2,6 +2,18 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## v1.1.19 — 2027-01-02
+
+Automated sync with OpenCode `2.7.0` (1b95f138b6): 3 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- 1b95f138b6 refactor(server): unify pairing state and replace device/add with experimental pair (#78118)
+- 7ada7ed14c feat(desktop): wire end-to-end blood-p2p pairing, opencode-link handoff, and Settings > Link UX (#77873)
+- dbe00265e9 refactor(server): resolve request auth once and remove v1 file tickets (#78117)
+
+</details>
+
 ## v1.1.18 — 2027-01-02
 
 
