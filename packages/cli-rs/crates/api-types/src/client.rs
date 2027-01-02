@@ -1436,7 +1436,7 @@ pub fn permission_reply(input: &PermissionReplyInput) -> Call<()> {
 
 /// `GET /api/fs/read/*` (`read`)
 pub fn file_read(input: &FileReadInput) -> Call<bytes::Bytes> {
-    let mut call = Call::new("GET", String::new(), Reply::Binary, 200, &[400, 401, 404, 503]);
+    let mut call = Call::new("GET", String::new(), Reply::Binary, 200, &[400, 401, 403, 404, 503]);
     call.path = format!("/api/fs/read/{}", path_wildcard(&input.path));
     if let Some(value) = &input.location {
         call.query("location", value);
@@ -1446,7 +1446,7 @@ pub fn file_read(input: &FileReadInput) -> Call<bytes::Bytes> {
 
 /// `GET /api/fs/list` (`list`)
 pub fn file_list(input: &FileListInput) -> Call<FileListOutput> {
-    let mut call = Call::new("GET", "/api/fs/list".to_owned(), Reply::Json, 200, &[400, 401, 404, 503]);
+    let mut call = Call::new("GET", "/api/fs/list".to_owned(), Reply::Json, 200, &[400, 401, 403, 404, 503]);
     if let Some(value) = &input.location {
         call.query("location", value);
     }
@@ -1485,7 +1485,8 @@ pub fn experimental_file_write(input: &ExperimentalFileWriteInput) -> Call<Exper
 
 /// `POST /api/experimental/fs/watch` (`watch`)
 pub fn experimental_file_watch(input: &ExperimentalFileWatchInput) -> Call<()> {
-    let mut call = Call::new("POST", "/api/experimental/fs/watch".to_owned(), Reply::Empty, 204, &[400, 401, 404, 503]);
+    let mut call =
+        Call::new("POST", "/api/experimental/fs/watch".to_owned(), Reply::Empty, 204, &[400, 401, 403, 404, 503]);
     call.object();
     if let Some(value) = &input.location {
         call.query("location", value);
@@ -2112,6 +2113,23 @@ pub fn experimental_pair_create(input: &ExperimentalPairCreateInput) -> Call<Exp
     }
     if let Some(value) = &input.worker_only {
         call.field("workerOnly", value);
+    }
+    call
+}
+
+/// `POST /api/experimental/pair/join` (`pair.join`)
+pub fn experimental_pair_join(input: &ExperimentalPairJoinInput) -> Call<ExperimentalPairJoinOutput> {
+    let mut call =
+        Call::new("POST", "/api/experimental/pair/join".to_owned(), Reply::Data, 200, &[400, 401, 403, 409, 503]);
+    call.object();
+    call.field("code", &input.code);
+    call.field("key", &input.key);
+    call.field("sig", &input.sig);
+    if let Some(value) = &input.name {
+        call.field("name", value);
+    }
+    if let Some(value) = &input.platform {
+        call.field("platform", value);
     }
     call
 }
@@ -3727,6 +3745,16 @@ pub fn probe(name: &str, input: &serde_json::Value) -> Option<Result<Call<serde_
             Ok(experimental_pair_create(&ExperimentalPairCreateInput {
                 name: field(input, "name")?,
                 worker_only: field(input, "workerOnly")?,
+            })
+            .cast())
+        })()),
+        "experimental.pair.join" => Some((|| {
+            Ok(experimental_pair_join(&ExperimentalPairJoinInput {
+                code: field(input, "code")?,
+                key: field(input, "key")?,
+                sig: field(input, "sig")?,
+                name: field(input, "name")?,
+                platform: field(input, "platform")?,
             })
             .cast())
         })()),

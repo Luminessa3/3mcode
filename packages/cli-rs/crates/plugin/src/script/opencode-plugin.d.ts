@@ -1770,10 +1770,18 @@ declare module "opencode:plugin" {
     runningProcesses?: number | null
   }
 
+  export type DevicePairJoinResult = {
+    id: string
+    name: string
+    serverPub: string
+  }
+
   export type DevicePairResult = {
     id: string
     code: string
     expires: number
+    serverPub?: string | null
+    p2pPublished?: boolean | null
   }
 
   export type DevicePairState = "pending" | "paired" | "cancelled" | "expired" | "policy"
@@ -1787,6 +1795,7 @@ declare module "opencode:plugin" {
   export type DeviceSelfKeyResult = {
     id: string
     serverPub: string
+    serverPeerId: string
     relays: string[]
   }
 
@@ -2827,6 +2836,7 @@ declare module "opencode:plugin" {
     expires_in: number
     experimental?: {
       id?: string | null
+      p2pPublished?: boolean | null
     } | null
   }
 
@@ -5354,6 +5364,13 @@ declare module "opencode:plugin" {
           name?: string
           workerOnly?: boolean
         }) => Promise<DevicePairResult>
+        join: (input: {
+          code: string
+          key: string
+          sig: string
+          name?: string
+          platform?: string
+        }) => Promise<DevicePairJoinResult>
         status: (input: {
           id: string
         }) => Promise<DevicePairStatus>

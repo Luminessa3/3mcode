@@ -53,6 +53,8 @@ pub type ServerInfoOutput = ServerInfo;
 pub struct PairingCodeExperimental {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
+    #[serde(rename = "p2pPublished", default, skip_serializing_if = "Option::is_none")]
+    pub p2p_published: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -12912,6 +12914,8 @@ pub struct DeviceSelfKeyResult {
     pub id: String,
     #[serde(rename = "serverPub")]
     pub server_pub: String,
+    #[serde(rename = "serverPeerId")]
+    pub server_peer_id: String,
     pub relays: Vec<String>,
 }
 
@@ -12930,10 +12934,35 @@ pub struct DevicePairResult {
     pub id: String,
     pub code: String,
     pub expires: i64,
+    #[serde(rename = "serverPub", default, skip_serializing_if = "Option::is_none")]
+    pub server_pub: Option<String>,
+    #[serde(rename = "p2pPublished", default, skip_serializing_if = "Option::is_none")]
+    pub p2p_published: Option<bool>,
 }
 
 /// Output of `Client::experimental_pair_create`.
 pub type ExperimentalPairCreateOutput = DevicePairResult;
+
+/// Input of `Client::experimental_pair_join`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ExperimentalPairJoinInput {
+    pub code: String,
+    pub key: String,
+    pub sig: String,
+    pub name: Option<String>,
+    pub platform: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct DevicePairJoinResult {
+    pub id: String,
+    pub name: String,
+    #[serde(rename = "serverPub")]
+    pub server_pub: String,
+}
+
+/// Output of `Client::experimental_pair_join`.
+pub type ExperimentalPairJoinOutput = DevicePairJoinResult;
 
 /// Input of `Client::experimental_pair_cancel`.
 #[derive(Debug, Clone, PartialEq, Default)]
