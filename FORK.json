@@ -1,6 +1,6 @@
 {
   "upstream": "upstream/dev",
-  "upstreamCommit": "10a24bf71f0dd3db2118cdefd20acef0e44153ce",
+  "upstreamCommit": "657bf3e1f281431090fb1e530d97c7e5f5b42f3c",
   "files": {
     ".gitattributes": "M",
     ".github/workflows/3mcode-sync.yml": "A",
@@ -55,6 +55,7 @@
     "packages/cli/src/ssh-askpass.ts": "M",
     "packages/cli/test/bitvise.test.ts": "A",
     "packages/cli/test/help-zh.test.ts": "A",
+    "packages/cli/test/pair-remote-consent.test.ts": "M",
     "packages/cli/test/retained-image.test.ts": "M",
     "packages/cli/test/service.test.ts": "M",
     "packages/cli/test/ssh.test.ts": "A",
@@ -201,28 +202,28 @@
     ],
     "CHANGELOG.md": [
       "Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.",
-      "- aff536f64b fix(desktop): clarify in-app vs paired browser in rune instructions (#78149)",
-      "- 1b95f138b6 refactor(server): unify pairing state and replace device/add with experimental pair (#78118)",
-      "## v1.1.16 — 2027-01-02",
-      "- 486ea72137 feat(ai-blood): add http.Client media, embedding, decision, and extraction APIs (#78038)",
-      "- 297acd6a5e fix(core): give each REPL cell its own tool set (#70211)",
-      "Automated sync with OpenCode `2.7.0` (192bcd8269): 4 upstream commits merged. 3mcode's own changes are in the entries below.",
-      "- **帮助全面中英双语。** `3mcode --help` 及所有子命令的 `--help`：每条命令、参数、选项说明都在英文后追加中文（如 `Continue the last session / 继续上一个会话`），栏目标题改为 `DESCRIPTION 说明`、`FLAGS 选项`、`SUBCOMMANDS 子命令` 等，`(optional)` 显示为 `(可选)`、`(choices: …)` 显示为 `(可选值: …)`；内置的 `--help/--version/--wizard/--completions/--log-level` 一并翻译。TUI 里命令面板的标题与分类、which-key 快捷键说明、`/` 斜杠命令补全说明、Help 对话框、diff 查看器快捷键帮助同样双语。实现上不改上游的说明文字：翻译表在 `packages/cli/src/framework/help-zh.ts` 与 `packages/tui/src/util/help-zh.ts`，渲染时查表追加，查不到的保持英文，上游新增的命令不会受影响；`packages/cli/test/help-zh.test.ts` 会列出漏翻或过期的词条（已纳入 CI Focused tests）。",
-      "- f6901375e5 refactor(core): skip hydrating discarded rows and reuse subtree CTE in SessionStore (#77881)",
-      "- f1d877b859 fix(core): record skip reason for coalesced timer prompt automations (#77852)",
-      "- 055d666644 refactor(ai-rs): share one stream driver across protocols (#77819)",
-      "- 8fcafc4091 fix(desktop): close restored tabs for sessions archived while closed (#77762)",
-      "- **`3mcode setup --key` 不再写入日志**：启动日志的脱敏列表补上 `--key`，日志里只保留 `<redacted>`。",
-      "- Repository links point at https://github.com/Luminessa3/3mcode.",
-      "- a1316180c7 fix(desktop): toggle side panel on click when layout tray is enabled (#77615)",
-      "- c7d6d0e915 fix(core): read config cold in Automation.list without booting locations (#76523)",
-      "- c0e5e4da3f feat(ai): enable reasoning summaries and encrypted content for portable reasoning (#77573)",
-      "- 4fb80165c8 fix(cli-rs): keep TUI storage in memory when its directory cannot be created (#77520)",
-      "- 8b9534b46f fix(desktop): prevent OAuth dialog footer overlap and width jump (#77484)",
+      "- 4df93085b1 fix(server): fix P2P identity isolation, reconnect, config, and async device reads (#78151)",
+      "- **联网搜索不再需要 API Key：新增 Bing。** `websearch` 工具第一次使用时让你选搜索来源，排在第一位的 **Bing** 用的是 Bing 公开的 RSS 结果，不需要任何 Key，国内可直接使用；Exa、Tavily 等效果更好但要各自的 Key。想固定来源，在 `opencode.json` 里写 `{ \"websearch\": { \"provider\": \"bing\" } }`。",
+      "- 925daf4875 feat(core): switch device pairing to 22-char opencode-pair-token/1 (#78017)",
+      "- 02b2f38ce0 docs(site): clarify Blood tls dep and http.Client.Reactor services (#78053)",
+      "- d397bea269 feat(desktop): render generate and classify tools natively (#78031)",
+      "- 473cf45d58 feat(desktop): accept ui/message and ui/update-model-context from MCP Apps (#77948)",
+      "- 773da6773e fix(ai-blood): merge nested Alibaba video extra_json and reject unsupported inputs (#77922)",
+      "- 9bed28d86b refactor(core): remove empty shell output directories during cleanup (#77880)",
+      "- a915475129 fix(core): re-home automations stranded under an old project (#77857)",
+      "- 4b7c2b0249 refactor(ai-rs): reuse typed native options and simplify wrapper protocols (#77822)",
+      "- 89dabb2182 fix(core): scan file() global for automation permissions (#77623)",
+      "- **内置手册扩充**：新增 `config`（`opencode.json` 在哪、谁覆盖谁、权限规则、用 Markdown 自定义 agent / 命令 / skill）和 `mcp`（怎么加、怎么传 key、连不上怎么排错）两个主题；`3mcode guide 部署`、`/guide 配置` 这类关键词现在能直接命中主题，找不到时给出「你可能想找」；`/guide <问题>` 不匹配主题时会把问题原样交给 agent，而不是只回一个目录。`commands` 补全了全部斜杠命令和 PowerShell 下导出会话的注意事项，`faq` 补充了端口按平台不同、权限免确认等条目。",
+      "- **`3mcode-amber` is the default theme**; sky, sakura and spring stay one command away.",
+      "- 30ea4c770f fix(desktop): match ETag cache entry cap to server limit (#77632)",
+      "Automated sync with OpenCode `2.7.0` (a3e3b9a3b5): 2 upstream commits merged. 3mcode's own changes are in the entries below.",
+      "- 89a2f2d88f refactor(core): move browser tunnel to core and remove plugin-browser (#77010)",
+      "- e9fe4dc244 fix(cli-rs): fix Go upsell checkout race and tag Console links (#77521)",
+      "- 489521eda9 feat(core): pass surface client_id for OpenCode device sign-in (#76850)",
       "- 841da0cba9 fix(tui): fix Go upsell checkout race and tag Console links (#76844)",
-      "- c91bb63ef7 fix(tui): read the plugin client from the host on each access (#77165)",
+      "- eec51c08a9 fix(cli-rs): scroll the always-allow permission patterns instead of collapsing them (#73009)",
       "- **Wordmark**: the `▄` ascender sits above the \"d\" again, so \"code\" no longer reads as \"cooe\", and the \"3m\" half takes the theme's accent colour (sky, sakura, spring or amber) with matching stroke shadows.",
-      "- **Scoped wrapper package**: the wrapper is `@sam03/3mcode` because npm rejected the unscoped name; the `3mcode` command and the `3mcode-<platform>-<arch>` packages are unchanged. v1.0.0 platform packages were superseded by this release.",
+      "## v1.0.1 — 2026-12-30",
       "# OpenCode changelog (before the fork)"
     ],
     "README.ar.md": [
@@ -898,7 +899,7 @@
       "Flag.withDescription(\"Write to this file instead of stdout\"),"
     ],
     "packages/cli/src/commands/handlers/acp.ts": [
-      "if (failure) process.stderr.write(`3mcode acp: ${failure}\\n`)"
+      "process.stderr.write(`3mcode acp: ${failure}\\n`)"
     ],
     "packages/cli/src/commands/handlers/default.ts": [
       "Effect.promise(() => preflight.fail(\"3mcode update could not start the new background service\")),"
@@ -1075,6 +1076,10 @@
       "windows ? `\"${value.replaceAll('\"', '\"\"')}\"` : `'${value.replaceAll(\"'\", \"'\\\\''\")}'`,",
       "if (!windows) await chmod(file, 0o700)",
       "await rm(dir, { recursive: true, force: true })"
+    ],
+    "packages/cli/test/pair-remote-consent.test.ts": [
+      "\"This will expose your 3mcode server to the internet.\",",
+      "\"To pair locally instead, run `3mcode link` without the --remote flag.\","
     ],
     "packages/cli/test/retained-image.test.ts": [
       "it.live(\"installed accepts package-manager binaries only\", () =>",
