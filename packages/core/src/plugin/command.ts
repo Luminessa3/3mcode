@@ -7,9 +7,14 @@ import { Command } from "../command.js"
 import { Guide } from "@opencode/util/guide"
 import { Location } from "../location.js"
 import { Mcp } from "../mcp/index.js"
+import PROMPT_EXPLAIN from "./command/explain.txt"
 import PROMPT_INITIALIZE from "./command/initialize.txt"
+import PROMPT_PERF from "./command/perf.txt"
 import PROMPT_PLAN from "./command/plan.txt"
+import PROMPT_REFACTOR from "./command/refactor.txt"
+import PROMPT_RELEASE from "./command/release.txt"
 import PROMPT_REVIEW from "./command/review.txt"
+import PROMPT_TRANSLATE from "./command/translate.txt"
 
 export const Plugin = define({
   id: "opencode.command",
@@ -45,6 +50,19 @@ export const Plugin = define({
       for (const [name, description, template] of [
         ["init", "guided AGENTS.md setup", PROMPT_INITIALIZE],
         ["plan", "先出方案再动手：调研、列出步骤/风险/验证方式，等你确认 [需求]", PROMPT_PLAN],
+        [
+          "explain",
+          "讲解代码、报错或架构：读源码后按 file:line 逐步说明，用你的语言回答 [文件|函数|报错]",
+          PROMPT_EXPLAIN,
+        ],
+        [
+          "translate",
+          "中英互译：文档、注释、界面文案、提交信息；代码与格式保持不变 [文件|目录|文本]",
+          PROMPT_TRANSLATE,
+        ],
+        ["refactor", "不改变行为地重构：先固定行为，小步迁移，每步跑测试 [文件|函数|需求]", PROMPT_REFACTOR],
+        ["perf", "先测量再优化：复现、剖析热点、改主要开销，给出前后数据 [文件|命令|需求]", PROMPT_PERF],
+        ["release", "写更新日志和发布说明：读历史、按仓库格式，不发布 [范围]", PROMPT_RELEASE],
         ["review", "review changes [commit|branch|pr], defaults to uncommitted", PROMPT_REVIEW],
       ] as const) {
         editor.add({

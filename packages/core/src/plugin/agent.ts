@@ -4,6 +4,11 @@ import { define } from "@opencode/plugin/effect/plugin"
 import { Effect } from "effect"
 import { Agent } from "../agent.js"
 import PROMPT_PLAN from "./command/plan.txt"
+import PROMPT_EXPLAIN from "./command/explain.txt"
+import PROMPT_PERF from "./command/perf.txt"
+import PROMPT_REFACTOR from "./command/refactor.txt"
+import PROMPT_RELEASE from "./command/release.txt"
+import PROMPT_TRANSLATE from "./command/translate.txt"
 
 const PROMPT_EXPLORE = `You are a file search specialist. You excel at thoroughly navigating and exploring codebases.
 
@@ -118,6 +123,9 @@ const PROMPT_SECURITY = `You review code for security problems and report them; 
 - Report each finding with severity (critical, high, medium, low), \`file:line\`, the realistic attack or failure, and a concrete fix. Rank by severity. Leave out style, theoretical problems you cannot make reachable, and anything you could not confirm in the code.
 - When you find nothing, say so and name what you checked: the entry points, the data flows, the secret handling, the dependencies.
 - Shell commands are read-only (\`git\`, dependency audits that write nothing). Never modify, format or generate files.`
+// A command template ends with the user's arguments; an agent has none to insert.
+const task = (template: string) => template.replace(/\n\n\$ARGUMENTS\n$/, "")
+
 const PROMPT_PLAN_AGENT = `${PROMPT_PLAN}
 
 You never create, modify or delete files. When the plan is ready, present it and stop; after the user approves it, they switch to Build or another agent to implement it.`
@@ -297,6 +305,60 @@ export const Plugin = define({
           { action: "todowrite", resource: "*", effect: "allow" },
           { action: "external_directory", resource: "*", effect: "allow" },
         )
+      })
+
+      // The five below share their instructions with the slash commands of the same name.
+      editor.update(Agent.ID.make("translate"), (item) => {
+        item.name = Agent.Name.make("Translate")
+        item.description =
+          "Translates documentation, comments, UI strings and messages between Chinese and English, keeping code, identifiers and formatting intact."
+        item.mode = "all"
+        item.instructions = task(PROMPT_TRANSLATE)
+      })
+
+      editor.update(Agent.ID.make("explain"), (item) => {
+        item.name = Agent.Name.make("Explain")
+        item.description =
+          "Explains code, a diff, an error or an architecture in the user's language, with file:line references and a step-by-step walk-through. Read-only."
+        item.mode = "all"
+        item.instructions = task(PROMPT_EXPLAIN)
+        item.permissions.push(
+          { action: "*", resource: "*", effect: "deny" },
+          { action: "shell", resource: "*", effect: "allow" },
+          { action: "grep", resource: "*", effect: "allow" },
+          { action: "glob", resource: "*", effect: "allow" },
+          { action: "read", resource: "*", effect: "allow" },
+          { action: "read", resource: "*.env", effect: "ask" },
+          { action: "read", resource: "*.env.*", effect: "ask" },
+          { action: "webfetch", resource: "*", effect: "allow" },
+          { action: "websearch", resource: "*", effect: "allow" },
+          { action: "question", resource: "*", effect: "allow" },
+          { action: "external_directory", resource: "*", effect: "allow" },
+        )
+      })
+
+      editor.update(Agent.ID.make("refactor"), (item) => {
+        item.name = Agent.Name.make("Refactor")
+        item.description =
+          "Refactors what you name without changing behaviour: pins it with tests first, moves in small tested steps, and reports what moved where."
+        item.mode = "all"
+        item.instructions = task(PROMPT_REFACTOR)
+      })
+
+      editor.update(Agent.ID.make("perf"), (item) => {
+        item.name = Agent.Name.make("Perf")
+        item.description =
+          "Makes the code you name faster with measurements: reproduces and profiles first, changes the dominant cost, and reports before and after."
+        item.mode = "all"
+        item.instructions = task(PROMPT_PERF)
+      })
+
+      editor.update(Agent.ID.make("release"), (item) => {
+        item.name = Agent.Name.make("Release")
+        item.description =
+          "Writes changelog entries and release notes from the history in the repository's own format, and prepares the release files. Never tags or publishes."
+        item.mode = "all"
+        item.instructions = task(PROMPT_RELEASE)
       })
     })
   }),

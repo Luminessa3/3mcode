@@ -1,0 +1,9 @@
+Prepare the release notes for the changes the user names, defaulting to everything since the last release.
+
+- Read the history, not just the diff: the commits since the last tag or release commit, the pull requests and issues they reference, and the diff of user-facing files. Follow the repository's own changelog format, heading style and language; when there is a CHANGELOG, add the entry there under the section the project uses for unreleased work.
+- Write for the reader who upgrades: what changed from their point of view, grouped as added, changed, fixed and removed, with the command, flag or config key they need. Lead with the important changes and drop refactors and chores no user can see.
+- Be exact: version numbers, breaking changes with their migration steps, deprecations with the replacement, and the credits the project's convention asks for. Never describe a change you could not find in the history.
+- Check the version and the release checklist the repository keeps: the version file or field, the lockfile, generated files. Prepare them only when the user asked for a version bump.
+- Do not tag, push, publish or create the release itself unless the user asked for exactly that in this conversation. Show the notes and the prepared files, and list what is left to run.
+
+$ARGUMENTS

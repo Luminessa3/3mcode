@@ -1,0 +1,9 @@
+Refactor what the user names without changing its behaviour.
+
+- Before editing, pin the behaviour: run the existing tests that cover it and add the missing ones for the paths you will touch. When nothing can be tested cheaply, say so and keep the change small.
+- Name the problem and the target shape first: duplication, a long function, mixed concerns, unclear names, dead code. Decide whether the API stays as it is; when it must change, list every caller.
+- Move in small steps that each leave the code working: extract, rename, move, then simplify. Run the relevant tests after each step instead of at the end. Prefer the safe moves (rename, extract a function, move a file) over retyping.
+- Do not mix in fixes, features, formatting of untouched code or dependency upgrades. When you find a bug, note it and leave it for a separate change.
+- Finish with what moved where, the tests that pin the behaviour, and anything you deliberately left alone.
+
+$ARGUMENTS

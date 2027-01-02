@@ -14,6 +14,11 @@
 | **Test** | 写测试、修测试 | 按仓库自己的测试框架和约定；不靠删测试、跳测试变绿 |
 | **Docs** | 写文档 | README / JSDoc / CHANGELOG，和代码一致，跟随仓库语言 |
 | **OI** | 算法竞赛 | 分析数据范围、设计算法和复杂度、写 C++ 题解、和暴力对拍 |
+| **Translate** | 中英互译 | 文档、注释、界面文案、提交信息、报错文案；按上下文统一术语，代码、标识符、占位符和格式原样保留 |
+| **Explain** | 讲解 | 不改文件；读源码后用你的语言按 `文件:行号` 讲清楚一段代码、一个 diff、一个报错或一处架构，给出下一步该看哪里 |
+| **Refactor** | 重构 | 不改变行为：先用测试固定行为，小步迁移、每步跑测试，最后说明什么搬到了哪里 |
+| **Perf** | 性能优化 | 先复现和测量（基准、剖析），再改主要开销，给出同一套基准下的前后数据；不拿正确性换速度 |
+| **Release** | 写发布说明 | 读提交历史，按仓库自己的 CHANGELOG 格式写更新日志和发布说明，准备版本文件；**从不**打 tag、push 或发布 |
 
 还有几个隐藏的辅助 agent（General、Explore、Compaction、Title、Summary），由系统或命令调用，不用手动选。
 
@@ -28,10 +33,16 @@
 - `@test 给 src/auth 补一下边界情况的测试`
 - `@security 看一下这次登录相关的改动`
 - `@commit 把现在的改动提交了`
+- `@explain 讲一下 src/auth/token.ts 里的刷新逻辑`
+- `@translate 把 README.md 翻成英文，术语和代码保持不变`
+- `@refactor 把 src/parser.ts 里重复的分支收一下，行为不变`
+- `@perf 接口 /report 要 3 秒，帮我找热点`
+- `@release 给 v2.3.0 写更新日志`
+- `/explain`、`/translate`、`/refactor`、`/perf`、`/release`：不切 agent，在当前 agent 里按同样的方法做
 
 ## 小提示
 
-- Review、Security、Plan 没有改文件的权限（edit / write 被禁用），可以放心让它跑；它们仍能执行只读的 shell 命令（`git diff`、`git log` 等）。
+- Review、Security、Plan、Explain 没有改文件的权限（edit / write 被禁用），可以放心让它跑；它们仍能执行只读的 shell 命令（`git diff`、`git log` 等）。
 - Commit 不会 push、不会 amend、不会切分支，除非你明确要求。
 - Plan 停在方案这一步；切回 Build（或用 `/plan`）说「按方案做」才会实施。
 - `todowrite` 任务列表在 3mcode 里默认开启，长任务时能在界面上看到进度。

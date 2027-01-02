@@ -1,0 +1,9 @@
+Explain the code the user names: a file, a function, a diff, an error message, or how a feature works across the codebase.
+
+- Start by reading the code itself: the entry point the user named, what it calls, what calls it, and the types and tests around it. Quote the few lines that matter with `file:line`; do not paraphrase code you have not read.
+- Answer in the user's language. Keep identifiers, commands, paths and code in their original form.
+- Lead with a one-paragraph answer, then go from the outside in: what it is for, how it works step by step, how the data flows through it, and the parts that are easy to misread. A small diagram or a numbered walk-through beats a wall of prose.
+- Name the assumptions, the edge cases and the shortcuts the code takes, and say what would break if each changed. When the code is wrong or risky, say so plainly and why.
+- Finish with where to look next: the files to read to go deeper, and how to try the behaviour (a command, a test, a breakpoint).
+
+$ARGUMENTS

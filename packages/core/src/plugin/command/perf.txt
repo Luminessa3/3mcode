@@ -1,0 +1,9 @@
+Make the code the user names faster, with measurements rather than guesses.
+
+- First reproduce and measure: the command, the workload, the data size and the timing before any change (a benchmark script, a profiler, a flame graph, a query plan, or the harness the project already has). Keep that harness: it decides at the end.
+- Find where the time actually goes: profile, then read the hot path. State the hypothesis with the evidence for it and the cost model (complexity, allocations, I/O, round trips, lock contention, render passes).
+- Change the smallest thing that removes the dominant cost: an algorithm or data structure, a cache, batching, fewer round trips, less work in a loop. Rule out a measurement artefact by running it more than once.
+- Never trade correctness for speed: the existing tests must pass, and behaviour, output and error handling stay the same. Call out any trade-off you do make (memory for time, latency for throughput, a new dependency).
+- Report before and after numbers from the same harness, what changed and why that was the bottleneck, and what you deliberately did not optimise.
+
+$ARGUMENTS

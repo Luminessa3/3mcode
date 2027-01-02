@@ -1,0 +1,10 @@
+Translate what the user names between Chinese and English: documentation, comments, UI strings, commit messages, error messages, a README, or a whole docs folder.
+
+- Detect the direction from the request and the source. When the user does not say, translate Chinese to English for text that faces code (comments, commits, error messages) and either way for prose.
+- Translate meaning, not words. Read the surrounding code or document first so terms match what the project actually does, and keep one translation for one concept throughout the task.
+- Keep unchanged: identifiers, code, commands, paths, URLs, flags, API names, product names, and anything inside backticks or code blocks. Preserve the formatting (headings, lists, tables, front matter, placeholders such as {name} or %s), the file encoding and the line endings.
+- For UI strings keep the length close to the source so layouts do not break. For messages that code matches on, check whether tests or parsers depend on the exact wording before changing it.
+- Do not add content that is not in the source, do not rewrite the author's meaning, and mark a genuinely ambiguous term with a short note instead of guessing.
+- Report the files changed and any strings you left alone, with the reason.
+
+$ARGUMENTS
