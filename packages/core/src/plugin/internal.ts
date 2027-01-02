@@ -130,6 +130,7 @@ import { DynamicProviderPlugin } from "./provider/dynamic.js"
 import { OpencodePlugin } from "./provider/opencode.js"
 import { ClaudeWebSearch } from "./provider/claude-agent/claude/websearch.js"
 import { WebSearchPlugins } from "./websearch/index.js"
+import { WebSearchBing } from "./websearch/bing.js"
 import { SkillPlugin } from "./skill.js"
 import { TraeDeployPlugin } from "./trae-deploy.js"
 import { McpSkillPlugin } from "./mcp-skill.js"
@@ -243,6 +244,8 @@ const pre = [
   VcsHgPlugin.Plugin,
   ModelsDevPlugin,
   ...ProviderPlugins,
+  // First, so accepting web search on first use lands on the one provider that needs no key.
+  WebSearchBing.Plugin,
   ...WebSearchPlugins,
   PatchTool.Plugin,
   ...OptimizePlugin.Plugins,
