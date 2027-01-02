@@ -27,18 +27,18 @@ import { CorsConfig, isAllowedRequestOrigin } from "../cors"
 import { requestRef } from "../location"
 import { Devices } from "@opencode/core/device"
 import {
-  isPrincipalRevoked,
   resolvePrincipal,
   singleSearchParam,
+  validateTicketPrincipal,
 } from "../middleware/authorization"
+import { RemoteAccess } from "../remote-access"
 import { DeviceStreamTracker } from "../stream-tracker"
 import { makeArtifact } from "./artifact"
 import { makeBlob } from "./blob"
 import { makeBrowserTunnel } from "./experimental/browser-tunnel"
 import { makeAutomation } from "./automation"
-import { makeDevice } from "./device"
+import { devicesEnabled, makeDevice } from "./device"
 import { makeJob } from "./job"
-import { makeDeviceLink } from "./machine"
 import { makePersistentPtyHandoff } from "./persistent-pty-handoff"
 import { makeMediaGet } from "./media"
 import { makePush } from "./push"
@@ -65,6 +65,8 @@ export const PersistentPtyHandler = HttpApiBuilder.group(Api, "server.experiment
     const auth = yield* ServerAuth.Config
     const devices = Option.getOrUndefined(yield* Effect.serviceOption(Devices.Service))
     const streamTracker = Option.getOrUndefined(yield* Effect.serviceOption(DeviceStreamTracker.Service))
+    const enabled = yield* devicesEnabled
+    const policyDenied = yield* RemoteAccess.make
     const pty = yield* PersistentPty.Service
     const locations = yield* LocationServiceMap.Service
     const sessions = yield* Session.Service
@@ -77,7 +79,6 @@ export const PersistentPtyHandler = HttpApiBuilder.group(Api, "server.experiment
     const blob = yield* makeBlob
     const automation = yield* makeAutomation
     const device = yield* makeDevice
-    const deviceLink = yield* makeDeviceLink
     const browserTunnel = yield* makeBrowserTunnel
     const push = yield* makePush
 
@@ -94,12 +95,11 @@ export const PersistentPtyHandler = HttpApiBuilder.group(Api, "server.experiment
       .handleRaw("browser.tunnel", (ctx) => browserTunnel.connect(ctx.request))
       .handle("job.list", (ctx) => job.list(ctx.query))
       .handle("job.cancel", (ctx) => job.cancel(ctx.params.id, ctx.query))
-      .handleRaw("device.link", (ctx) => deviceLink(ctx.request))
       .handle("device.list", (ctx) => device.list(ctx.request))
       .handle("device.remove", (ctx) => device.remove(ctx.params.id))
+      .handle("device.self.key", (ctx) => device.registerSelfKey(ctx.payload, ctx.request))
       .handle("device.self.worker.register", (ctx) => device.registerSelfWorker(ctx.payload, ctx.request))
       .handle("device.self.worker.remove", (ctx) => device.removeSelfWorker(ctx.request))
-      .handle("device.update", (ctx) => device.update(ctx.params.id, ctx.payload))
       .handle("pair.create", (ctx) => device.pairCreate(ctx.payload))
       .handle("pair.cancel", (ctx) => device.pairCancel(ctx.params.id))
       .handle("pair.status", (ctx) => device.pairStatus(ctx.params.id))
@@ -253,11 +253,16 @@ export const PersistentPtyHandler = HttpApiBuilder.group(Api, "server.experiment
           if (ticket !== undefined) {
             const consumed = yield* tickets.consumePrincipal({ ticket, ptyID: ctx.params.ptyID })
             if (!consumed.ok) return HttpServerResponse.empty({ status: 403 })
-            if (consumed.principalId !== undefined && isPrincipalRevoked(consumed.principalId, devices))
-              return HttpServerResponse.empty({ status: 401 })
+            const rejected = yield* validateTicketPrincipal(consumed.principalId, {
+              auth,
+              devices,
+              policyDenied,
+              devicesEnabled: enabled,
+            })
+            if (rejected !== undefined) return HttpServerResponse.empty({ status: rejected })
             trackedPrincipal = consumed.principalId
           } else if (ServerAuth.required(auth)) {
-            const principal = yield* resolvePrincipal(ctx.request, auth, devices)
+            const principal = yield* resolvePrincipal(ctx.request, auth, devices, enabled)
             if (!principal) return HttpServerResponse.empty({ status: 401 })
             trackedPrincipal = ServerAuth.principalId(principal)
           }

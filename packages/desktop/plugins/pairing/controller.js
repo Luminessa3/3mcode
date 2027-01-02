@@ -327,7 +327,8 @@ function create(deps) {
         if (typeof device.name === "string" && device.name.trim().length > 0) {
             return device.name.trim();
         }
-        if (device.kind === "worker" && typeof device.id === "string" && device.id.length > 0) {
+        const caps = Array.isArray(device.capabilities) ? device.capabilities : [];
+        if (caps.includes("worker") && !caps.includes("client") && typeof device.id === "string" && device.id.length > 0) {
             return device.id;
         }
         return I18n.T("devices.unnamed");
@@ -340,15 +341,16 @@ function create(deps) {
         const id = device.id;
         const name = deviceDisplayName(device);
         const running = typeof device.runningProcesses === "number" ? device.runningProcesses : 0;
+        const isWorker = Array.isArray(device.capabilities) && device.capabilities.includes("worker");
         let body = I18n.T("devices.removeConfirm.body");
         if (device.current === true) {
             body = I18n.T("devices.removeConfirm.currentBody");
-        } else if ((device.role === "worker" || device.kind === "worker") && running > 0) {
+        } else if (isWorker && running > 0) {
             body =
                 running === 1
                     ? I18n.T("devices.removeConfirm.workerProcessesBodyOne")
                     : I18n.T("devices.removeConfirm.workerProcessesBody", { count: running });
-        } else if (device.kind === "legacy") {
+        } else if (device.legacy === true) {
             body = I18n.T("devices.removeConfirm.legacyBody");
         }
 
@@ -427,6 +429,10 @@ function create(deps) {
                 }
                 if (statusCode === 403) {
                     dispatch({ type: "pair.cancelled", id, reason: "policy", message: errorMessage });
+                    return;
+                }
+                if (statusCode === 404) {
+                    dispatch({ type: "pair.cancelled", id, reason: "cancelled", message: errorMessage });
                     return;
                 }
                 if (!statusData || typeof statusData !== "object") {
@@ -830,11 +836,20 @@ function create(deps) {
                     dispatch({ type: "code.stale", attempt, pid: infoAfter ? pidAfter : null });
                     return;
                 }
+                const pairingId =
+                    pairing.experimental && typeof pairing.experimental.id === "string"
+                        ? pairing.experimental.id
+                        : null;
+                const p2pPairing = Boolean(
+                    infoAfter.experimental &&
+                        infoAfter.experimental.devices &&
+                        infoAfter.experimental.devices.p2pPairing === true
+                );
                 dispatch({
                     type: "code.loaded",
                     attempt,
-                    id: typeof pairing.id === "string" ? pairing.id : null,
-                    p2p: Boolean(pairing.id),
+                    id: pairingId,
+                    p2p: p2pPairing,
                     code: pairing.code,
                     urls: Array.isArray(infoAfter.urls) ? infoAfter.urls : [],
                     hostname: typeof infoAfter.hostname === "string" ? infoAfter.hostname : null,

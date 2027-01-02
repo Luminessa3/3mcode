@@ -20,10 +20,17 @@ function isLoopback(hostname: string) {
 }
 
 export function buildPairView(
-  server: { readonly urls: ReadonlyArray<string> },
-  pairing: { readonly code: string; readonly expires_in: number; readonly id?: string },
+  server: {
+    readonly urls: ReadonlyArray<string>
+    readonly experimental?: { readonly devices?: { readonly p2pPairing?: boolean } }
+  },
+  pairing: {
+    readonly code: string
+    readonly expires_in: number
+    readonly experimental?: { readonly id?: string }
+  },
 ) {
-  const devices = Boolean(pairing.id)
+  const devices = server.experimental?.devices?.p2pPairing === true
   const link = (url: string) => new URL(`/auth/connect/${pairing.code}`, url).href
   const local = server.urls[0] ? new URL(server.urls[0]) : undefined
   if (local) local.hostname = "localhost"

@@ -90,6 +90,7 @@ export interface PeerConn {
   readonly isInitiator: boolean
   readonly rawDataChannel?: boolean
   readonly mode: PathMode
+  readonly maxFrameBytes?: number
   readonly rttMs: number
   readonly closed: boolean
   readonly closeReason: CloseReasonCode | null
@@ -316,8 +317,7 @@ export async function loadBinding(): Promise<Binding | undefined> {
       const pair = loadModule<PairBinding>(pairPackage, req)
       if (typeof bun?.bind !== "function" || typeof pair?.TokenPairTable !== "function") return undefined
       return { bun, pair }
-    } catch (error) {
-      if (isPermanentMissingBindingError(error)) return undefined
+    } catch {
       return undefined
     }
   })()

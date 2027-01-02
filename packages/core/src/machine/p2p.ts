@@ -254,7 +254,7 @@ export function peerStreamToDuplex(
 
 /**
  * Adapts a `blood-p2p` `PeerStream` into OpenCode's `Link.Carrier` using `@anomaly/p2p/bun`'s `toCarrier`,
- * enforcing the `MAX_FRAME_BYTES` (`65,497` B) carrier frame cap.
+ * slicing outbound writes into chunks of at most `min(conn.maxFrameBytes, MAX_FRAME_BYTES)` (`65,497` B).
  */
 export function carrier(
   stream: PeerStream,
@@ -278,16 +278,21 @@ export function carrier(
           describe,
         }
 
+  const maxFrame = () => Math.min(Math.max(1, conn.maxFrameBytes ?? MAX_FRAME_BYTES), MAX_FRAME_BYTES)
+
   return {
-    describe,
+    describe: () => {
+      const info = describe()
+      return { type: "p2p", ...(info.route !== undefined ? { route: info.route } : {}) }
+    },
     send: (message) => {
-      if (message.byteLength > MAX_FRAME_BYTES) {
-        return Effect.logWarning("blood-p2p link frame exceeds MAX_FRAME_BYTES", {
-          bytes: message.byteLength,
-          max: MAX_FRAME_BYTES,
-        }).pipe(Effect.andThen(Effect.sync(drop)))
-      }
-      return Effect.tryPromise(() => raw.send(message)).pipe(
+      if (message.byteLength === 0) return Effect.void
+      const frames = sliceFrames(message, maxFrame())
+      return Effect.tryPromise(async () => {
+        for (const frame of frames) {
+          await raw.send(frame)
+        }
+      }).pipe(
         Effect.timeout(LINK_STALL),
         Effect.catchCause(() => Effect.sync(drop)),
       )
@@ -311,9 +316,9 @@ export type EnrollCallbackResult =
         readonly seq: number
         readonly ttlSecs?: number
       }
-      /** Optional final commit invoked after `TokenResp` is written; returning `false` aborts the pairing. */
+      /** Optional final commit invoked before `TokenResp` is written; returning `false` aborts without sending it. */
       readonly commit?: () => boolean | Promise<boolean>
-      /** Optional rollback invoked if building or writing `TokenResp` fails. */
+      /** Optional rollback invoked if building or writing `TokenResp` fails (including after `commit` succeeded). */
       readonly rollback?: () => void | Promise<void>
     }
   | {
@@ -430,7 +435,7 @@ export const listen = Effect.fn("P2p.listen")(function* (options: ListenOptions 
   const seed = yield* identity.seed()
   const serverKey = new Uint8Array(seed)
 
-  const offline =
+  let offline =
     testing.offline || options.relays === false || (Array.isArray(options.relays) && options.relays.length === 0)
 
   const checkPolicy = async (): Promise<boolean> => {
@@ -609,10 +614,12 @@ export const listen = Effect.fn("P2p.listen")(function* (options: ListenOptions 
         return
       }
 
+      // Build TokenResp before committing because commit may settle and cancel the TokenPairTable slot;
+      // commit before writing to the wire so a failed commit never leaves the joiner thinking it paired.
+      let respFrame: Uint8Array
       try {
-        const respFrame = await options.pairTable.respond(claimed.id, serverKey, result.resp)
+        respFrame = await options.pairTable.respond(claimed.id, serverKey, result.resp)
         claimedId = undefined
-        await withTimeout(stream.write(respFrame), PAIR_STREAM_DEADLINE_MS, "pair write resp")
       } catch (err) {
         if (result.rollback) {
           await Promise.resolve(result.rollback()).catch(() => {})
@@ -628,6 +635,14 @@ export const listen = Effect.fn("P2p.listen")(function* (options: ListenOptions 
           await conn.abort(CloseReason.Aborted).catch(() => {})
           return
         }
+      }
+      try {
+        await withTimeout(stream.write(respFrame), PAIR_STREAM_DEADLINE_MS, "pair write resp")
+      } catch (err) {
+        if (result.rollback) {
+          await Promise.resolve(result.rollback()).catch(() => {})
+        }
+        throw err
       }
       stream.close()
 
@@ -705,20 +720,38 @@ export const listen = Effect.fn("P2p.listen")(function* (options: ListenOptions 
         return
       }
       const machinesService = machines.value
+      let helloRefused = false
       const admitted = yield* linkHandshakes
-        .withPermitsIfAvailable(1)(Link.serve(linkCarrier, {}, { helloRefused: () => stream.close() }))
-        .pipe(Effect.provideService(Machines.Service, machinesService))
+        .withPermitsIfAvailable(1)(
+          Link.serve(linkCarrier, {
+            peerKey: conn.remotePeerKey,
+            openStream: () => conn.openStream(),
+            maxFrameBytes: () => Math.min(Math.max(1, conn.maxFrameBytes ?? MAX_FRAME_BYTES), MAX_FRAME_BYTES),
+            helloRefused: () => {
+              helloRefused = true
+              stream.close()
+            },
+          }),
+        )
+        .pipe(
+          Effect.provideService(Machines.Service, machinesService),
+          Effect.onError(() =>
+            helloRefused
+              ? Effect.promise(() =>
+                  conn.closed ? Promise.resolve() : conn.abort(CloseReason.LocalClose, { lingerMs: 100 }).catch(() => {}),
+                )
+              : Effect.sync(drop),
+          ),
+        )
       if (admitted._tag !== "Some") {
         yield* Effect.promise(() => conn.abort(CloseReason.Busy).catch(() => {}))
         return
       }
-      // Verify the Noise XX worker key matches the pinned Ed25519 transport peer key.
-      if (admitted.value.connection.key !== undefined && admitted.value.connection.key !== device.key) {
-        yield* Effect.promise(() => conn.abort(CloseReason.IdentityMismatch).catch(() => {}))
-        return
-      }
       yield* machinesService.connect(admitted.value.machine, admitted.value.connection)
-    }).pipe(Effect.scoped, Effect.provide(services), Effect.ignore)
+      if (!conn.closed) {
+        yield* Effect.promise(() => conn.abort(CloseReason.LocalClose, { lingerMs: 100 }).catch(() => {}))
+      }
+    }).pipe(Effect.scoped, Effect.provide(services), Effect.catchCause(() => Effect.sync(drop)))
 
     void Effect.runPromise(program)
   }
@@ -733,7 +766,7 @@ export const listen = Effect.fn("P2p.listen")(function* (options: ListenOptions 
       await conn.abort(CloseReason.Revoked).catch(() => {})
       return
     }
-    if (device.role !== "client" && device.role !== "desktop") {
+    if (device.role !== "client") {
       await conn.abort(CloseReason.WrongRole).catch(() => {})
       return
     }
@@ -763,7 +796,7 @@ export const listen = Effect.fn("P2p.listen")(function* (options: ListenOptions 
           await conn.abort(CloseReason.Transient).catch(() => {})
           break
         }
-        const socket = peerStreamToDuplex(stream, { maxFrameBytes: MAX_FRAME_BYTES })
+        const socket = peerStreamToDuplex(stream, { maxFrameBytes: conn.maxFrameBytes ?? MAX_FRAME_BYTES })
         httpPrincipals.set(socket, principal)
         trackStream(device.id, conn, socket)
         options.emitConnection(socket)
@@ -794,7 +827,7 @@ export const listen = Effect.fn("P2p.listen")(function* (options: ListenOptions 
         if (!isServerReady() || !options.emitConnection) return CloseReason.Transient
         const device = options.lookupDevice ? await options.lookupDevice(peerKey) : undefined
         if (!device) return CloseReason.Revoked
-        if (device.role !== "client" && device.role !== "desktop") return CloseReason.WrongRole
+        if (device.role !== "client") return CloseReason.WrongRole
         return null
       }
       default:
@@ -804,31 +837,35 @@ export const listen = Effect.fn("P2p.listen")(function* (options: ListenOptions 
 
   const onConnection = (conn: PeerConn) => {
     void (async () => {
-      if (endpointClosed) {
-        await conn.abort(CloseReason.Shutdown).catch(() => {})
-        return
-      }
-      if (!(await checkPolicy())) {
-        await conn.abort(CloseReason.PolicyDenied).catch(() => {})
-        return
-      }
-      if (!(await checkEnabled())) {
-        await conn.abort(CloseReason.Transient).catch(() => {})
-        return
-      }
-      switch (conn.protocol) {
-        case PROTOCOL_PAIR:
-          await handlePairConnection(conn)
-          break
-        case PROTOCOL_LINK:
-          await handleLinkConnection(conn)
-          break
-        case PROTOCOL_HTTP:
-          await handleHttpConnection(conn)
-          break
-        default:
-          await conn.abort(CloseReason.Aborted).catch(() => {})
-          break
+      try {
+        if (endpointClosed) {
+          await conn.abort(CloseReason.Shutdown).catch(() => {})
+          return
+        }
+        if (!(await checkPolicy())) {
+          await conn.abort(CloseReason.PolicyDenied).catch(() => {})
+          return
+        }
+        if (!(await checkEnabled())) {
+          await conn.abort(CloseReason.Transient).catch(() => {})
+          return
+        }
+        switch (conn.protocol) {
+          case PROTOCOL_PAIR:
+            await handlePairConnection(conn)
+            break
+          case PROTOCOL_LINK:
+            await handleLinkConnection(conn)
+            break
+          case PROTOCOL_HTTP:
+            await handleHttpConnection(conn)
+            break
+          default:
+            await conn.abort(CloseReason.Aborted).catch(() => {})
+            break
+        }
+      } catch {
+        if (!conn.closed) await conn.abort(CloseReason.Aborted).catch(() => {})
       }
     })()
   }
@@ -911,6 +948,7 @@ export const listen = Effect.fn("P2p.listen")(function* (options: ListenOptions 
     }),
     updateRelays: Effect.fn("P2p.updateRelays")(function* (urls: readonly string[]) {
       if (endpointClosed) return
+      offline = testing.offline || urls.length === 0
       yield* Effect.tryPromise(() => endpoint.updateRelays(urls)).pipe(Effect.ignore)
     }),
     activeConnections: (deviceId: string) => deviceConns.get(deviceId)?.size ?? 0,

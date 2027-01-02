@@ -1529,7 +1529,7 @@ declare module "opencode:plugin" {
       }
       subagent_depth?: number
       location_idle_timeout?: string | false
-      device_relays?: string[] | false
+      device_relays?: string[]
       policies?: Array<{
         action: "provider.use" | "tool.use" | "experimental.tool.auto" | "experimental.permission.save" | "experimental.server.pair" | "integration.connect" | "integration.use" | "mcp.use" | "skill.use" | "plugin.use" | "websearch.use"
         resource: string
@@ -1759,10 +1759,8 @@ declare module "opencode:plugin" {
   export type DeviceInfo = {
     id: string
     name?: string | null
-    role: string
-    kind: DeviceKind
-    capabilities?: DeviceCapability[] | null
-    workerId?: string | null
+    capabilities: DeviceCapability[]
+    legacy?: boolean | null
     platform?: string | null
     pairedAt?: number | null
     lastSeen?: number | null
@@ -1770,8 +1768,6 @@ declare module "opencode:plugin" {
     status: DeviceStatus
     runningProcesses?: number | null
   }
-
-  export type DeviceKind = "worker" | "client" | "legacy"
 
   export type DevicePairResult = {
     id: string
@@ -1787,22 +1783,23 @@ declare module "opencode:plugin" {
     device?: DeviceSummary | null
   }
 
+  export type DeviceSelfKeyResult = {
+    id: string
+    serverPub: string
+    relays: string[]
+  }
+
   export type DeviceSelfWorkerResult = {
     id: string
-    assignedName: string
     workerId: string
     serverPub: string
-    relayUrls: string[]
+    relays: string[]
   }
 
   export type DeviceStatus = {
-    type: "unpaired"
-  } | {
     type: "offline"
   } | {
     type: "online"
-    os?: string
-    arch?: string
     version?: string
     connection?: DeviceTransport
   } | {
@@ -1813,8 +1810,7 @@ declare module "opencode:plugin" {
   export type DeviceSummary = {
     id: string
     name?: string | null
-    role: string
-    kind: DeviceKind
+    capabilities: DeviceCapability[]
     platform?: string | null
   }
 
@@ -1825,23 +1821,7 @@ declare module "opencode:plugin" {
       rtt?: number | "Infinity" | "-Infinity" | "NaN"
     }
   } | {
-    type: "websocket"
-  } | {
     type: "http"
-  } | {
-    type: "blood-p2p"
-    route?: {
-      path: "direct" | "relayed"
-      rtt: number | "Infinity" | "-Infinity" | "NaN"
-    }
-  }
-
-  export type DeviceUpdateResult = {
-    device: string
-    version: MachineVersion
-    state: MachineUpdateState
-    runningProcesses?: number
-    activeForwards?: number
   }
 
   export type EventID = string
@@ -2590,12 +2570,6 @@ declare module "opencode:plugin" {
     type: "protocol-error"
   }
 
-  export type MachineUpdateMode = "drain" | "force"
-
-  export type MachineUpdateState = "downloading" | "draining" | "restarting" | "up-to-date"
-
-  export type MachineVersion = string
-
   export type McpAppCallResult = {
     isError: boolean
     content: Array<Record<string, unknown>>
@@ -2857,7 +2831,9 @@ declare module "opencode:plugin" {
   export type PairingCode = {
     code: string
     expires_in: number
-    id?: string | null
+    experimental?: {
+      id?: string | null
+    } | null
   }
 
   export type PairingSession = {
@@ -3296,13 +3272,14 @@ declare module "opencode:plugin" {
     }
     capabilities?: {
       persistentPty?: boolean | null
+    } | null
+    experimental?: {
       devices?: {
         management?: boolean | null
         p2pPairing?: boolean | null
         relays?: string[] | null
       } | null
     } | null
-    relays?: string[] | null
   }
 
   export type SessionAgentSelected = _Event2<"session.agent.selected", {
@@ -5196,6 +5173,11 @@ declare module "opencode:plugin" {
           id: string
         }) => Promise<void>
         self: {
+          key: (input: {
+            key: string
+            name?: string
+            platform?: string
+          }) => Promise<DeviceSelfKeyResult>
           worker: {
             register: (input: {
               key: string
@@ -5205,11 +5187,6 @@ declare module "opencode:plugin" {
             remove: (input?: {}) => Promise<void>
           }
         }
-        update: (input: {
-          id: string
-          version?: string
-          mode?: MachineUpdateMode
-        }) => Promise<DeviceUpdateResult>
       }
       file: {
         unwatch: (input: {
