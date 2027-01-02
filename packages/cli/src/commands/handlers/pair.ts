@@ -4,11 +4,13 @@ import { Effect, Option, Schedule } from "effect"
 import { Service } from "@opencode/client/effect/service"
 import { OpenCode } from "@opencode/client/promise"
 import { renderUnicodeCompact } from "@opencode/util/qr"
-import { Commands } from "../commands"
+import { Commands, Server, Standalone } from "../commands"
 import { Runtime } from "../../framework/runtime"
 import { RemoteTunnel } from "../../services/remote-tunnel"
+import { ServerConnection } from "../../services/server-connection"
 import { ServiceConfig } from "../../services/service-config"
 import { isLoopback, serverURLs } from "../../services/service-urls"
+import { ensureDeviceClient, reportDeviceError } from "./device/common"
 
 export function formatPairOutput(input: {
   readonly urls: ReadonlyArray<string>
@@ -46,9 +48,47 @@ export function formatPairOutput(input: {
   )
 }
 
+const addWorker = Effect.fn("cli.link.add")(function* (name: string) {
+  const client = yield* ensureDeviceClient()
+  const invited = yield* Effect.tryPromise({
+    try: (signal) => client.add({ name }, { signal }),
+    catch: (cause) => cause,
+  })
+  // Print only the pairing code (no QR, no /auth/connect URL), suitable for pasting into `opencode-link join`.
+  process.stdout.write(invited.code + EOL)
+})
+
 export default Runtime.handler(
-  Commands.commands.pair,
-  Effect.fn("cli.pair")(function* (input: Runtime.Input<typeof Commands.commands.pair>) {
+  Commands.commands.link,
+  Effect.fn("cli.link")(function* (input: Runtime.Input<typeof Commands.commands.link>) {
+    if (Option.isSome(input.name)) {
+      if (input.remote) return yield* Effect.fail(new Error("--name cannot be combined with --remote"))
+      if (Option.isSome(input.url)) return yield* Effect.fail(new Error("--name cannot be combined with --url"))
+      const name = input.name.value
+      return yield* addWorker(name).pipe(Effect.catch((error) => reportDeviceError(error, name)))
+    }
+    const standalone = Option.getOrElse(yield* Effect.serviceOption(Standalone), () => false)
+    if (standalone)
+      return yield* Effect.fail(
+        new Error("--standalone starts a server for this command only; pairing needs one that keeps running."),
+      )
+    const serverFlag = yield* Effect.serviceOption(Server).pipe(Effect.map(Option.flatten))
+    if (Option.isSome(serverFlag)) {
+      if (input.remote) return yield* Effect.fail(new Error("--remote cannot be combined with --server"))
+      const server = yield* ServerConnection.resolve()
+      const client = OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
+      const urls = yield* serverURLs(client, input.url)
+      const pairing = yield* Effect.tryPromise({ try: () => client.server.pair(), catch: (cause) => cause })
+      process.stdout.write(
+        formatPairOutput({
+          urls,
+          code: pairing.code,
+          expiresIn: pairing.expires_in,
+          devices: Boolean(pairing.id),
+        }),
+      )
+      return
+    }
     const config = yield* ServiceConfig.read()
     if (config.disabled === true)
       return yield* Effect.fail(
@@ -97,7 +137,11 @@ export default Runtime.handler(
 export const remoteWarning = [
   "This will expose your 3mcode server to the internet.",
   "Traffic is end-to-end encrypted, and access is limited to paired devices and your server password.",
+<<<<<<< HEAD
   "To pair locally instead, run `3mcode pair` without the --remote flag.",
+=======
+  "To pair locally instead, run `opencode link` without the --remote flag.",
+>>>>>>> upstream/dev
 ].join(EOL)
 
 export interface RemoteConsentPrompt {
@@ -127,12 +171,20 @@ export const remoteConsent = Effect.fn("cli.pair.remote-consent")(function* (
   if (!input.yes) {
     const accepted = yield* Effect.promise(terminal.confirm)
     if (isCancel(accepted)) {
+<<<<<<< HEAD
       cancel("Remote access was not enabled. To pair locally, run `3mcode pair`.")
+=======
+      cancel("Remote access was not enabled. To pair locally, run `opencode link`.")
+>>>>>>> upstream/dev
       process.exitCode = 130
       return false
     }
     if (accepted !== true) {
+<<<<<<< HEAD
       log.info("Remote access was not enabled. To pair locally, run `3mcode pair`.")
+=======
+      log.info("Remote access was not enabled. To pair locally, run `opencode link`.")
+>>>>>>> upstream/dev
       return false
     }
   }
@@ -142,7 +194,7 @@ export const remoteConsent = Effect.fn("cli.pair.remote-consent")(function* (
 
 const pairingURLs = Effect.fnUntraced(function* (
   client: ReturnType<typeof OpenCode.make>,
-  input: Runtime.Input<typeof Commands.commands.pair>,
+  input: Runtime.Input<typeof Commands.commands.link>,
 ) {
   if (input.remote) return [yield* remoteURL(client)]
   return yield* serverURLs(client, input.url)
@@ -166,7 +218,11 @@ const remoteURL = Effect.fnUntraced(function* (client: ReturnType<typeof OpenCod
         Effect.fail(
           new Error(
             [
+<<<<<<< HEAD
               "Timed out waiting for the remote tunnel; run `3mcode pair --remote` again to retry.",
+=======
+              "Timed out waiting for the remote tunnel; run `opencode link --remote` again to retry.",
+>>>>>>> upstream/dev
               // The service may not inherit the shell's environment, and Bun ignores the Windows system (WinINET) proxy.
               "Behind an HTTP proxy, give the background service its address with `3mcode service set env HTTPS_PROXY <url>` (and `NO_PROXY` for hosts to reach directly).",
             ].join(EOL),
