@@ -70,10 +70,6 @@ const LoginParams = {
   ),
 }
 
-<<<<<<< HEAD
-const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "3mcode", {
-  description: "3M OIcoder (3mcode) command line interface, an OpenCode fork",
-=======
 const LinkParams = {
   name: Flag.String("name").pipe(
     Flag.withDescription("Add a worker device with this name and print only its one-time code"),
@@ -95,9 +91,8 @@ const LinkParams = {
   ),
 }
 
-const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "opencode", {
-  description: "OpenCode command line interface",
->>>>>>> upstream/dev
+const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "3mcode", {
+  description: "3M OIcoder (3mcode) command line interface, an OpenCode fork",
   params: {
     ...ServerParams,
     ...PermissionParams,

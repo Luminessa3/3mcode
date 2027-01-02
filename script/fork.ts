@@ -45,8 +45,17 @@ function git(...args: string[]) {
     throw new Error(`git ${args.join(" ")}: ${new TextDecoder().decode(result.stderr).trim()}`)
   return new TextDecoder().decode(result.stdout)
 }
-const has = (ref: string, path: string) => Bun.spawnSync(["git", "cat-file", "-e", `${ref}:${path}`]).exitCode === 0
-const at = (ref: string, path: string) => git("show", `${ref}:${path}`)
+// Files as a commit has them. The working tree stands in for HEAD, so the check sees what is about to be committed.
+const tree = (ref: string | undefined) =>
+  ref === undefined
+    ? {
+        has: (path: string) => existsSync(path),
+        at: (path: string) => readFileSync(path, "utf8"),
+      }
+    : {
+        has: (path: string) => Bun.spawnSync(["git", "cat-file", "-e", `${ref}:${path}`]).exitCode === 0,
+        at: (path: string) => git("show", `${ref}:${path}`),
+      }
 const trimmed = (text: string) => new Set(text.split("\n").map((line) => line.trim()))
 
 // Every path that differs between two commits, by letter. Upstream's workflows are left out: they come and go, and the
@@ -65,7 +74,9 @@ function divergence(base: string, head: string) {
 
 // The lines the fork added to one path, trimmed. A line upstream already had says nothing about the fork.
 function added(fork: { base: string; paths: Map<string, Status> }, head: string, path: string) {
-  const before = new Set((fork.paths.get(path) === "M" ? at(fork.base, path) : "").split("\n").map((line) => line.trim()))
+  const before = new Set(
+    (fork.paths.get(path) === "M" ? tree(fork.base).at(path) : "").split("\n").map((line) => line.trim()),
+  )
   const lines = git("diff", "-U0", fork.base, head, "--", path)
     .split("\n")
     .filter((line) => line.startsWith("+") && !line.startsWith("+++"))
@@ -102,10 +113,11 @@ function check(ref: string | undefined) {
   if (!existsSync(MANIFEST)) throw new Error(`${MANIFEST} is not here; run: bun script/fork.ts snapshot`)
   const manifest = JSON.parse(readFileSync(MANIFEST, "utf8")) as Manifest
   const atRef = ref ?? "HEAD"
+  const files = tree(ref)
   const problems: string[] = []
   let kept = 0
   for (const [path, status] of Object.entries(manifest.files)) {
-    if (!has(atRef, path)) {
+    if (!files.has(path)) {
       if (status !== "D") problems.push(`${path} is gone`)
       continue
     }
@@ -114,7 +126,7 @@ function check(ref: string | undefined) {
       continue
     }
     if (status === "A") continue
-    const content = trimmed(at(atRef, path))
+    const content = trimmed(files.at(path))
     for (const line of manifest.markers[path] ?? []) {
       if (content.has(line)) kept++
       else problems.push(`${path} lost a line of the fork's: ${line}`)
@@ -136,7 +148,7 @@ function check(ref: string | undefined) {
   }
   const count = Object.values(manifest.files)
   console.log(
-    `3mcode's own parts at ${atRef}: ` +
+    `3mcode's own parts in ${ref === undefined ? "the working tree" : atRef}: ` +
       `${count.filter((status) => status === "A").length} files of its own, ` +
       `${count.filter((status) => status === "M").length} upstream files changed, ` +
       `${count.filter((status) => status === "D").length} upstream files removed, ${kept} lines kept.`,
@@ -160,8 +172,8 @@ function report(merge: string) {
   for (const [path, status] of [...fork.paths].sort(([a], [b]) => a.localeCompare(b))) {
     if (!touched.has(path) || status === "D") continue
     const lines = status === "M" ? added(fork, base, path) : []
-    const present = has(merge, path)
-    const content = present ? trimmed(at(merge, path)) : new Set<string>()
+    const present = tree(merge).has(path)
+    const content = present ? trimmed(tree(merge).at(path)) : new Set<string>()
     const missing = lines.filter((line) => !content.has(line))
     if (!present) lost.push(`${path} is gone`)
     for (const line of missing) lost.push(`${path} lost: ${line}`)

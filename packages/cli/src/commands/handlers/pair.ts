@@ -137,11 +137,7 @@ export default Runtime.handler(
 export const remoteWarning = [
   "This will expose your 3mcode server to the internet.",
   "Traffic is end-to-end encrypted, and access is limited to paired devices and your server password.",
-<<<<<<< HEAD
-  "To pair locally instead, run `3mcode pair` without the --remote flag.",
-=======
-  "To pair locally instead, run `opencode link` without the --remote flag.",
->>>>>>> upstream/dev
+  "To pair locally instead, run `3mcode link` without the --remote flag.",
 ].join(EOL)
 
 export interface RemoteConsentPrompt {
@@ -171,20 +167,12 @@ export const remoteConsent = Effect.fn("cli.pair.remote-consent")(function* (
   if (!input.yes) {
     const accepted = yield* Effect.promise(terminal.confirm)
     if (isCancel(accepted)) {
-<<<<<<< HEAD
-      cancel("Remote access was not enabled. To pair locally, run `3mcode pair`.")
-=======
-      cancel("Remote access was not enabled. To pair locally, run `opencode link`.")
->>>>>>> upstream/dev
+      cancel("Remote access was not enabled. To pair locally, run `3mcode link`.")
       process.exitCode = 130
       return false
     }
     if (accepted !== true) {
-<<<<<<< HEAD
-      log.info("Remote access was not enabled. To pair locally, run `3mcode pair`.")
-=======
-      log.info("Remote access was not enabled. To pair locally, run `opencode link`.")
->>>>>>> upstream/dev
+      log.info("Remote access was not enabled. To pair locally, run `3mcode link`.")
       return false
     }
   }
@@ -218,11 +206,7 @@ const remoteURL = Effect.fnUntraced(function* (client: ReturnType<typeof OpenCod
         Effect.fail(
           new Error(
             [
-<<<<<<< HEAD
-              "Timed out waiting for the remote tunnel; run `3mcode pair --remote` again to retry.",
-=======
-              "Timed out waiting for the remote tunnel; run `opencode link --remote` again to retry.",
->>>>>>> upstream/dev
+              "Timed out waiting for the remote tunnel; run `3mcode link --remote` again to retry.",
               // The service may not inherit the shell's environment, and Bun ignores the Windows system (WinINET) proxy.
               "Behind an HTTP proxy, give the background service its address with `3mcode service set env HTTPS_PROXY <url>` (and `NO_PROXY` for hosts to reach directly).",
             ].join(EOL),

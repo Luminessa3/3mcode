@@ -45,11 +45,7 @@ export const describeRefusal = (refusal: Refusal) => {
   switch (refusal.type) {
     case "protocol-mismatch":
       return `worker speaks protocol ${refusal.worker}, this server needs ${refusal.server}; ${
-<<<<<<< HEAD
-        refusal.worker < refusal.server ? "update opencode-worker on that machine" : "update 3mcode on this server"
-=======
-        refusal.worker < refusal.server ? "update opencode-link on that machine" : "update OpenCode on this server"
->>>>>>> upstream/dev
+        refusal.worker < refusal.server ? "update opencode-link on that machine" : "update 3mcode on this server"
       }`
     case "protocol-error":
       return "worker sent a first message this server can't read; update opencode-link on that machine"
