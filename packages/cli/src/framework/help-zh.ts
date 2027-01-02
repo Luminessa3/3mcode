@@ -12,7 +12,7 @@ export const ZH: Record<string, string> = {
   "API key (reads from the environment variable or prompts when omitted)": "API 密钥（省略时读取环境变量或交互式询问）",
   "Accept exposing the server to the internet when --remote enables remote access for the first time (required without an interactive terminal)":
     "首次用 --remote 开启远程访问时，同意将服务器暴露到互联网（非交互终端下必须指定）",
-  "Add a worker device and print a four-word pairing code": "添加一台工作设备并打印四词配对码",
+  "Add a worker device and print a pairing code": "添加一台工作设备并打印配对码",
   "Add an MCP server to your configuration": "向配置中添加 MCP 服务器",
   "Additional allowed CORS origin (repeat for multiple origins)": "额外允许的 CORS 来源（多个来源可重复指定）",
   "Agent to use": "要使用的 agent",
