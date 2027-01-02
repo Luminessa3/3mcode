@@ -105,6 +105,11 @@ Tab skifter mellem primæragenterne; `@navn` kalder enhver af dem som underagent
 | **Test** | Skriver tests med repositoryets runner og konventioner; reparerer ødelagte tests uden at skjule dem. |
 | **Docs** | README-, JSDoc- og CHANGELOG-indhold, der matcher koden og repositoryets sprog. |
 | **OI** | Konkurrenceprogrammering: begrænsninger, algoritme med kompleksitet, C++-løsning, 对拍 mod en brute force. |
+| **Translate** | Kinesisk↔engelsk til docs, kommentarer, UI-tekster og beskeder; kode, identifikatorer og formatering forbliver intakte. |
+| **Explain** | Skrivebeskyttet gennemgang af kode, en diff, en fejl eller en arkitektur på dit sprog, med `file:line`-referencer. |
+| **Refactor** | Refaktorering, der bevarer adfærden: fastlåser den med tests først og tager derefter små, testede trin. |
+| **Perf** | Måler først, profilerer, ændrer den dominerende omkostning og rapporterer før og efter. |
+| **Release** | CHANGELOG-poster og release notes i repositoryets eget format. Tagger eller udgiver aldrig. |
 
 `todowrite`-opgavelisten er slået til som standard.
 

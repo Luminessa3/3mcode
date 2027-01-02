@@ -105,6 +105,11 @@ Tab alterna tra gli agenti principali; `@name` ne richiama uno qualsiasi come su
 | **Test** | Scrive test con il runner e le convenzioni del repository; ripara i test rotti senza nasconderli. |
 | **Docs** | Contenuti di README, JSDoc e CHANGELOG coerenti con il codice e la lingua del repository. |
 | **OI** | Programmazione competitiva: vincoli, algoritmo con complessità, soluzione in C++, 对拍 contro una forza bruta. |
+| **Translate** | Cinese↔inglese per documentazione, commenti, testi dell'interfaccia e messaggi; codice, identificatori e formattazione restano intatti. |
+| **Explain** | Spiegazione in sola lettura di codice, un diff, un errore o un'architettura nella tua lingua, con riferimenti `file:line`. |
+| **Refactor** | Refactoring che preserva il comportamento: lo fissa prima con i test, poi procede con piccoli passi testati. |
+| **Perf** | Misura prima, fa profiling, modifica il costo dominante e riferisce il prima e il dopo. |
+| **Release** | Voci di changelog e note di rilascio nel formato proprio del repository. Non crea mai tag né pubblica. |
 
 La lista delle attività `todowrite` è attiva per impostazione predefinita.
 

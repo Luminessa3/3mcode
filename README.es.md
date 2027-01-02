@@ -105,6 +105,11 @@ Tab alterna entre los agentes principales; `@name` invoca a cualquiera de ellos 
 | **Test** | Escribe pruebas con el runner y las convenciones del repositorio; repara pruebas rotas sin ocultarlas. |
 | **Docs** | Contenido de README, JSDoc y CHANGELOG que coincide con el código y el idioma del repositorio. |
 | **OI** | Programación competitiva: restricciones, algoritmo con complejidad, solución en C++, 对拍 contra una fuerza bruta. |
+| **Translate** | Chino↔inglés para documentación, comentarios, textos de interfaz y mensajes; el código, los identificadores y el formato quedan intactos. |
+| **Explain** | Recorrido de solo lectura de código, un diff, un error o una arquitectura en tu idioma, con referencias `file:line`. |
+| **Refactor** | Refactorización que preserva el comportamiento: lo fija primero con pruebas y luego da pasos pequeños y probados. |
+| **Perf** | Mide primero, genera el perfil, cambia el costo dominante e informa el antes y el después. |
+| **Release** | Entradas de changelog y notas de lanzamiento en el formato propio del repositorio. Nunca crea etiquetas ni publica. |
 
 La lista de tareas `todowrite` está activada de forma predeterminada.
 

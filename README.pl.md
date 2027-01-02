@@ -105,6 +105,11 @@ Oba narzędzia można zainstalować obok siebie: 3mcode utrzymuje własną bazę
 | **Test** | Pisze testy według runnera i konwencji repozytorium; naprawia zepsute testy, nie ukrywając ich. |
 | **Docs** | Treść README, JSDoc i CHANGELOG zgodna z kodem i językiem repozytorium. |
 | **OI** | Programowanie olimpijskie: ograniczenia, algorytm ze złożonością, rozwiązanie w C++, porównanie z rozwiązaniem brutalnym (对拍). |
+| **Translate** | Chiński↔angielski dla dokumentacji, komentarzy, tekstów interfejsu i komunikatów; kod, identyfikatory i formatowanie pozostają bez zmian. |
+| **Explain** | Przewodnik tylko do odczytu po kodzie, diffie, błędzie lub architekturze w twoim języku, z odwołaniami `file:line`. |
+| **Refactor** | Refaktoryzacja bez zmiany zachowania: najpierw przypina je testami, potem małymi, przetestowanymi krokami. |
+| **Perf** | Najpierw mierzy, profiluje, zmienia dominujący koszt i raportuje wyniki przed i po. |
+| **Release** | Wpisy do changeloga i notki wydania w formacie samego repozytorium. Nigdy nie taguje ani nie publikuje. |
 
 Lista zadań `todowrite` jest domyślnie włączona.
 

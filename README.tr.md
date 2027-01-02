@@ -105,6 +105,11 @@ Her iki araç yan yana kurulabilir: 3mcode kendi veritabanını, hizmet kaydın�
 | **Test** | Testleri deponun çalıştırıcısına ve geleneklerine uygun yazar; bozuk testleri gizlemeden onarır. |
 | **Docs** | Kodla ve deponun diliyle uyumlu README, JSDoc ve CHANGELOG içeriği. |
 | **OI** | Rekabetçi programlama: kısıtlar, karmaşıklığıyla algoritma, C++ çözümü, kaba kuvvete karşı 对拍. |
+| **Translate** | Dokümanlar, yorumlar, UI metinleri ve mesajlar için Çince↔İngilizce; kod, tanımlayıcılar ve biçimlendirme olduğu gibi kalır. |
+| **Explain** | Kod, bir diff, bir hata veya bir mimarinin sizin dilinizde, `file:line` referanslarıyla salt okunur anlatımı. |
+| **Refactor** | Davranışı koruyan yeniden düzenleme: önce testlerle sabitler, sonra küçük, test edilmiş adımlarla ilerler. |
+| **Perf** | Önce ölçer, profil çıkarır, baskın maliyeti değiştirir ve önce/sonra durumunu raporlar. |
+| **Release** | Deponun kendi biçiminde changelog girdileri ve sürüm notları. Asla etiketlemez veya yayınlamaz. |
 
 `todowrite` görev listesi varsayılan olarak açıktır.
 

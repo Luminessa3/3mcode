@@ -105,6 +105,11 @@ Tabulator wechselt zwischen den primären Agenten; `@name` ruft einen beliebigen
 | **Test** | Schreibt Tests mit dem Runner und den Konventionen des Repositories; repariert defekte Tests, ohne sie zu verstecken. |
 | **Docs** | README-, JSDoc- und CHANGELOG-Inhalte, die zum Code und zur Sprache des Repositories passen. |
 | **OI** | Wettbewerbsprogrammierung: Randbedingungen, Algorithmus mit Komplexität, C++-Lösung, 对拍 gegen eine Brute-Force-Lösung. |
+| **Translate** | Chinesisch↔Englisch für Doku, Kommentare, UI-Texte und Nachrichten; Code, Bezeichner und Formatierung bleiben unverändert. |
+| **Explain** | Schreibgeschützte Erläuterung von Code, einem Diff, einem Fehler oder einer Architektur in deiner Sprache, mit `file:line`-Verweisen. |
+| **Refactor** | Verhaltenserhaltende Refaktorierung: fixiert das Verhalten zuerst mit Tests, dann kleine getestete Schritte. |
+| **Perf** | Misst zuerst, profiliert, ändert den dominanten Kostenfaktor und berichtet vorher und nachher. |
+| **Release** | Changelog-Einträge und Release Notes im Format des Repositories. Taggt oder veröffentlicht nie. |
 
 Die `todowrite`-Aufgabenliste ist standardmäßig aktiviert.
 

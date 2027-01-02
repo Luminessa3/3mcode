@@ -105,6 +105,11 @@ Tab mijenja između primarnih agenata; `@ime` poziva bilo kojeg od njih kao poda
 | **Test** | Piše testove prema runneru i konvencijama repozitorija; popravlja pokvarene bez njihovog skrivanja. |
 | **Docs** | Sadržaj README-a, JSDoc-a i CHANGELOG-a koji odgovara kodu i jeziku repozitorija. |
 | **OI** | Takmičarsko programiranje: ograničenja, algoritam sa složenošću, C++ rješenje, 对拍 protiv brute force. |
+| **Translate** | Kineski↔engleski za dokumentaciju, komentare, UI stringove i poruke; kod, identifikatori i formatiranje ostaju netaknuti. |
+| **Explain** | Pregled samo za čitanje koda, diffa, greške ili arhitekture na vašem jeziku, s referencama `file:line`. |
+| **Refactor** | Refaktorisanje koje čuva ponašanje: prvo ga fiksira testovima, zatim malim testiranim koracima. |
+| **Perf** | Prvo mjeri, profilira, mijenja dominantni trošak i izvještava prije i poslije. |
+| **Release** | Unosi u CHANGELOG i release note u formatu samog repozitorija. Nikada ne taguje niti objavljuje. |
 
 `todowrite` lista zadataka je uključena po defaultu.
 

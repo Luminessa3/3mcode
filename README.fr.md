@@ -105,6 +105,11 @@ Tab bascule entre les agents principaux ; `@name` appelle n'importe lequel d'ent
 | **Test** | Écrit des tests avec le runner et les conventions du dépôt ; répare les tests cassés sans les masquer. |
 | **Docs** | Contenu de README, JSDoc et CHANGELOG conforme au code et à la langue du dépôt. |
 | **OI** | Programmation compétitive : contraintes, algorithme avec complexité, solution C++, 对拍 contre une force brute. |
+| **Translate** | Chinois↔anglais pour la doc, les commentaires, les textes d'interface et les messages ; le code, les identifiants et le formatage restent intacts. |
+| **Explain** | Parcours en lecture seule du code, d'un diff, d'une erreur ou d'une architecture dans votre langue, avec références `file:line`. |
+| **Refactor** | Refactoring qui préserve le comportement : le fixe d'abord avec des tests, puis par petits pas testés. |
+| **Perf** | Mesure d'abord, profile, modifie le coût dominant et rapporte l'avant et l'après. |
+| **Release** | Entrées de changelog et notes de version au format propre au dépôt. Ne crée jamais de tag ni ne publie. |
 
 La liste de tâches `todowrite` est activée par défaut.
 

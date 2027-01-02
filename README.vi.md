@@ -105,6 +105,11 @@ Phím Tab chuyển giữa các tác nhân chính; `@name` gọi bất kỳ tác 
 | **Test** | Viết kiểm thử theo trình chạy và quy ước của kho mã; sửa các kiểm thử hỏng mà không che giấu chúng. |
 | **Docs** | Nội dung README, JSDoc và CHANGELOG khớp với mã và ngôn ngữ của kho mã. |
 | **OI** | Lập trình thi đấu: ràng buộc, thuật toán kèm độ phức tạp, lời giải C++, đối chiếu với lời giải vét cạn. |
+| **Translate** | Trung↔Anh cho tài liệu, chú thích, chuỗi giao diện và thông điệp; mã, định danh và định dạng giữ nguyên. |
+| **Explain** | Dẫn giải chỉ đọc về mã, một diff, một lỗi hoặc một kiến trúc bằng ngôn ngữ của bạn, kèm tham chiếu `file:line`. |
+| **Refactor** | Tái cấu trúc giữ nguyên hành vi: cố định hành vi bằng kiểm thử trước, sau đó từng bước nhỏ đã được kiểm thử. |
+| **Perf** | Đo trước, phân tích hiệu năng, thay đổi phần chi phí chủ đạo và báo cáo trước và sau. |
+| **Release** | Mục changelog và ghi chú phát hành theo định dạng của chính kho mã. Không bao giờ gắn tag hay xuất bản. |
 
 Danh sách tác vụ `todowrite` được bật theo mặc định.
 
