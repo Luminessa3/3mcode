@@ -2,6 +2,10 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## Unreleased
+
+- **`3mcode ssh` 连不上时只报一次原因，不再带堆栈。** 比如 `--dir` 指向远端不存在的目录，以前会把同一句话打三遍再附上一段调用栈；现在是单独一行 `3mcode ssh: directory … does not exist on the remote host`，退出码 1。ssh 自己已经输出过的原因不再重复。
+
 ## v1.1.16 — 2027-01-02
 
 Automated sync with OpenCode `2.7.0` (ea29e51a80): 4 upstream commits merged. 3mcode's own changes are in the entries below.

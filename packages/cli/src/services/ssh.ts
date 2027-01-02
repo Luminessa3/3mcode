@@ -46,6 +46,9 @@ export type Session = {
   readonly stop: () => Promise<unknown>
 }
 
+/** Why `connect` gave up; `printed` when its reason was already echoed as part of ssh's output. */
+export type Failure = Error & { readonly printed: boolean }
+
 export type Recent = { readonly host: string; readonly port?: number; readonly dir?: string }
 
 type Proc = Bun.Subprocess<"pipe", "pipe", "pipe">
@@ -70,6 +73,7 @@ export const connect = Effect.fn("cli.ssh.connect")(function* (target: Target) {
   const server = target.detach === false ? undefined : staying(target)
   const attempts = Effect.gen(function* () {
     let detail: string | undefined
+    let printed = false
     // Ports of this machine that the remote host already listens on, as ssh reported them: a service there answers.
     const taken = new Set<number>()
     for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
@@ -110,6 +114,7 @@ export const connect = Effect.fn("cli.ssh.connect")(function* (target: Target) {
           stop: () => finish(proc),
         } satisfies Session
       detail = result.detail
+      printed = result.printed
       // Only trouble that goes away on its own is worth another try; everything else is the user's to fix.
       if (result.type === "taken") {
         for (const port of result.ports) taken.add(port)
@@ -121,6 +126,7 @@ export const connect = Effect.fn("cli.ssh.connect")(function* (target: Target) {
       // A server that stays keeps its port, so one in use there is for the user to resolve.
       if (result.type === "port-in-use" && server) {
         detail = `${result.detail} Another service on the remote host uses port ${remotePort}; pass --server-port with a free one.`
+        printed = false
         break
       }
       if (result.type === "port-in-use") continue
@@ -139,7 +145,7 @@ export const connect = Effect.fn("cli.ssh.connect")(function* (target: Target) {
       }
       break
     }
-    return yield* Effect.fail(new Error(detail ?? "The remote server did not start"))
+    return yield* Effect.fail(Object.assign(new Error(detail ?? "The remote server did not start"), { printed }))
   })
   return yield* Effect.ensuring(attempts, Effect.promise(() => askpass?.close() ?? Promise.resolve()))
 })
@@ -324,7 +330,7 @@ function within(target: Target, remotePort: number) {
 // Changes into the requested directory, or stops with the reason: the server works in the directory it starts in.
 function into(target: Target, fail: Fail) {
   if (!target.dir) return []
-  return [`cd ${dq(target.dir)} || { ${fail(`3mcode ssh: directory ${target.dir} does not exist on the remote host`, 1)}; }`]
+  return [`cd ${dq(target.dir)} 2>/dev/null || { ${fail(`3mcode ssh: directory ${target.dir} does not exist on the remote host`, 1)}; }`]
 }
 
 // The server command on the remote host, as an `if` that takes the first candidate it finds: `3mcode` or `opencode`
@@ -355,16 +361,16 @@ function dq(value: string) {
 }
 type Ready =
   | { readonly type: "ready"; readonly password?: string; readonly directory?: string }
-  | { readonly type: "port-in-use"; readonly detail: string }
+  // Every other kind carries ssh's last output line as the reason, and `printed` says whether it was echoed already.
+  // "dropped" is the session closed before the server started, which sshd does when a prompt went unanswered past
+  // LoginGraceTime; "refused" is OpenSSH 9.8+ refusing an address for a while after that, during the banner exchange.
+  | {
+      readonly type: "port-in-use" | "dropped" | "refused" | "failed"
+      readonly detail: string
+      readonly printed: boolean
+    }
   // The remote host already listens on these ports of this machine that the connection was to bring across.
-  | { readonly type: "taken"; readonly ports: readonly number[]; readonly detail: string }
-  // The server closed the session before the remote server started, which sshd does when a prompt went unanswered
-  // past LoginGraceTime; a host key confirmed just before is trusted by then, so the next attempt does not stop to ask.
-  | { readonly type: "dropped"; readonly detail: string }
-  // OpenSSH 9.8+ refuses an address for a while after such a disconnect, closing it during the banner exchange.
-  | { readonly type: "refused"; readonly detail: string }
-  | { readonly type: "failed"; readonly detail: string }
-
+  | { readonly type: "taken"; readonly ports: readonly number[]; readonly detail: string; readonly printed: boolean }
 type Plan = {
   readonly remotePort: number
   /** For a server that stays: whether it answers through the tunnel yet with the password the remote host announced. */
@@ -407,6 +413,7 @@ async function waitReady(proc: Proc, plan: Plan, timeout: number): Promise<Ready
         return {
           type: "failed",
           detail: `The remote server listened on ${url} instead of port ${plan.remotePort}`,
+          printed: false,
         } satisfies Ready
       }
     } else {
@@ -415,6 +422,7 @@ async function waitReady(proc: Proc, plan: Plan, timeout: number): Promise<Ready
         return {
           type: "failed",
           detail: `The server already kept for that directory on the remote host listens on port ${kept.port}, not ${plan.remotePort}; pass --server-port ${kept.port}`,
+          printed: false,
         } satisfies Ready
       if (typeof kept?.password === "string" && (await plan.answering(kept.password)))
         return { type: "ready", password: kept.password, directory } satisfies Ready
@@ -422,6 +430,7 @@ async function waitReady(proc: Proc, plan: Plan, timeout: number): Promise<Ready
     if (proc.exitCode !== null) {
       await Promise.allSettled(readers)
       const last = lastLine()
+      const printed = stderr.trim().length > 0
       const ports = [...stderr.matchAll(/remote port forwarding failed for listen port (\d+)/g)].map((match) => Number(match[1]))
       const type =
         ports.length > 0
@@ -433,13 +442,14 @@ async function waitReady(proc: Proc, plan: Plan, timeout: number): Promise<Ready
               : /^(?:kex_exchange_identification|banner exchange): /.test(last)
                 ? "refused"
                 : "failed"
-      if (type === "taken") return { type, ports, detail: last.slice(0, 400) } satisfies Ready
-      return { type, detail: last.slice(0, 400) } satisfies Ready
+      if (type === "taken") return { type, ports, detail: last.slice(0, 400), printed } satisfies Ready
+      return { type, detail: last.slice(0, 400), printed } satisfies Ready
     }
     if (Date.now() > deadline) {
       await finish(proc)
       return {
         type: "failed",
+        printed: false,
         detail: plan.log
           ? `The remote server did not answer within ${timeout / 1000}s; the end of its log is in ${plan.log} on the remote host.`
           : `The remote server did not start within ${timeout / 1000}s. ${lastLine()}`,

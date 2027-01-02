@@ -7,15 +7,13 @@ import { Commands } from "../../commands/commands"
 import { Runtime } from "../../framework/runtime"
 import { Bitvise } from "../../services/bitvise"
 import { Setup } from "../../services/setup"
-import { Ssh, type Recent, type Target } from "../../services/ssh"
+import { Ssh, type Failure, type Recent, type Target } from "../../services/ssh"
 import { selfCommand } from "../../util/process"
 
 type Input = Runtime.Input<typeof Commands.commands.ssh>
 type Options = Omit<Target, "host">
 
-export default Runtime.handler(
-  Commands.commands.ssh,
-  Effect.fn("cli.ssh")(function* (input) {
+const run = Effect.fn("cli.ssh.run")(function* (input: Input) {
     // The CLI framework strands `--` operands, so the attached client's arguments come straight from argv.
     const dash = process.argv.indexOf("--")
     const passthrough = dash === -1 ? [...input.args] : process.argv.slice(dash + 1)
@@ -67,7 +65,23 @@ export default Runtime.handler(
       stderr: "inherit",
     })
     process.exitCode = yield* Effect.promise(() => child.exited)
-  }),
+})
+
+// The reason a failed run is for the person at the terminal, not a stack to trace: it is said once, unless ssh's
+// output, echoed as it arrived, already ended with it.
+export default Runtime.handler(
+  Commands.commands.ssh,
+  Effect.fn("cli.ssh")((input: Input) =>
+    run(input).pipe(
+      Effect.catch((error) =>
+        Effect.sync(() => {
+          if (!(error instanceof Error && (error as Failure).printed))
+            process.stderr.write((error instanceof Error ? error.message : String(error)) + "\n")
+          process.exitCode = 1
+        }),
+      ),
+    ),
+  ),
 )
 
 const resolve = Effect.fn("cli.ssh.resolve")(function* (input: Input, attached: boolean) {
