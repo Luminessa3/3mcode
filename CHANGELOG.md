@@ -2,6 +2,11 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## Unreleased
+
+- **模型出故障时自动换备选模型继续（fallback）。** 设置环境变量 `OPENCODE_FALLBACK_MODELS`，按顺序列出备选模型（`提供商/模型` 或 `提供商/模型#变体`，逗号分隔），例如 `zhipuai-coding-plan/glm-5.3-flash,ollama/qwen3.5:0.8b`。当前模型遇到限流（429）、额度用完（402）、服务端错误（5xx）、超时或连不上时，这一轮立刻切到下一个备选继续，不再干等重试；其它错误则在 runner 自己重试 3 次失败后再切；runner 准备放弃时也会切，反正没有可失去的。切换会照常显示在对话里（`model-switched`）；会话空闲后自动换回你选的模型，原提供商恢复了下一轮就用回来。不设置这个变量时什么都不变。用后台服务的话：`3mcode service set env OPENCODE_FALLBACK_MODELS "a/b,c/d"`，再 `3mcode service restart`。已知局限：自动压缩（compaction）有自己独立的重试循环，不在这套切换范围内。
+- **联网搜索不再需要 API Key：新增 Bing。** `websearch` 工具第一次使用时让你选搜索来源，排在第一位的 **Bing** 用的是 Bing 公开的 RSS 结果，不需要任何 Key，国内可直接使用；Exa、Tavily 等效果更好但要各自的 Key。想固定来源，在 `opencode.json` 里写 `{ "websearch": { "provider": "bing" } }`。
+- **新增 5 个 agent 和同名的斜杠命令：Translate、Explain、Refactor、Perf、Release。** `Tab` 切换、`@名字` 当子任务调用、或 `/explain`、`/translate`、`/refactor`、`/perf`、`/release` 在当前 agent 里按同样的方法做。Translate 做中英互译（文档、注释、界面文案、提交信息；代码与格式原样保留）；Explain 只读，读源码后按 `文件:行号` 讲清一段代码、一个 diff、一个报错或一处架构；Refactor 不改变行为（先用测试固定行为、小步迁移、每步跑测试）；Perf 先测量再优化并给出前后数据；Release 按仓库格式写更新日志和发布说明，**从不**打 tag、push 或发布。
 ## v1.1.19 — 2027-01-02
 
 Automated sync with OpenCode `2.7.0` (1b95f138b6): 3 upstream commits merged. 3mcode's own changes are in the entries below.
