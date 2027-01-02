@@ -2,7 +2,20 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
-## Unreleased
+## v1.1.17 — 2027-01-02
+
+Automated sync with OpenCode `2.7.0` (5587ac380d): 5 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- 5587ac380d fix(core): shrink and retry compaction on window-clamped length (#78095)
+- a6c815da99 chore: update nix hashes (#78093)
+- 97f0a75d49 fix(desktop): hide Settings Devices tab when devices flag is off (#78094)
+- 925daf4875 feat(core): switch device pairing to 22-char opencode-pair-token/1 (#78017)
+- e973cc1653 fix(desktop): order pinned sessions before drafts in navigation list (#78091)
+
+</details>
+
 
 - **`3mcode ssh` 连不上时只报一次原因，不再带堆栈。** 比如 `--dir` 指向远端不存在的目录，以前会把同一句话打三遍再附上一段调用栈；现在是单独一行 `3mcode ssh: directory … does not exist on the remote host`，退出码 1。ssh 自己已经输出过的原因不再重复。
 
