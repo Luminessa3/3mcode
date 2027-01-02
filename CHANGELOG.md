@@ -2,7 +2,19 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
-## Unreleased
+## v1.1.16 — 2027-01-02
+
+Automated sync with OpenCode `2.7.0` (ea29e51a80): 4 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- ea29e51a80 fix(desktop): require sized polling sources in opencode-p2p (#78089)
+- 25f8f2d4f0 feat(desktop): add rune focus_tab tool for open session tabs (#78088)
+- dcbc944db7 chore: update nix hashes (#78025)
+- 476270230c feat(core): replace Code Mode llm() global with generate.text tool (#77923)
+
+</details>
+
 
 - **`3mcode ssh` 带上本机的模型和 MCP，断开后远端照常运行。** ① 远端服务默认改为常驻：关掉终端、本机断网或关机都不影响远端正在执行的任务，下次 `3mcode ssh` 到同一目录自动接回原来的服务器和会话；服务器的端口、密码和配置保存在远端 `~/.local/share/3mcode/ssh/<目录哈希>/`（0600），`--no-detach` 恢复随连接退出的旧行为，`--server-port` 指定端口。② 本机配置里的 providers（含 Key）、默认模型、小模型和 MCP 服务器经 SSH 送到远端，作为远端服务的配置文件并支持热加载（本机配置变了，下次连接自动更新）；`--remote-config` 改用远端自己的配置。③ baseURL 指向本机回环地址的 provider（Ollama、LM Studio、本机代理）自动加同端口的反向转发，远端照原地址访问；远端在该端口已有服务时以远端为准。④ 附着的客户端把远端服务器的工作目录当作当前目录，`3mcode ssh host -- run "…"`、`-- mcp list`、`-- models` 这类非交互用法在真实远端上不再报 `Location not found`（此前只在本机假 ssh 下验证过）。实现：`packages/cli/src/services/{ssh,setup}.ts`，手册 `/guide ssh`，测试 `packages/cli/test/ssh.test.ts`；已在真实远端（Debian 13）上验证模型经反向隧道、Key 带到远端调用云端模型、MCP 连接、断开后任务继续并接回。
 
