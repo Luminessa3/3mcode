@@ -132,6 +132,7 @@ import { ClaudeWebSearch } from "./provider/claude-agent/claude/websearch.js"
 import { WebSearchPlugins } from "./websearch/index.js"
 import { WebSearchBing } from "./websearch/bing.js"
 import { SkillPlugin } from "./skill.js"
+import { ModelFallbackPlugin } from "./model-fallback.js"
 import { TraeDeployPlugin } from "./trae-deploy.js"
 import { McpSkillPlugin } from "./mcp-skill.js"
 import { VcsHgPlugin } from "./vcs/hg.js"
@@ -294,6 +295,8 @@ const post = [
   ConfigCommandPlugin.Plugin,
   // After config's MCP plugin so a user's own `trae-deploy` entry wins over the built-in one.
   TraeDeployPlugin.Plugin,
+  // After the agent and config plugins, so the models it names come from the configured providers.
+  ModelFallbackPlugin.Plugin,
   ConfigObservers.compaction,
   ConfigFormatterPlugin.Plugin,
   ConfigObservers.image,

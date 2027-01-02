@@ -218,7 +218,7 @@ jobs:
           # Lists untranslated or stale help strings when upstream adds a command; keep the whole diff visible.
           (cd packages/cli && set -o pipefail && bun test test/help-zh.test.ts 2>&1 | tail -n 40) || status=1
           (cd packages/cli && set -o pipefail && bun test test/bitvise.test.ts test/ssh.test.ts 2>&1 | tail -n 4) || status=1
-          (cd packages/core && set -o pipefail && bun test test/flag.test.ts test/tool-todo.test.ts test/app.test.ts test/websearch-bing.test.ts 2>&1 | tail -n 4) || status=1
+          (cd packages/core && set -o pipefail && bun test test/flag.test.ts test/tool-todo.test.ts test/app.test.ts test/websearch-bing.test.ts test/model-fallback.test.ts 2>&1 | tail -n 4) || status=1
           (cd packages/tui && set -o pipefail && bun test --timeout 30000 test/theme test/component/dialog-update.test.tsx 2>&1 | tail -n 4) || status=1
           exit $status
 
