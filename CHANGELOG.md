@@ -2,7 +2,30 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
-## Unreleased
+## v1.1.20 — 2027-01-02
+
+Automated sync with OpenCode `2.7.0` (1a3afc92f6): 15 upstream commits merged. 3mcode's own changes are in the entries below.
+
+<details><summary>Upstream commits</summary>
+
+- 1a3afc92f6 fix(core): build manual compaction context through SessionContext (#78154)
+- f269c08fab refactor(machine): remove dead worker code and relay machine-to-machine copies (#78153)
+- 4df93085b1 fix(server): fix P2P identity isolation, reconnect, config, and async device reads (#78151)
+- 1080f77d07 fix(worker): share relay socket, prevent truncated bulk transfers, and update service on reinstall (#78152)
+- 5599d045f9 fix(desktop): fix P2P pool lifecycle, revocation state, and dev installer command (#78150)
+- aff536f64b fix(desktop): clarify in-app vs paired browser in rune instructions (#78149)
+- 6cfd21e1da fix(desktop): keep pinned session title and project on inactive servers (#78148)
+- e37b661120 fix(cli): enable providers via config in catalog smoke check (#77592)
+- a195f72cc7 feat(core): omit shell commands from traces unless OTEL_LOG_TOOL_DETAILS is set (#78026)
+- 0bc9156733 feat(util): default OTLP exporter protocol to http/protobuf (#78126)
+- 422ff8d616 fix(core): rename gen_ai.usage.cache_creation.input_tokens to cache_write (#78125)
+- 98184b2a31 refactor(link): run worker RPC directly over blood-p2p streams (#78121)
+- 10db3f5d62 refactor(protocol): add device self/key, drop link update, and clean Link API (#78119)
+- bb70d6e083 refactor(core): merge device and machine tables into one device table (#78120)
+- 6875037efb refactor(core): simplify experimental Device schema to capabilities and metadata (#78100)
+
+</details>
+
 
 - **模型出故障时自动换备选模型继续（fallback）。** 设置环境变量 `OPENCODE_FALLBACK_MODELS`，按顺序列出备选模型（`提供商/模型` 或 `提供商/模型#变体`，逗号分隔），例如 `zhipuai-coding-plan/glm-5.3-flash,ollama/qwen3.5:0.8b`。当前模型遇到限流（429）、额度用完（402）、服务端错误（5xx）、超时或连不上时，这一轮立刻切到下一个备选继续，不再干等重试；其它错误则在 runner 自己重试 3 次失败后再切；runner 准备放弃时也会切，反正没有可失去的。切换会照常显示在对话里（`model-switched`）；会话空闲后自动换回你选的模型，原提供商恢复了下一轮就用回来。不设置这个变量时什么都不变。用后台服务的话：`3mcode service set env OPENCODE_FALLBACK_MODELS "a/b,c/d"`，再 `3mcode service restart`。已知局限：自动压缩（compaction）有自己独立的重试循环，不在这套切换范围内。
 - **联网搜索不再需要 API Key：新增 Bing。** `websearch` 工具第一次使用时让你选搜索来源，排在第一位的 **Bing** 用的是 Bing 公开的 RSS 结果，不需要任何 Key，国内可直接使用；Exa、Tavily 等效果更好但要各自的 Key。想固定来源，在 `opencode.json` 里写 `{ "websearch": { "provider": "bing" } }`。
