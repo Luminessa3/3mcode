@@ -85,8 +85,6 @@ export const ZH: Record<string, string> = {
   "List integrations and credentials": "列出集成与凭据",
   "List linked devices": "列出已连接的设备",
   "Remove a linked device": "移除一台已连接的设备",
-  "Update a linked device running opencode-link": "更新一台运行 opencode-link 的已连接设备",
-  "Update every online worker device": "更新所有在线的工作设备",
   "Link through the OpenTunnel remote address, enabling remote access if needed (exposes the server to the internet)":
     "通过 OpenTunnel 远程地址连接，必要时开启远程访问（会把服务器暴露到互联网）",
   "Use an external HTTP(S) server URL in pairing URLs": "在配对链接里使用外部 HTTP(S) 服务器地址",
@@ -104,7 +102,6 @@ export const ZH: Record<string, string> = {
   "Model to use in the format provider/model": "要使用的模型，格式为 provider/model",
   "Model to use in the format provider/model#variant": "要使用的模型，格式为 provider/model#variant",
   "Name of the MCP server": "MCP 服务器名称",
-  "Name of the worker device": "工作设备名称",
   "Number of rows in detailed sections": "明细部分的行数",
   "OpenAPI operation ID, or an HTTP method followed by a path": "OpenAPI 操作 ID，或一个 HTTP 方法加路径",
   "OpenAPI path or query parameter": "OpenAPI 路径或查询参数",
@@ -166,7 +163,6 @@ export const ZH: Record<string, string> = {
   "Start the background server": "启动后台服务器",
   "Start the minimal interactive interface": "启动精简交互界面",
   "Start the v2 API and web server": "启动 v2 API 与 Web 服务器",
-  "Stop running commands and port forwards instead of waiting for them": "停止正在运行的命令和端口转发，而不是等待它们",
   "Stop the background server": "停止后台服务器",
   "Switch the active account for an integration": "切换某个集成当前使用的账号",
   "Theme to switch to, or `list`; omit to show the current theme": "要切换到的主题，或 `list`；省略时显示当前主题",
@@ -184,11 +180,8 @@ export const ZH: Record<string, string> = {
   "Use the model and MCP configuration on the remote host instead of this machine's":
     "使用远程主机上的模型和 MCP 配置，而不是本机的",
   "Version to upgrade to (with or without a leading v)": "要升级到的版本（带不带前导 v 均可）",
-  "Wait until each worker reconnects on the new version": "等待每台工作设备以新版本重新连接",
   "Work on a remote machine over SSH: start the agent there and attach this terminal to it":
     "通过 SSH 在远程机器上工作：在那里启动 agent，并把本终端附着上去",
-  "Worker version to update to, such as 0.2.0 (default: the one this server recommends)":
-    "要更新到的工作设备版本，如 0.2.0（默认：本服务器推荐的版本）",
   "Write a heap snapshot of the running server and print its path": "为正在运行的服务器生成堆快照并打印其路径",
   "Write to the global config instead of the project config": "写入全局配置而不是项目配置",
   "Write to this file instead of stdout": "写入此文件而不是标准输出",
