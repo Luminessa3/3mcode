@@ -6,12 +6,13 @@
 // also keeps lines the fork added. Those lines must still be there after a merge, whether git did it on its own or a
 // person resolved its conflicts by hand; a clean merge can still undo the fork when upstream moves code to a new file.
 //
-//   bun script/fork.ts snapshot           rewrite FORK.json from the difference to upstream
+//   bun script/fork.ts snapshot           rewrite FORK.json from the difference to upstream, once the change is committed
 //   bun script/fork.ts check [--at REF]   fail when the tree at REF, HEAD by default, lost any of it
 //   bun script/fork.ts report MERGE       what taking upstream at MERGE did to those parts, as Markdown
 //
 // Upstream is the remote branch `upstream/dev` unless `--upstream=<remote>/<branch>` says otherwise. Snapshot again
-// whenever the fork changes on purpose: the check fails on a path that differs from upstream but is not recorded.
+// whenever the fork changes on purpose: the check fails on a path that differs from upstream but is not recorded, and
+// on a recorded line that is gone, which is how a person who resolved conflicts by hand is told what that changed.
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 
 const MANIFEST = "FORK.json"
@@ -91,6 +92,9 @@ const spread = (lines: string[]) =>
     : Array.from({ length: LINES_KEPT }, (_, index) => lines[Math.round((index * (lines.length - 1)) / (LINES_KEPT - 1))]!)
 
 function snapshot() {
+  // The record is taken from commits, so it must not be made while a change is still only in the working tree.
+  const pending = git("status", "--porcelain").trim()
+  if (pending) throw new Error(`commit the change first; the record is taken from commits, and these are pending:\n${pending}`)
   const head = git("rev-parse", "HEAD").trim()
   const fork = divergence(git("merge-base", head, upstream).trim(), head)
   const markers: Record<string, string[]> = {}
