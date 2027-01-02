@@ -7,6 +7,14 @@ import { CliOutput, TerminalCapabilities, type HelpDoc } from "effect/cli"
 // or flag works unchanged until it is translated here; test/help-zh.test.ts lists what is missing or stale.
 export const ZH: Record<string, string> = {
   "3M OIcoder (3mcode) command line interface, an OpenCode fork": "3M OIcoder（3mcode）命令行工具，OpenCode 的分支",
+  "Open a file in the built-in terminal editor, like nano but with themes, search and a palette":
+    "在内置终端编辑器里打开文件：像 nano，但有主题、搜索和命令面板",
+  "File to open, as path, path:line or path:line:column; omit to pick one":
+    "要打开的文件：路径、路径:行 或 路径:行:列；省略则从列表里选",
+  "Encoding to read the file with, such as utf-8, gbk or utf-16le (default: detected)":
+    "读取文件用的编码，如 utf-8、gbk、utf-16le（默认自动检测）",
+  "Open without saving": "只读打开，不保存",
+  "Wrap long lines at the edge of the screen (default: on)": "长行在屏幕边缘自动换行（默认开启）",
   "3mcode command on the remote host, when it is not on the PATH ssh sessions get":
     "远端主机上的 3mcode 命令（当 ssh 会话的 PATH 里找不到它时）",
   "API key (reads from the environment variable or prompts when omitted)": "API 密钥（省略时读取环境变量或交互式询问）",
@@ -115,8 +123,8 @@ export const ZH: Record<string, string> = {
   "Prompt to use": "要使用的提示词",
   "Provider ID or preset name, such as zhipuai, deepseek, or kimi": "提供商 ID 或预设名，如 zhipuai、deepseek、kimi",
   "Provider form answer (key=value; repeat for multiple fields)": "提供商表单的答案（key=value；多个字段可重复指定）",
-  "Read the built-in 3mcode guide (start, config, mcp, trae-deploy, agents, commands, themes, ssh, faq)":
-    "阅读内置的 3mcode 使用手册（start、config、mcp、trae-deploy、agents、commands、themes、ssh、faq）",
+  "Read the built-in 3mcode guide (start, config, mcp, trae-deploy, agents, commands, themes, ssh, editor, faq)":
+    "阅读内置的 3mcode 使用手册（start、config、mcp、trae-deploy、agents、commands、themes、ssh、editor、faq）",
   "Redact sensitive transcript and file data": "对敏感的对话记录和文件数据做脱敏",
   "Reload configuration": "重新加载配置",
   "Remove a plugin from global configuration": "从全局配置中移除插件",

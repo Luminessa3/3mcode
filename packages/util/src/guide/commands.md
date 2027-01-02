@@ -8,8 +8,9 @@
 3mcode -c / -s <会话id>         继续上次 / 指定会话
 3mcode setup [provider]         一条命令配置 provider（--list 看全部）
 3mcode theme list | <名字>      查看或切换主题（--mode dark|light|system）
+3mcode edit [文件[:行[:列]]]   内置终端编辑器（见 /guide editor）
 3mcode doctor [--json]          环境体检
-3mcode guide [主题]             这份说明（start / config / mcp / trae-deploy / agents / commands / themes / ssh / faq），主题可以只写关键词
+3mcode guide [主题]             这份说明（start / config / mcp / trae-deploy / agents / commands / themes / ssh / editor / faq），主题可以只写关键词
 3mcode trae context [--status|--clear]   抓取 TRAE 部署上下文
 3mcode ssh [user@host] [--dir 目录]        在远程机器上工作，TUI 留在本机（见 /guide ssh）
 3mcode models                   可用模型

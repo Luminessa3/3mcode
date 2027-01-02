@@ -86,6 +86,7 @@ npm install -g @sam03/3mcode
 | 模型商引导 | — | `3mcode setup` 一步配置国内常用模型商（智谱、DeepSeek、Kimi、千问、MiniMax、火山方舟、SiliconFlow） |
 | 会话导出 | 仅 JSON | JSON **和** Markdown（`3mcode session export --format markdown`） |
 | 远程开发 | 在对方机器上 `serve`，手动 `ssh -L`，再手动传 `OPENCODE_PASSWORD` | `3mcode ssh user@host` 一条命令建隧道、启动远端服务、附着 TUI |
+| 终端编辑器 | 无，靠 `$EDITOR`（Windows 上通常没有） | 内置 `3mcode edit`：主题、语法高亮、搜索替换、命令面板，编码和换行符原样保留 |
 
 两者可以同时安装：3mcode 使用独立的数据库、服务注册、凭据和配置，绝不与运行中的 OpenCode 服务通信。
 

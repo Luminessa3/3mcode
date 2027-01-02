@@ -71,6 +71,7 @@ New here? `3mcode guide start` reads the built-in manual; a keyword finds a topi
 | `commands` | CLI commands, TUI slash commands and ready-to-paste config snippets |
 | `themes` | The four built-in themes, dark/light modes and custom themes |
 | `ssh` | Work on a remote machine over SSH: `3mcode ssh user@host --dir ~/app`, with the TUI here and the agent there; a Bitvise `.tlp` profile works in place of `user@host` |
+| Terminal editor | None; whatever `$EDITOR` points to, which on Windows is usually nothing | Built-in `3mcode edit`: themes, syntax highlighting, search and replace, a command palette; encodings and line endings kept as they are |
 | `faq` | Port conflicts, updating, the npm staging window, uninstalling |
 
 ## What is different from OpenCode

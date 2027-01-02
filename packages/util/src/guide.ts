@@ -10,6 +10,7 @@ import start from "./guide/start.md" with { type: "text" }
 import ssh from "./guide/ssh.md" with { type: "text" }
 import traeDeploy from "./guide/trae-deploy.md" with { type: "text" }
 import themes from "./guide/themes.md" with { type: "text" }
+import editor from "./guide/editor.md" with { type: "text" }
 
 // The user manual, embedded so `3mcode guide` and the TUI's `/guide` can both show it without the network.
 // Written in Chinese because that is who 3mcode is for; commands and paths stay in English.
@@ -24,13 +25,39 @@ export interface Topic {
 
 export const topics: ReadonlyArray<Topic> = [
   { id: "start", title: "快速开始", description: "安装、配置模型、基本操作与常用命令", content: start },
-  { id: "config", title: "配置文件", description: "opencode.json 在哪、谁覆盖谁、权限规则、自定义 agent 和命令", content: config },
+  {
+    id: "config",
+    title: "配置文件",
+    description: "opencode.json 在哪、谁覆盖谁、权限规则、自定义 agent 和命令",
+    content: config,
+  },
   { id: "mcp", title: "MCP 服务器", description: "怎么加、怎么传 key、连不上怎么排错", content: mcp },
-  { id: "trae-deploy", title: "TRAE 一键部署", description: "第一次抓取上下文、怎么部署、常见报错", content: traeDeploy },
-  { id: "agents", title: "Agent 用法", description: "Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI 怎么用", content: agents },
+  {
+    id: "trae-deploy",
+    title: "TRAE 一键部署",
+    description: "第一次抓取上下文、怎么部署、常见报错",
+    content: traeDeploy,
+  },
+  {
+    id: "agents",
+    title: "Agent 用法",
+    description: "Build / Plan / Deploy / Commit / Review / Security / Debug / Test / Docs / OI 怎么用",
+    content: agents,
+  },
   { id: "commands", title: "命令速查", description: "CLI 命令、TUI 斜杠命令、常用配置片段", content: commands },
   { id: "themes", title: "主题配色", description: "四套内置主题、切换深浅模式、自定义", content: themes },
-  { id: "ssh", title: "远程开发（SSH）", description: "ssh 到远程机器（remote server）上工作：TUI 留在本机，agent 在远端", content: ssh },
+  {
+    id: "editor",
+    title: "终端编辑器",
+    description: "3mcode edit：内置终端编辑器，像 nano 但有主题、语法高亮、搜索替换、命令面板，保留编码和换行符",
+    content: editor,
+  },
+  {
+    id: "ssh",
+    title: "远程开发（SSH）",
+    description: "ssh 到远程机器（remote server）上工作：TUI 留在本机，agent 在远端",
+    content: ssh,
+  },
   { id: "faq", title: "常见问题", description: "端口占用、更新、npm 同步窗口、卸载", content: faq },
 ]
 
@@ -41,7 +68,11 @@ export const topics: ReadonlyArray<Topic> = [
 export function get(id: string | undefined) {
   const value = id?.trim().toLowerCase()
   if (!value) return undefined
-  const fields = [(topic: Topic) => topic.id, (topic: Topic) => topic.title.toLowerCase(), (topic: Topic) => topic.description.toLowerCase()]
+  const fields = [
+    (topic: Topic) => topic.id,
+    (topic: Topic) => topic.title.toLowerCase(),
+    (topic: Topic) => topic.description.toLowerCase(),
+  ]
   for (const field of fields) {
     const match = topics.find((topic) => field(topic) === value) ?? topics.find((topic) => field(topic).includes(value))
     if (match) return match

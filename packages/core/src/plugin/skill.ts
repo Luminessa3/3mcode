@@ -32,8 +32,8 @@ const FORK_NOTE = [
   "- The command is `3mcode`, not `opencode`: `3mcode run`, `3mcode mcp add`, `3mcode service status`, and so on.",
   "- The global config directory is `~/.config/3mcode` (CLI preferences in `~/.config/3mcode/cli.json`, server config in `~/.config/3mcode/opencode.json`) and logs are under `~/.local/share/3mcode/log/`. Project-level `opencode.json` and `.opencode/` are unchanged.",
   "- The default theme is `3mcode-amber` and the terminal title prefix is `3MC |`.",
-  "- Built-in extras: Chinese providers through `3mcode setup`, the TRAE one-click deploy MCP server and its `trae-deploy` skill, web search through Bing that needs no key, and the agents Build, Plan, Deploy, Commit, Review, Security, Debug, Test, Docs, OI, Translate, Explain, Refactor, Perf and Release, most with a slash command of the same name.",
-  "- The authoritative manual is built in and written in Chinese: run `3mcode guide <topic>` (topics: start, config, mcp, trae-deploy, agents, commands, themes, faq) and answer from it, in the user's language, before falling back to the upstream pages below.",
+  "- Built-in extras: Chinese providers through `3mcode setup`, the TRAE one-click deploy MCP server and its `trae-deploy` skill, web search through Bing that needs no key, the terminal editor `3mcode edit <file[:line]>` (also the fallback when `$EDITOR` is unset), and the agents Build, Plan, Deploy, Commit, Review, Security, Debug, Test, Docs, OI, Translate, Explain, Refactor, Perf and Release, most with a slash command of the same name.",
+  "- The authoritative manual is built in and written in Chinese: run `3mcode guide <topic>` (topics: start, config, mcp, trae-deploy, agents, commands, themes, ssh, editor, faq) and answer from it, in the user's language, before falling back to the upstream pages below.",
   "- Report 3mcode problems at https://github.com/Luminessa3/3mcode/issues with the output of `3mcode --version`; file upstream only when the problem reproduces with stock OpenCode.",
   "",
 ].join("\n")

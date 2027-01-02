@@ -11,19 +11,33 @@ export { normalizePromptContent } from "./prompt/content"
 
 type EditorStdio = "inherit" | "pipe" | "ignore" | number | Stream
 
+/** How to start 3mcode itself again: the built-in editor when no other is configured. */
+export function selfCommand(...args: string[]): { readonly command: string; readonly args: string[] } {
+  // A compiled binary takes the command directly; under `bun`, the entry script is named first.
+  const runtime = path
+    .basename(process.execPath)
+    .toLowerCase()
+    .replace(/\.exe$/, "")
+  const script = /^bun(-debug)?$/.test(runtime) && /\.(cm?js|tsx?)$/.test(Bun.main) ? [Bun.main] : []
+  return { command: process.execPath, args: [...script, ...args] }
+}
+
 export async function openEditor(input: { value: string; renderer: CliRenderer; cwd?: string; stdin?: EditorStdio }) {
-  const editor = process.env.VISUAL || process.env.EDITOR
-  if (!editor) throw new Error("Set $VISUAL or $EDITOR to open an external editor")
   const file = path.join(os.tmpdir(), `${Date.now()}.md`)
+  const external = process.env.VISUAL || process.env.EDITOR
+  // Without $VISUAL or $EDITOR, which is how a Windows machine usually is, 3mcode's own editor opens the text.
+  const command = external
+    ? { command: external.split(" ")[0]!, args: [...external.split(" ").slice(1), file] }
+    : selfCommand("edit", file)
   await writeFile(file, input.value)
   await input.renderer.suspend()
   try {
     await new Promise<void>((resolve, reject) => {
-      const parts = editor.split(" ")
-      const child = spawn(parts[0]!, [...parts.slice(1), file], {
+      const child = spawn(command.command, [...command.args], {
         cwd: input.cwd && existsSync(input.cwd) ? input.cwd : process.cwd(),
         stdio: [input.stdin ?? "inherit", "inherit", "inherit"],
-        shell: process.platform === "win32",
+        // A user's $EDITOR is a shell line; the built-in editor is a program with a path that may hold spaces.
+        shell: external ? process.platform === "win32" : false,
       })
       child.on("error", reject)
       child.on("exit", (code, signal) => {

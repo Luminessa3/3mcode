@@ -227,11 +227,31 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       },
     }),
     Spec.make("guide", {
-      description: "Read the built-in 3mcode guide (start, config, mcp, trae-deploy, agents, commands, themes, ssh, faq)",
+      description:
+        "Read the built-in 3mcode guide (start, config, mcp, trae-deploy, agents, commands, themes, ssh, editor, faq)",
       params: {
         topic: Argument.String("topic").pipe(
           Argument.withDescription("Topic id, title or keyword such as 部署; omit to list every topic"),
           Argument.optional,
+        ),
+      },
+    }),
+    Spec.make("edit", {
+      description: "Open a file in the built-in terminal editor, like nano but with themes, search and a palette",
+      params: {
+        file: Argument.String("file").pipe(
+          Argument.withDescription("File to open, as path, path:line or path:line:column; omit to pick one"),
+          Argument.optional,
+        ),
+        encoding: Flag.String("encoding").pipe(
+          Flag.withAlias("e"),
+          Flag.withDescription("Encoding to read the file with, such as utf-8, gbk or utf-16le (default: detected)"),
+          Flag.optional,
+        ),
+        readonly: Flag.Boolean("readonly").pipe(Flag.withDescription("Open without saving"), Flag.withDefault(false)),
+        wrap: Flag.Boolean("wrap").pipe(
+          Flag.withDescription("Wrap long lines at the edge of the screen (default: on)"),
+          Flag.withDefault(true),
         ),
       },
     }),

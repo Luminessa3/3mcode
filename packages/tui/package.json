@@ -27,7 +27,8 @@
     "./util/form": "./src/util/form.ts",
     "./logo": "./src/logo.ts",
     "./component/spinner": "./src/component/spinner.tsx",
-    "./component/spinner-renderable": "./src/component/spinner-renderable.ts"
+    "./component/spinner-renderable": "./src/component/spinner-renderable.ts",
+    "./file-editor": "./src/file-editor/index.tsx"
   },
   "imports": {
     "#attention-sounds": {
@@ -69,6 +70,7 @@
     "effect": "catalog:",
     "fuzzysort": "catalog:",
     "get-east-asian-width": "catalog:",
+    "iconv-lite": "^0.7.3",
     "remeda": "catalog:",
     "solid-js": "catalog:",
     "string-width": "catalog:",

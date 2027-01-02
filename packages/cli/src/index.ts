@@ -100,6 +100,7 @@ const Handlers = Runtime.handlers(Commands, {
   setup: () => import("./commands/handlers/setup"),
   theme: () => import("./commands/handlers/theme"),
   guide: () => import("./commands/handlers/guide"),
+  edit: () => import("./commands/handlers/edit"),
   trae: {
     context: () => import("./commands/handlers/trae/context"),
   },

@@ -2,6 +2,9 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## Unreleased
+
+- **内置终端编辑器 `3mcode edit`。** 像 nano 一样打开就能用，但更顺手：跟随 3mcode 的主题配色和语法高亮（tree-sitter），行号、当前行高亮、状态栏（行列、编码、换行符、缩进风格）、nano 式的两行快捷键栏（按终端宽度自适应）。搜索替换（区分大小写 / 全词 / 正则，`Enter`/`Shift+Enter` 逐个跳，`Alt+Enter` 替换当前、`Alt+A` 全部替换）、跳行（`Ctrl+G`）、命令面板（`Ctrl+P`）、文件选择器（`Ctrl+O`，git 仓库用 `git ls-files`）、`F1` 帮助。编辑上：回车自动缩进并展开 `{}`、括号引号自动配对与包裹选区、`Tab`/`Shift+Tab` 按文件自身风格缩进、`Ctrl+/` 按文件类型切换行注释、复制/上下移行、撤销重做、系统剪贴板、鼠标点击拖选滚轮。文件的编码（UTF-8 带/不带 BOM、UTF-16、GBK、Big5、Shift_JIS、EUC-KR）和换行符（LF/CRLF）、末尾换行、缩进风格全部自动识别并原样写回，保存走临时文件 + 改名，文件在外部被改过时会先问；`文件:行:列` 可以直接作为参数打开（agent 报的错直接贴）。界面语言跟随系统（中文或英文）。聊天界面里「用外部编辑器写提示词」在没配 `$VISUAL`/`$EDITOR` 时自动改用它，Windows 上不再报错。手册：`3mcode guide editor`。
 ## v1.1.21 — 2027-01-02
 
 Automated sync with OpenCode `2.7.0` (10a24bf71f): 1 upstream commits merged. 3mcode's own changes are in the entries below.
