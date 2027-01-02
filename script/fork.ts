@@ -42,8 +42,7 @@ const upstream = option("upstream") ?? "upstream/dev"
 
 function git(...args: string[]) {
   const result = Bun.spawnSync(["git", ...args], { stdout: "pipe", stderr: "pipe" })
-  if (result.exitCode !== 0)
-    throw new Error(`git ${args.join(" ")}: ${new TextDecoder().decode(result.stderr).trim()}`)
+  if (result.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${new TextDecoder().decode(result.stderr).trim()}`)
   return new TextDecoder().decode(result.stdout)
 }
 // Files as a commit has them. The working tree stands in for HEAD, so the check sees what is about to be committed.
@@ -89,12 +88,16 @@ function added(fork: { base: string; paths: Map<string, Status> }, head: string,
 const spread = (lines: string[]) =>
   lines.length <= LINES_KEPT
     ? lines
-    : Array.from({ length: LINES_KEPT }, (_, index) => lines[Math.round((index * (lines.length - 1)) / (LINES_KEPT - 1))]!)
+    : Array.from(
+        { length: LINES_KEPT },
+        (_, index) => lines[Math.round((index * (lines.length - 1)) / (LINES_KEPT - 1))]!,
+      )
 
 function snapshot() {
   // The record is taken from commits, so it must not be made while a change is still only in the working tree.
   const pending = git("status", "--porcelain").trim()
-  if (pending) throw new Error(`commit the change first; the record is taken from commits, and these are pending:\n${pending}`)
+  if (pending)
+    throw new Error(`commit the change first; the record is taken from commits, and these are pending:\n${pending}`)
   const head = git("rev-parse", "HEAD").trim()
   const fork = divergence(git("merge-base", head, upstream).trim(), head)
   const markers: Record<string, string[]> = {}
@@ -145,9 +148,12 @@ function check(ref: string | undefined) {
     const fork = divergence(git("merge-base", head, upstream).trim(), head)
     for (const [path, status] of fork.paths) {
       const recorded = manifest.files[path]
-      if (recorded === undefined) problems.push(`${path} (${status}) is not in ${MANIFEST}; run: bun script/fork.ts snapshot`)
+      if (recorded === undefined)
+        problems.push(`${path} (${status}) is not in ${MANIFEST}; run: bun script/fork.ts snapshot`)
       else if (recorded === "A" && status === "M")
-        problems.push(`${path} was the fork's alone, but upstream has a file there now; review it, then run: bun script/fork.ts snapshot`)
+        problems.push(
+          `${path} was the fork's alone, but upstream has a file there now; review it, then run: bun script/fork.ts snapshot`,
+        )
     }
   }
   const count = Object.values(manifest.files)
@@ -202,7 +208,9 @@ function report(merge: string) {
   for (const line of lost) console.log(`- ${line}`)
 }
 
-const [command, argument] = argv.filter((arg) => !arg.startsWith("--") && !argv[argv.indexOf(arg) - 1]?.startsWith("--"))
+const [command, argument] = argv.filter(
+  (arg) => !arg.startsWith("--") && !argv[argv.indexOf(arg) - 1]?.startsWith("--"),
+)
 if (command === "snapshot") snapshot()
 else if (command === "check") check(option("at"))
 else if (command === "report" && argument) report(argument)
