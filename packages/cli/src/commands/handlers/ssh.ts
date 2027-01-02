@@ -166,6 +166,14 @@ const profile = Effect.fn("cli.ssh.profile")(function* (file: string, options: O
   if (parsed.secret) process.stderr.write("  Using the saved password.\n")
   else if (parsed.password)
     process.stderr.write("  The saved password uses an encryption this 3mcode cannot open; ssh asks for it instead.\n")
+  const key = parsed.clientKey
+  if (key && parsed.discard)
+    process.stderr.write(`  Using Bitvise's global keypair ${key.index} as the client key.\n`)
+  else if (parsed.keyError) process.stderr.write(`  ${parsed.keyError}; ssh uses its own keys instead.\n`)
+  else if (key)
+    process.stderr.write(
+      `  The profile keeps its client key ${key.index} in Bitvise's own format; ssh uses its own keys instead.\n`,
+    )
   if (parsed.unreadable)
     process.stderr.write(
       `  The profile's keypair ${parsed.unreadable} is not in OpenSSH format; export it and pass -i.\n`,
@@ -176,5 +184,7 @@ const profile = Effect.fn("cli.ssh.profile")(function* (file: string, options: O
     port: options.port ?? parsed.port,
     identity: options.identity ?? parsed.identity,
     password: options.password ?? parsed.secret,
+    discard: parsed.discard,
+    prompts: true,
   } satisfies Target
 })

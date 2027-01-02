@@ -29,6 +29,8 @@ TUI 在本机显示；agent 的文件读写、shell、会话都发生在远端�
 
 一直用 Bitvise SSH Client 的话，保存的每个连接都是一个 `.tlp` 文件，`3mcode ssh` 可以直接读：路径写在参数里，或者不带主机运行后在列表里选「Bitvise profile」再填路径。读出来的是服务器地址、端口、用户名，以及配置里指定的密钥文件（仅限 OpenSSH 格式）；命令行上的 `-p`、`-i`、`--dir` 等参数仍然有效，会覆盖配置里的值。
 
+用**公钥**登录的配置也行：密钥放在 Bitvise 的 Client Key Manager 里（「Global N」）时，`3mcode ssh` 会从注册表取出这把密钥，用当前 Windows 用户的身份解开，临时写成 OpenSSH 格式交给 ssh，连接建立后即删除——和 Bitvise 自己登录一样，不用再输密码。条件：Windows、创建这把密钥的同一个用户、ssh-ed25519 密钥。密钥嵌在配置文件里（「Profile」位置）或不满足条件时，会提示一句并改用 ssh 自己的密钥。
+
 配置里保存的密码如果是 Bitvise 默认的静态密钥加密，`3mcode ssh` 会自动解密并通过本机回环的 askpass 通道交给 ssh 填入，不再询问；密码不会出现在命令行参数或日志里。遇到暂不支持的加密方式（全局密钥、Windows DPAPI、旧版加密）或解密校验失败时，仍会照常问一次密码；想完全免输，也可以在服务器上放好公钥。用 `-J` 经跳板机连接时，保存的密码只填给目标机，跳板机的密码照常手动输入。
 
 ## 用哪边的模型和 MCP
@@ -50,7 +52,7 @@ TUI 在本机显示；agent 的文件读写、shell、会话都发生在远端�
 
 - 能 ssh 登录，默认 shell 是 POSIX 风格（bash / zsh / sh；Linux、macOS、WSL 都可以）。Windows 作远端时要装 Git Bash 并把 OpenSSH 的默认 shell 设成 bash。
 - 本机的 ssh 程序默认取 PATH 上的 `ssh`；要指定别的 OpenSSH 兼容程序，设 `OPENCODE_SSH=<路径>`。
-- 装了 `3mcode`（`npm install -g @sam03/3mcode`）或 `opencode`。ssh 登录拿到的 PATH 往往和交互登录时不一样，nvm / fnm 这类装在 shell 配置文件里的常常找不到——`3mcode ssh` 会再用登录 shell 找一遍，还不行就用 `--command` 指定路径，例如 `--command ~/.bun/bin/3mcode`。
+- 装了 `3mcode`（`npm install -g @sam03/3mcode`）或 `opencode`。ssh 登录拿到的 PATH 往往和交互登录时不一样，nvm / fnm 这类装在 shell 配置文件里的常常找不到——`3mcode ssh` 会再用登录 shell 找一遍，还会加载 `~/.nvm/nvm.sh` 找一遍（Debian、Ubuntu 默认的 `.bashrc` 对非交互 shell 会直接返回，登录 shell 也找不到 nvm），还不行就用 `--command` 指定路径，例如 `--command ~/.bun/bin/3mcode`。
 - 远端和本机的 3mcode 版本不同时只提示一句，不会阻止。
 
 ## 小提示

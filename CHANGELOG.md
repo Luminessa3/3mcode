@@ -2,6 +2,11 @@
 
 Release notes for 3M OIcoder (`3mcode`), newest first. Entries before v1.0.0 describe OpenCode, which 3mcode forks at v2.6.7. A GitHub Actions workflow merges upstream daily and releases; notes for a hand-made release go under `## Unreleased` and are folded into the version that ships them.
 
+## Unreleased
+
+- **`3mcode ssh` 支持用公钥登录的 Bitvise .tlp。** 配置里 Initial method 是 publickey、Client key 选的是 Client Key Manager 里的全局密钥（「Global N」）时，`3mcode ssh xxx.tlp` 会从注册表（`HKCU\Software\Bitvise\Keypairs`）取出这把密钥，用当前 Windows 用户的 DPAPI 解开外层、用 Bitvise 的静态密钥算法解开内层，写成 OpenSSH 格式的临时私钥文件交给 ssh（权限仅限本人），连接建立或失败后即删除，连接时提示「Using Bitvise's global keypair N as the client key」。目前支持 ssh-ed25519 密钥；密钥嵌在配置文件里、不在 Windows 上或解不开时，提示原因并照常改用 ssh 自己的密钥。这类配置在没有保存密码时，ssh 的提示也走本终端（非交互运行下会直接失败，不再等一个不存在的终端等到超时）。
+- **`3mcode ssh` 能找到用 nvm 安装的 3mcode。** Debian、Ubuntu 默认的 `.bashrc` 对非交互 shell 直接返回，nvm 的初始化写在后面，“用登录 shell 再找一遍”也找不到；现在还会加载 `~/.nvm/nvm.sh` 再找一遍。
+
 ## v1.1.17 — 2027-01-02
 
 Automated sync with OpenCode `2.7.0` (5587ac380d): 5 upstream commits merged. 3mcode's own changes are in the entries below.

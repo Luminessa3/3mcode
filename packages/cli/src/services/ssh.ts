@@ -26,6 +26,10 @@ export type Target = {
   readonly command?: string
   /** A saved SSH login password, handed to ssh through an askpass helper instead of a terminal prompt. */
   readonly password?: string
+  /** Removes what only the connection needed, such as a key written out for it. */
+  readonly discard?: () => Promise<unknown>
+  /** Whether ssh's prompts reach this terminal even without a saved password, so a run without one fails fast. */
+  readonly prompts?: boolean
   /** The models and MCP servers the remote server offers, carried from this machine. */
   readonly setup?: Carried
   /** Whether the server stays on the remote host once this client disconnects; it does unless told otherwise. */
@@ -147,7 +151,13 @@ export const connect = Effect.fn("cli.ssh.connect")(function* (target: Target) {
     }
     return yield* Effect.fail(Object.assign(new Error(detail ?? "The remote server did not start"), { printed }))
   })
-  return yield* Effect.ensuring(attempts, Effect.promise(() => askpass?.close() ?? Promise.resolve()))
+  return yield* Effect.ensuring(
+    attempts,
+    Effect.promise(async () => {
+      await askpass?.close()
+      await target.discard?.()
+    }),
+  )
 })
 
 type Askpass = {
@@ -157,15 +167,17 @@ type Askpass = {
   readonly close: () => Promise<void>
 }
 
-// Only a target with a saved password gets a helper, so plain hosts keep ssh's own terminal prompts.
+// A target with a saved password, or one that asks for it, gets a helper; plain hosts keep ssh's own prompts.
 async function askpassFor(target: Target): Promise<Askpass | undefined> {
   const password = target.password
-  if (password === undefined) return undefined
-  const saved = savedPassword(target)
+  if (password === undefined && !target.prompts) return undefined
+  const saved = password === undefined ? undefined : savedPassword(target)
   let helper: Awaited<ReturnType<typeof askpassHelper>> | undefined
   try {
     helper = await askpassHelper()
-    const listener = await listenAskpass((prompt) => (saved.answers(prompt) ? password : terminal(prompt)))
+    const listener = await listenAskpass((prompt) =>
+      password !== undefined && saved?.answers(prompt) ? password : terminal(prompt),
+    )
     return {
       env: {
         SSH_ASKPASS: helper.path,
@@ -175,7 +187,7 @@ async function askpassFor(target: Target): Promise<Askpass | undefined> {
         OPENCODE_SSH_ASKPASS_PORT: String(listener.port),
         OPENCODE_SSH_ASKPASS_TOKEN: listener.token,
       },
-      arm: saved.arm,
+      arm: () => saved?.arm(),
       close: async () => {
         await listener.close().catch(() => {})
         await helper?.cleanup().catch(() => {})
@@ -334,18 +346,24 @@ function into(target: Target, fail: Fail) {
 }
 
 // The server command on the remote host, as an `if` that takes the first candidate it finds: `3mcode` or `opencode`
-// on the PATH ssh sessions get, failing that either as the login shell finds it, since nvm, fnm and friends install
-// into a shell profile that a plain ssh session never loads. `use` turns what runs the server into the body of an arm.
+// on the PATH ssh sessions get; failing that, as the login shell finds it, since nvm, fnm and friends install into a
+// shell profile that a plain ssh session never loads; failing that, with nvm loaded by hand, because Debian's default
+// .bashrc returns before it for any shell that is not interactive. `use` turns what runs the server into an arm.
 function finding(target: Target, flags: string, use: (run: string) => string, fail: Fail) {
   const commands = target.command === undefined ? ["3mcode", "opencode"] : [target.command]
   const detect = (command: string) => `command -v ${command} >/dev/null 2>&1`
-  const viaLogin = (command: string) =>
-    `bash -lc ${dq(`${target.dir ? `cd ${dq(target.dir)} && ` : ""}exec ${command} ${flags}`)}`
+  const into = target.dir ? `cd ${dq(target.dir)} && ` : ""
+  const viaLogin = (command: string) => `bash -lc ${dq(`${into}exec ${command} ${flags}`)}`
+  const viaNvm = (command: string) =>
+    `bash -c ${dq(`. "$HOME/.nvm/nvm.sh" >/dev/null 2>&1; ${into}exec ${command} ${flags}`)}`
   const arms: readonly (readonly [test: string, run: string])[] =
     target.command === undefined
       ? [
           ...commands.map((command) => [detect(command), `${command} ${flags}`] as const),
           ...commands.map((command) => [`bash -lc ${dq(detect(command))} >/dev/null 2>&1`, viaLogin(command)] as const),
+          ...commands.map((command) =>
+            [`bash -c ${dq(`. "$HOME/.nvm/nvm.sh" >/dev/null 2>&1 && ${detect(command)}`)} >/dev/null 2>&1`, viaNvm(command)] as const,
+          ),
         ]
       : [["true", `${target.command} ${flags}`]]
   return [

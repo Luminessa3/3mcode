@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test"
+import { generateKeyPairSync } from "node:crypto"
 import { mkdtemp, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
@@ -25,6 +26,8 @@ function profile(input: {
   readonly password?: number
   /** An encrypted password blob to write instead of the filler bytes. */
   readonly blob?: Buffer
+  /** The whole authentication block in place of the password's: method, password block, client key. */
+  readonly auth?: readonly number[]
   readonly version?: string
   readonly padding?: number
   readonly keys?: readonly string[]
@@ -39,7 +42,11 @@ function profile(input: {
       u32(input.port),
       Buffer.alloc(input.padding ?? 11),
       ...(input.user === undefined ? [] : [s32(input.user)]),
-      ...(input.password === 0 ? [Buffer.from([0])] : [Buffer.from([1]), u32(blob.length), blob]),
+      ...(input.auth
+        ? [Buffer.from(input.auth)]
+        : input.password === 0
+          ? [Buffer.from([0])]
+          : [Buffer.from([1]), u32(blob.length), blob]),
       ...(input.keys ?? []).map(s32),
     ]),
   )
@@ -145,4 +152,68 @@ test("leaves passwords it cannot verify or does not know undecrypted", () => {
 test("isProfile recognizes Bitvise profile paths", () => {
   expect(Bitvise.isProfile("C:\\Profiles\\Server.TLP")).toBe(true)
   expect(Bitvise.isProfile("user@host")).toBe(false)
+})
+
+
+test("reads a profile that logs in with a client key, and where that key lives", () => {
+  const stored = Bitvise.parse(
+    "key.tlp",
+    profile({ host: "10.18.22.27", port: 22, user: "userleoli", auth: [2, 0, 0, 0, 0, 0, 1] }),
+  )
+  expect(stored).toMatchObject({ username: "userleoli", password: false, clientKey: { store: "global", index: 1 } })
+  expect("secret" in stored).toBe(false)
+  // A key kept in the profile itself, and a password saved next to the key, both stay where the layout puts them.
+  expect(
+    Bitvise.parse("own.tlp", profile({ host: "10.18.22.27", port: 22, user: "userleoli", auth: [2, 0, 0, 0, 0, 1, 2] }))
+      .clientKey,
+  ).toEqual({ store: "profile", index: 2 })
+  expect(
+    Bitvise.parse(
+      "both.tlp",
+      profile({
+        host: "10.18.22.27",
+        port: 22,
+        user: "userleoli",
+        auth: [2, 0, 0, 0, 117, ...Buffer.alloc(117, 0x5a), 0, 3],
+      }),
+    ),
+  ).toMatchObject({ password: false, clientKey: { store: "global", index: 3 } })
+})
+
+test("opens the static-key form under the passphrase that serves client keys", () => {
+  // Encrypts 32 bytes of public key and 64 of seed and public key for the nonce 00112233…eeff.
+  const clear = Bitvise.decryptSecret(
+    Buffer.from(
+      "000000000000112233445566778899aabbccddeeff838f03b4f28bacdb91332f38b74bc51d4c5375bd4f31e95dae22398649d508660a2773f56c0a645587fed6d1470bbc6afb6e61a0414afda1b26c253b2a5ea06cf936cd7c652a7d9a6ca643946e22a57791d78e5668f40ee647d26039e18f4c25c15b422bef90164158cefe224a961d9d2756232f65425eb25502d67e75d247e29ac7df52160e1709c86b658c3aa1025d44effe0979528b50c4db870cfce8cf14",
+      "hex",
+    ),
+    "udKfj132980codDSmn2sdmAs317cnvb763j2nRvb1QyaiuXcGp",
+  )!
+  expect(Buffer.from(clear).toString("hex")).toBe(
+    "00000020" +
+      [...Array(32).keys()].map((n) => (0x40 + n).toString(16).padStart(2, "0")).join("") +
+      "00000040" +
+      [...Array(32).keys()].map((n) => (0x20 + n).toString(16).padStart(2, "0")).join("") +
+      [...Array(32).keys()].map((n) => (0x40 + n).toString(16).padStart(2, "0")).join(""),
+  )
+  // The passphrase that serves passwords does not open it.
+  expect(Bitvise.decryptSecret(Buffer.alloc(117, 0x5a), "udKfj132980codDSmn2sdmAs317cnvb763j2nRvb1QyaiuXcGp")).toBeUndefined()
+})
+
+test("writes an ssh-ed25519 key in the private key format OpenSSH reads", () => {
+  const pair = generateKeyPairSync("ed25519")
+  const jwk = pair.privateKey.export({ format: "jwk" }) as { d: string; x: string }
+  const seed = Buffer.from(jwk.d, "base64url")
+  const key = Buffer.from(jwk.x, "base64url")
+  const type = Buffer.from("ssh-ed25519")
+  const publicBlob = Buffer.concat([u32(type.length), type, u32(key.length), key])
+  const pem = Bitvise.opensshKey("ssh-ed25519", publicBlob, key, seed, "someone@host")
+  expect(pem.startsWith("-----BEGIN OPENSSH PRIVATE KEY-----\n")).toBe(true)
+  expect(pem.trimEnd().endsWith("-----END OPENSSH PRIVATE KEY-----")).toBe(true)
+  // The format: the magic, no cipher and no kdf, one key, its public blob, then a private section holding both.
+  const body = Buffer.from(pem.trim().split("\n").slice(1, -1).join(""), "base64")
+  expect(body.subarray(0, 15).toString("latin1")).toBe("openssh-key-v1\0")
+  expect(body.includes(publicBlob)).toBe(true)
+  // Inside the private section the key follows the type directly, as its own 32 bytes.
+  expect(body.includes(Buffer.concat([Buffer.from("ssh-ed25519"), u32(32), key, u32(64), seed, key]))).toBe(true)
 })
